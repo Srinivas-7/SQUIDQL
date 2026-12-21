@@ -5,7 +5,6 @@ import { CHALLENGES, ALL_CHALLENGES } from '../../data/challenges';
 import { executeQuery, submitChallengeQuery, getChallengeTestCases } from '../../services/sqlEngine';
 import { ProblemStatement, SampleTable, ExpectedOutputCard, TestCasesPanel, ResultTable } from './WorkspaceParts';
 import { recordChallengeSolved, saveQueryDraft, getQueryDraft } from '../../services/storage';
-import { syncProgressToFirebase } from '../../services/firebase';
 import { useTheme } from '../../context/ThemeContext';
 import confetti from 'canvas-confetti';
 import {
@@ -145,50 +144,50 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
     editorRef.current = editor;
     monacoRef.current = monaco;
 
-    // Define Dark Monaco Theme (#1C1C1C base, #A78BFA / #A855F7 syntax)
+    // Loud-pop dark theme: near-black paper, pink keywords, cyan numbers, lime strings
     monaco.editor.defineTheme('squidql-dark-theme', {
       base: 'vs-dark',
       inherit: true,
       rules: [
-        { token: 'keyword', foreground: 'A78BFA', fontStyle: 'bold' },
-        { token: 'string', foreground: 'F4F4F0' },
-        { token: 'number', foreground: 'A78BFA', fontStyle: 'bold' },
-        { token: 'comment', foreground: 'C9C5B9', fontStyle: 'italic' },
-        { token: 'operator', foreground: 'A855F7', fontStyle: 'bold' },
-        { token: 'identifier', foreground: 'F4F4F0' },
+        { token: 'keyword', foreground: 'FF6B9D', fontStyle: 'bold' },
+        { token: 'string', foreground: 'B9FF66' },
+        { token: 'number', foreground: '5CE1E6', fontStyle: 'bold' },
+        { token: 'comment', foreground: '9C927F', fontStyle: 'italic' },
+        { token: 'operator', foreground: 'FFD23F', fontStyle: 'bold' },
+        { token: 'identifier', foreground: 'FFF6E5' },
       ],
       colors: {
-        'editor.background': '#1C1C1C',
-        'editor.foreground': '#F4F4F0',
-        'editorCursor.foreground': '#A78BFA',
-        'editor.lineHighlightBackground': '#242424',
-        'editorLineNumber.foreground': '#C9C5B980',
-        'editorLineNumber.activeForeground': '#A78BFA',
-        'editor.selectionBackground': '#4C1D9540',
-        'editorGutter.background': '#1C1C1C',
+        'editor.background': '#1E1E1E',
+        'editor.foreground': '#FFF6E5',
+        'editorCursor.foreground': '#FFD23F',
+        'editor.lineHighlightBackground': '#282828',
+        'editorLineNumber.foreground': '#9C927F',
+        'editorLineNumber.activeForeground': '#FFD23F',
+        'editor.selectionBackground': '#FF6B9D55',
+        'editorGutter.background': '#1E1E1E',
       },
     });
 
-    // Define Vibrant, Professional Light Monaco Theme (#FFFFFF base, #4C1D95 syntax)
+    // Loud-pop light theme: white paper, black ink, magenta keywords
     monaco.editor.defineTheme('squidql-light-theme', {
       base: 'vs',
       inherit: true,
       rules: [
-        { token: 'keyword', foreground: '4C1D95', fontStyle: 'bold' },
-        { token: 'string', foreground: '059669' },
-        { token: 'number', foreground: '7C3AED', fontStyle: 'bold' },
-        { token: 'comment', foreground: '6B7280', fontStyle: 'italic' },
-        { token: 'operator', foreground: '4C1D95', fontStyle: 'bold' },
-        { token: 'identifier', foreground: '1C1C1C' },
+        { token: 'keyword', foreground: 'C2185B', fontStyle: 'bold' },
+        { token: 'string', foreground: '2E7D32' },
+        { token: 'number', foreground: '0277BD', fontStyle: 'bold' },
+        { token: 'comment', foreground: '8A8172', fontStyle: 'italic' },
+        { token: 'operator', foreground: '6D28D9', fontStyle: 'bold' },
+        { token: 'identifier', foreground: '000000' },
       ],
       colors: {
         'editor.background': '#FFFFFF',
-        'editor.foreground': '#1C1C1C',
-        'editorCursor.foreground': '#4C1D95',
-        'editor.lineHighlightBackground': '#F8FAFC',
-        'editorLineNumber.foreground': '#9CA3AF',
-        'editorLineNumber.activeForeground': '#4C1D95',
-        'editor.selectionBackground': '#F3E8FF',
+        'editor.foreground': '#000000',
+        'editorCursor.foreground': '#000000',
+        'editor.lineHighlightBackground': '#FFF6E5',
+        'editorLineNumber.foreground': '#8A8172',
+        'editorLineNumber.activeForeground': '#000000',
+        'editor.selectionBackground': '#FFD23F88',
         'editorGutter.background': '#FFFFFF',
       },
     });
@@ -236,7 +235,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
           particleCount: 80,
           spread: 70,
           origin: { y: 0.6 },
-          colors: ['#4C1D95', '#059669', '#7C3AED', '#F59E0B'],
+          colors: ['#FFD23F', '#FF6B9D', '#5CE1E6', '#B9FF66', '#FF9F43'],
         });
 
         const { progress: updated } = recordChallengeSolved(
@@ -246,11 +245,8 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
           progress
         );
 
+        // App saves it locally and to the cloud (for signed-in users).
         onProgressUpdated(updated);
-
-        if (profile.id && !profile.isGuest) {
-          syncProgressToFirebase(profile.id, updated);
-        }
       }
     } catch (err: any) {
       setSubmissionResult({
@@ -292,166 +288,104 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
     return map;
   }, [filteredQuestions]);
 
-  const solvedCount = Object.keys(progress.completedChallenges || {}).length;
+  const solvedCount = CHALLENGES.filter((c) => !!progress.completedChallenges[c.id]).length;
   const totalCount = CHALLENGES.length;
+  const solvedPct = Math.round((solvedCount / totalCount) * 100);
 
   // -------------------------------------------------------------
-  // VIEW 1: BRUTALIST PROBLEM LIST (When no problem is active)
+  // VIEW 1: PROBLEM LIST (When no problem is active)
   // -------------------------------------------------------------
   if (!activeQuestion) {
     return (
-      <div className="flex-1 bg-transparent py-8 sm:py-12 select-none">
-        <div className="max-w-4xl mx-auto px-5 sm:px-8 space-y-6">
-          
-          {/* Header & Solved Count */}
-          <div className="border-b-2 border-[#1C1C1C] dark:border-[#C9C5B9]/30 pb-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="font-display font-black text-3xl sm:text-4xl text-[#1C1C1C] dark:text-[#F4F4F0] uppercase tracking-tight">
-                    SQL 50
-                  </h1>
-                  <span className="px-2.5 py-0.5 bg-[#F3E8FF] dark:bg-[#581C87] border-2 border-[#1C1C1C] dark:border-[#A78BFA] font-mono text-xs font-black shadow-[2px_2px_0_0_#1C1C1C] dark:shadow-hard-xs text-[#4C1D95] dark:text-[#F4F4F0] uppercase">
-                    IMPLEMENTATION WORKOUT
-                  </span>
-                </div>
-                <p className="font-mono text-xs sm:text-sm text-[#4A4A48] dark:text-[#C9C5B9] font-bold max-w-xl">
-                  Stop knowing SQL only in theory. Start recognizing the right approach and writing it.
-                </p>
-              </div>
-
-              <div className="px-3.5 py-1.5 bg-white dark:bg-[#1C1C1C] border-2 sm:border-3 border-[#1C1C1C] dark:border-[#C9C5B9]/60 shadow-[3px_3px_0_0_#1C1C1C] dark:shadow-hard-xs font-mono text-xs font-black text-[#1C1C1C] dark:text-[#F4F4F0] uppercase self-start sm:self-auto">
-                <span className="text-[#059669] dark:text-[#A78BFA]">{solvedCount}</span> / {totalCount} SOLVED
-              </div>
-            </div>
-
-            {/* Workout Highlights */}
-            <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[11px] font-black uppercase text-[#1C1C1C] dark:text-[#F4F4F0]">
-              <span className="px-2.5 py-1 bg-white dark:bg-[#1C1C1C] border-2 border-[#1C1C1C] dark:border-[#C9C5B9]/40 shadow-[2px_2px_0_0_#1C1C1C] dark:shadow-hard-xs flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-[#4C1D95] dark:text-[#A78BFA]" />
-                <span>50 PROBLEMS</span>
-              </span>
-              <span className="px-2.5 py-1 bg-white dark:bg-[#1C1C1C] border-2 border-[#1C1C1C] dark:border-[#C9C5B9]/40 shadow-[2px_2px_0_0_#1C1C1C] dark:shadow-hard-xs flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#7C3AED] dark:text-[#A78BFA]" />
-                <span>5 LEVELS</span>
-              </span>
-              <span className="px-2.5 py-1 bg-white dark:bg-[#1C1C1C] border-2 border-[#1C1C1C] dark:border-[#C9C5B9]/40 shadow-[2px_2px_0_0_#1C1C1C] dark:shadow-hard-xs">
-                INTERVIEW PREP EDITION
-              </span>
-              <span className="px-2.5 py-1 bg-[#F3E8FF] text-[#4C1D95] dark:bg-[#581C87] dark:text-white border-2 border-[#1C1C1C] dark:border-[#A78BFA] shadow-[2px_2px_0_0_#1C1C1C] dark:shadow-hard-xs font-black">
-                SAMPLE DATA INCLUDED
+      <div className="flex-1 py-8 sm:py-12 nb-page">
+        <div className="max-w-4xl mx-auto px-5 sm:px-8 space-y-7">
+          {/* Header */}
+          <section className="nb-card nb-card-accent overflow-hidden">
+            <div className="nb-head nb-head-violet">
+              <span>Implementation workout</span>
+              <span className="text-[10px]">
+                {solvedCount} / {totalCount} solved
               </span>
             </div>
-          </div>
+            <div className="p-5 sm:p-6 space-y-4">
+              <h1 className="font-display text-3xl sm:text-4xl uppercase nb-text">SQL 50</h1>
+              <p className="font-sans text-base font-medium max-w-xl nb-muted">
+                Stop knowing SQL only in theory. Start recognizing the right approach and writing it.
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="nb-tag">
+                  <Layers className="w-3 h-3" /> 50 problems
+                </span>
+                <span className="nb-tag">
+                  <Sparkles className="w-3 h-3" /> 5 levels
+                </span>
+                <span className="nb-tag">Expected output shown</span>
+                <span className="nb-tag">Up to 10 test cases</span>
+              </div>
+              <div className="nb-progress">
+                <span style={{ width: `${solvedPct}%` }} />
+              </div>
+            </div>
+          </section>
 
-          {/* Search & Difficulty Filter Controls */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            {/* Search input */}
+          {/* Search & difficulty filter */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
             <div className="relative flex-1 max-w-sm">
-              <Search className="w-4 h-4 text-[#6B7280] dark:text-[#C9C5B9] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 z-10 nb-muted" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={`Search ${totalCount} problems...`}
-                className="w-full pl-10 pr-3 py-2 bg-white dark:bg-[#1C1C1C] border-2 sm:border-3 border-[#1C1C1C] dark:border-[#C9C5B9]/60 font-mono text-xs text-[#1C1C1C] dark:text-[#F4F4F0] placeholder:text-[#9CA3AF] dark:placeholder:text-[#C9C5B9]/60 font-bold focus:outline-none focus:border-[#4C1D95] dark:focus:border-[#A78BFA] shadow-[3px_3px_0_0_#1C1C1C] dark:shadow-hard-xs"
+                placeholder={`Search ${totalCount} problems…`}
+                className="nb-input !pl-10"
+                aria-label="Search problems"
               />
             </div>
-
-            {/* Difficulty Filter */}
-            <div className="flex items-center gap-2 self-start sm:self-auto">
+            <div role="tablist" aria-label="Difficulty" className="flex items-center gap-2 self-start sm:self-auto">
               {(['All', 'Easy', 'Medium', 'Hard'] as const).map((diff) => (
-                <button
-                  key={diff}
-                  onClick={() => setSelectedDifficulty(diff)}
-                  className={`
-                    px-3 py-1.5 text-xs font-mono font-black uppercase border-2 transition-all cursor-pointer
-                    ${
-                      selectedDifficulty === diff
-                        ? 'bg-[#4C1D95] dark:bg-[#581C87] text-white border-[#1C1C1C] dark:border-[#A78BFA] shadow-[2px_2px_0_0_#1C1C1C] dark:shadow-hard-xs -translate-y-0.5'
-                        : 'bg-white dark:bg-[#1C1C1C] text-[#1C1C1C] dark:text-[#C9C5B9] border-[#1C1C1C] dark:border-[#C9C5B9]/40 hover:bg-[#F3E8FF] hover:text-[#4C1D95] dark:hover:text-[#A78BFA]'
-                    }
-                  `}
-                >
+                <button key={diff} role="tab" aria-selected={selectedDifficulty === diff} onClick={() => setSelectedDifficulty(diff)} className="nb-tab">
                   {diff}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Grouped Problems by Section */}
-          <div className="space-y-6">
+          {/* Grouped problems */}
+          <div className="space-y-7">
             {Object.keys(sectionsMap).length === 0 ? (
-              <div className="bg-white dark:bg-[#1C1C1C] border-3 border-[#1C1C1C] dark:border-[#C9C5B9] p-8 text-center font-mono text-xs font-bold text-[#6B7280] dark:text-[#C9C5B9] shadow-[4px_4px_0_0_#1C1C1C] dark:shadow-hard">
-                No problems match your search filter.
-              </div>
+              <div className="nb-card p-8 text-center font-sans text-sm font-medium nb-muted">No problems match your search.</div>
             ) : (
-              Object.entries(sectionsMap).map(([sectionTitle, questions]) => (
-                <div key={sectionTitle} className="bg-white dark:bg-[#1C1C1C] border-3 border-[#1C1C1C] dark:border-[#C9C5B9] shadow-[4px_4px_0_0_#1C1C1C] dark:shadow-hard overflow-hidden">
-                  {/* Section Title Header */}
-                  <div className="bg-[#F3E8FF] dark:bg-[#1C1C1C] text-[#3B0764] dark:text-[#F4F4F0] px-4 py-2.5 flex items-center justify-between border-b-2 border-[#1C1C1C] dark:border-[#C9C5B9]/40">
-                    <span className="font-display font-black text-sm uppercase tracking-wide text-[#4C1D95] dark:text-[#A78BFA]">
-                      {sectionTitle}
-                    </span>
-                    <span className="font-mono text-[10px] font-bold text-[#6B7280] dark:text-[#C9C5B9] uppercase">
-                      {questions.filter((q) => !!progress.completedChallenges[q.id]).length} / {questions.length} Solved
+              Object.entries(sectionsMap).map(([sectionTitle, questions], sectionIdx) => (
+                <section key={sectionTitle} className="nb-card overflow-hidden">
+                  <div className={`nb-head ${['nb-head-yellow', 'nb-head-cyan', 'nb-head-pink', 'nb-head-lime', 'nb-head-purple'][sectionIdx % 5]}`}>
+                    <span>{sectionTitle}</span>
+                    <span className="text-[10px] nb-muted">
+                      {questions.filter((q) => !!progress.completedChallenges[q.id]).length} / {questions.length} solved
                     </span>
                   </div>
-
-                  {/* Section Questions */}
-                  <div className="divide-y divide-[#1C1C1C]/15 dark:divide-[#C9C5B9]/20">
+                  <div>
                     {questions.map((c) => {
                       const isSolved = !!progress.completedChallenges[c.id];
-
                       return (
-                        <div
-                          key={c.id}
-                          onClick={() => handleSelectQuestion(c.id)}
-                          className="p-3.5 sm:p-4 flex items-center justify-between gap-3 hover:bg-[#F3E8FF]/60 dark:hover:bg-[#581C87]/20 transition-all cursor-pointer group"
-                        >
-                          {/* Left: Checkmark + Title */}
+                        <div key={c.id} onClick={() => handleSelectQuestion(c.id)} className="nb-row group">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-5 h-5 shrink-0 flex items-center justify-center">
-                              {isSolved ? (
-                                <div className="w-5 h-5 bg-[#059669] border-2 border-[#1C1C1C] flex items-center justify-center shadow-[1px_1px_0_0_#1C1C1C] dark:shadow-hard-xs">
-                                  <Check className="w-3.5 h-3.5 text-white stroke-[3]" />
-                                </div>
-                              ) : (
-                                <div className="w-4 h-4 border-2 border-[#1C1C1C]/40 dark:border-[#C9C5B9]/40 rounded-full group-hover:border-[#4C1D95] dark:group-hover:border-[#A78BFA]" />
-                              )}
-                            </div>
-
-                            <span className="font-display font-black text-xs sm:text-sm text-[#1C1C1C] dark:text-[#F4F4F0] uppercase tracking-tight truncate group-hover:text-[#4C1D95] dark:group-hover:text-[#A78BFA] group-hover:translate-x-0.5 transition-transform">
+                            <span className={`nb-check ${isSolved ? 'nb-check-on' : ''}`}>
+                              {isSolved && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                            </span>
+                            <span className="font-mono text-[11px] font-black nb-muted w-6 shrink-0">{String(c.id).padStart(2, '0')}</span>
+                            <span className="font-sans text-sm font-semibold truncate nb-text group-hover:translate-x-0.5 transition-transform">
                               {c.title}
                             </span>
                           </div>
-
-                          {/* Right: Difficulty */}
-                          <div className="flex items-center gap-2.5 shrink-0">
-                            <span
-                              className={`
-                                px-2.5 py-0.5 text-[10px] font-mono font-black uppercase border-2 shadow-[2px_2px_0_0_#1C1C1C] dark:shadow-hard-xs
-                                ${
-                                  c.difficulty === 'Easy'
-                                    ? 'bg-[#DCFCE7] text-[#15803D] border-[#15803D]'
-                                    : c.difficulty === 'Medium'
-                                    ? 'bg-[#F3E8FF] text-[#4C1D95] border-[#4C1D95]'
-                                    : 'bg-[#F3E8FF] text-[#7E22CE] border-[#7E22CE]'
-                                }
-                              `}
-                            >
-                              {c.difficulty}
-                            </span>
-                          </div>
+                          <span className={`nb-diff nb-diff-${c.difficulty.toLowerCase()} min-w-[64px] justify-center shrink-0`}>{c.difficulty}</span>
                         </div>
                       );
                     })}
                   </div>
-                </div>
+                </section>
               ))
             )}
           </div>
-
         </div>
       </div>
     );
@@ -488,184 +422,115 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   );
 
   return (
-    <div className="flex-1 bg-transparent flex flex-col min-h-[calc(100vh-68px)]">
-      
-      {/* Workspace Navigation Bar */}
-      <div className="bg-white dark:bg-[#1C1C1C] border-b-2 border-[#1C1C1C] dark:border-[#C9C5B9]/30 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 transition-colors duration-150">
-        {/* Back to all problems */}
-        <button
-          onClick={handleBackToList}
-          className="btn-press-sm px-3 py-1.5 bg-white dark:bg-[#1C1C1C] border-2 border-[#1C1C1C] dark:border-[#C9C5B9]/60 font-mono text-xs font-black text-[#1C1C1C] dark:text-[#F4F4F0] uppercase flex items-center gap-1.5 hover:bg-[#F3E8FF] hover:text-[#4C1D95] shadow-[2px_2px_0_0_#1C1C1C] dark:shadow-hard-xs transition-colors"
-        >
+    <div className="flex-1 flex flex-col min-h-screen nb-page">
+      {/* Workspace navigation bar */}
+      <div className="nb-surface px-4 sm:px-6 py-3 flex items-center justify-between gap-3" style={{ borderBottom: '3px solid var(--nb-ink)' }}>
+        <button onClick={handleBackToList} className="nb-btn nb-btn-sm shrink-0">
           <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
-          <span>{activeQuestion.track && activeQuestion.track !== 'workout-50' ? 'BACK TO STUDY PLAN LIST' : 'ALL PROBLEMS'}</span>
+          <span className="hidden sm:inline">{activeQuestion.track && activeQuestion.track !== 'workout-50' ? 'Study plan' : 'All problems'}</span>
         </button>
 
-        {/* Center: Question Title */}
-        <div className="flex items-center gap-2 truncate max-w-md">
-          <span className="px-2 py-0.5 bg-[#F3E8FF] text-[#4C1D95] dark:bg-[#581C87] dark:text-white border border-[#4C1D95] dark:border-[#A78BFA] text-xs font-mono font-black uppercase shrink-0">
-            {trackBadgeName}
-          </span>
-          <span className="font-display font-black text-xs sm:text-base text-[#1C1C1C] dark:text-[#F4F4F0] uppercase truncate">
-            {activeQuestion.title}
-          </span>
+        <div className="flex items-center gap-2 min-w-0 max-w-md">
+          <span className="nb-tag shrink-0 hidden sm:inline-flex">{trackBadgeName}</span>
+          <span className="font-display text-xs sm:text-base uppercase truncate nb-text">{activeQuestion.title}</span>
           {isCurrentSolved && (
-            <span className="px-2 py-0.5 bg-[#059669] text-white border border-[#1C1C1C] text-[10px] font-mono font-black uppercase flex items-center gap-1 shadow-xs shrink-0">
-              <Check className="w-3 h-3 stroke-[3]" /> SOLVED
+            <span className="nb-diff nb-diff-easy shrink-0">
+              <Check className="w-3 h-3 stroke-[3] mr-1" /> Solved
             </span>
           )}
         </div>
 
-        {/* Prev / Next Controls */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => prevQuestion && handleSelectQuestion(prevQuestion.id)}
             disabled={!prevQuestion}
-            className="p-1.5 bg-white dark:bg-[#1C1C1C] text-[#1C1C1C] dark:text-[#F4F4F0] border-2 border-[#1C1C1C] dark:border-[#C9C5B9]/60 shadow-[2px_2px_0_0_#1C1C1C] dark:shadow-hard-xs hover:bg-[#F3E8FF] hover:text-[#4C1D95] disabled:opacity-30 disabled:pointer-events-none transition-colors"
-            title="Previous Problem"
+            className="nb-btn nb-btn-sm nb-btn-icon !w-8 !h-8"
+            title="Previous problem"
+            aria-label="Previous problem"
           >
             <ChevronLeft className="w-4 h-4 stroke-[3]" />
           </button>
-          <span className="font-mono text-xs font-black px-1 text-[#6B7280] dark:text-[#C9C5B9] shrink-0">
+          <span className="font-mono text-xs font-black nb-muted">
             {currentIndex >= 0 ? currentIndex + 1 : 1}/{currentTrackList.length}
           </span>
           <button
             onClick={() => nextQuestion && handleSelectQuestion(nextQuestion.id)}
             disabled={!nextQuestion}
-            className="p-1.5 bg-white dark:bg-[#1C1C1C] text-[#1C1C1C] dark:text-[#F4F4F0] border-2 border-[#1C1C1C] dark:border-[#C9C5B9]/60 shadow-[2px_2px_0_0_#1C1C1C] dark:shadow-hard-xs hover:bg-[#F3E8FF] hover:text-[#4C1D95] disabled:opacity-30 disabled:pointer-events-none transition-colors"
-            title="Next Problem"
+            className="nb-btn nb-btn-sm nb-btn-icon !w-8 !h-8"
+            title="Next problem"
+            aria-label="Next problem"
           >
             <ChevronRight className="w-4 h-4 stroke-[3]" />
           </button>
         </div>
       </div>
 
-      {/* Mobile Workspace Panel Switcher */}
-      <div className="flex md:hidden border-b-2 border-[#1C1C1C] dark:border-[#C9C5B9]/30 bg-white dark:bg-[#1C1C1C]">
-        <button
-          onClick={() => setMobileWorkspaceTab('problem')}
-          className={`flex-1 py-2.5 font-mono text-xs font-black uppercase text-center border-r-2 border-[#1C1C1C]/20 ${mobileWorkspaceTab === 'problem' ? 'bg-[#4C1D95] dark:bg-[#581C87] text-white' : 'text-[#6B7280] dark:text-[#C9C5B9]'}`}
-        >
-          PROBLEM
+      {/* Mobile panel switcher */}
+      <div role="tablist" className="flex md:hidden gap-2 p-2 nb-surface" style={{ borderBottom: '3px solid var(--nb-ink)' }}>
+        <button role="tab" aria-selected={mobileWorkspaceTab === 'problem'} onClick={() => setMobileWorkspaceTab('problem')} className="nb-tab flex-1">
+          Problem
         </button>
-        <button
-          onClick={() => setMobileWorkspaceTab('editor')}
-          className={`flex-1 py-2.5 font-mono text-xs font-black uppercase text-center ${mobileWorkspaceTab === 'editor' ? 'bg-[#4C1D95] dark:bg-[#581C87] text-white' : 'text-[#6B7280] dark:text-[#C9C5B9]'}`}
-        >
-          SQL EDITOR
+        <button role="tab" aria-selected={mobileWorkspaceTab === 'editor'} onClick={() => setMobileWorkspaceTab('editor')} className="nb-tab flex-1">
+          SQL editor
         </button>
       </div>
 
-      {/* Main Two-Panel Layout */}
+      {/* Two-panel layout */}
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-        
-        {/* LEFT SIDE: Question Description & Schema */}
+        {/* LEFT: problem */}
         <div
-          className={`
-            w-full md:w-1/2 bg-[#F6F6F2] dark:bg-[#1C1C1C] md:border-r-2 border-[#1C1C1C] dark:border-[#C9C5B9]/30 p-5 sm:p-7 overflow-y-auto max-h-[calc(100vh-120px)] space-y-6
-            ${mobileWorkspaceTab === 'editor' ? 'hidden md:block' : 'block'}
-          `}
+          className={`w-full md:w-1/2 p-5 sm:p-7 overflow-y-auto max-h-[calc(100vh-52px)] space-y-7 nb-page-solid ${mobileWorkspaceTab === 'editor' ? 'hidden md:block' : 'block'}`}
+          style={{ borderRight: '3px solid var(--nb-ink)' }}
         >
-          {/* Title & Difficulty */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span
-                className={`
-                  px-2.5 py-1 text-xs font-mono font-black uppercase border-2 shadow-[2px_2px_0_0_#1C1C1C] dark:shadow-hard-xs
-                  ${
-                    activeQuestion.difficulty === 'Easy'
-                      ? 'bg-[#DCFCE7] text-[#15803D] border-[#15803D]'
-                      : activeQuestion.difficulty === 'Medium'
-                      ? 'bg-[#F3E8FF] text-[#4C1D95] border-[#4C1D95]'
-                      : 'bg-[#F3E8FF] text-[#7E22CE] border-[#7E22CE]'
-                  }
-                `}
-              >
-                {activeQuestion.difficulty}
-              </span>
-              <span className="font-mono text-xs font-bold text-[#6B7280] dark:text-[#C9C5B9] uppercase">
-                LEVEL {activeQuestion.level} // {activeQuestion.levelTitle}
-              </span>
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={`nb-diff nb-diff-${activeQuestion.difficulty.toLowerCase()}`}>{activeQuestion.difficulty}</span>
+              {activeQuestion.levelTitle && <span className="font-mono text-[11px] font-black uppercase nb-muted">{activeQuestion.levelTitle}</span>}
+              <span className="font-mono text-[11px] font-black uppercase nb-muted ml-auto">+{activeQuestion.xp} XP</span>
             </div>
-
-            <h2 className="font-display font-black text-2xl sm:text-3xl text-[#1C1C1C] dark:text-[#F4F4F0] uppercase tracking-tight">
-              {activeQuestion.title}
-            </h2>
+            <h2 className="font-display text-2xl sm:text-3xl uppercase nb-text">{activeQuestion.title}</h2>
           </div>
 
-          {/* Problem Statement */}
-          <ProblemStatement
-            challenge={activeQuestion}
-            expectedColumns={sampleTest?.expected.columns}
-            testCount={testCases.length || undefined}
-          />
+          <ProblemStatement challenge={activeQuestion} expectedColumns={sampleTest?.expected.columns} testCount={testCases.length || undefined} />
 
-          {/* Table Schemas and Sample Data */}
-          <div className="space-y-4 pt-1">
-            <div className="font-mono text-xs font-black uppercase text-[#1C1C1C] dark:text-[#F4F4F0] flex items-center gap-2">
-              <Database className="w-3.5 h-3.5 text-[#4C1D95] dark:text-[#A78BFA]" />
-              <span>Sample data</span>
+          <div className="space-y-4">
+            <div className="nb-label flex items-center gap-2 !text-[var(--nb-text)]">
+              <Database className="w-3.5 h-3.5 nb-accent" /> Sample data
             </div>
-
             {activeQuestion.tables.map((table) => (
               <SampleTable key={table.name} table={table} />
             ))}
           </div>
 
-          {/* Expected output on the sample data */}
-          <ExpectedOutputCard
-            expected={sampleTest?.expected}
-            explanation={activeQuestion.explanation}
-            loading={testsLoading}
-          />
+          <ExpectedOutputCard expected={sampleTest?.expected} explanation={activeQuestion.explanation} loading={testsLoading} />
 
-          {/* Expandable Hints Section */}
-          <div className="pt-2">
-            <button
-              onClick={() => setShowHints(!showHints)}
-              className="px-3 py-1.5 bg-white dark:bg-[#1C1C1C] text-[#1C1C1C] dark:text-[#F4F4F0] border-2 border-[#1C1C1C] dark:border-[#C9C5B9]/60 font-mono text-xs font-black uppercase shadow-[2px_2px_0_0_#1C1C1C] dark:shadow-hard-xs flex items-center gap-2 hover:bg-[#F3E8FF] hover:text-[#4C1D95] transition-colors cursor-pointer"
-            >
+          {/* Hints */}
+          <div className="space-y-3">
+            <button onClick={() => setShowHints(!showHints)} className="nb-btn nb-btn-sm" aria-expanded={showHints}>
               {showHints ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-              <span>{showHints ? 'HIDE HINTS' : 'NEED A HINT?'}</span>
+              {showHints ? 'Hide hints' : 'Need a hint?'}
             </button>
-
-            {showHints && (
-              <div className="mt-3 space-y-2">
-                {activeQuestion.hints.map((hint, idx) => (
-                  <div key={idx} className="p-3.5 bg-white dark:bg-[#1C1C1C] border-2 border-[#1C1C1C] dark:border-[#C9C5B9] text-xs font-mono text-[#1C1C1C] dark:text-[#F4F4F0] leading-relaxed shadow-[2px_2px_0_0_#1C1C1C] dark:shadow-hard-xs font-bold">
-                    <span className="text-[#4C1D95] dark:text-[#A78BFA] font-black uppercase">HINT {idx + 1}: </span>
-                    {hint}
-                  </div>
-                ))}
-              </div>
-            )}
+            {showHints &&
+              activeQuestion.hints.map((hint, idx) => (
+                <div key={idx} className="nb-card p-3.5 font-sans text-sm font-medium leading-relaxed" style={{ borderWidth: 2, boxShadow: '3px 3px 0 0 var(--nb-shadow)' }}>
+                  <span className="nb-label mr-1.5">Hint {idx + 1}</span>
+                  {hint}
+                </div>
+              ))}
           </div>
         </div>
 
-        {/* RIGHT SIDE: SQL Editor & Output */}
-        <div
-          className={`
-            w-full md:w-1/2 bg-white dark:bg-[#1C1C1C] flex flex-col justify-between overflow-hidden max-h-[calc(100vh-120px)]
-            ${mobileWorkspaceTab === 'problem' ? 'hidden md:flex' : 'flex'}
-          `}
-        >
-          {/* Editor Header */}
-          <div className="bg-[#F3E8FF] dark:bg-[#1C1C1C] text-[#3B0764] dark:text-[#F4F4F0] px-4 py-2.5 border-b-2 border-[#1C1C1C] dark:border-[#C9C5B9]/30 flex items-center justify-between text-xs font-mono font-bold">
-            <div className="flex items-center gap-2">
-              <Terminal className="w-4 h-4 text-[#4C1D95] dark:text-[#A78BFA]" />
-              <span className="text-[#4C1D95] dark:text-[#A78BFA] font-black uppercase">query.sql</span>
-            </div>
-            <button
-              onClick={handleReset}
-              className="text-[#6B7280] dark:text-[#C9C5B9] hover:text-[#4C1D95] dark:hover:text-[#A78BFA] text-xs flex items-center gap-1 font-bold transition-colors cursor-pointer"
-              title="Reset query"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>RESET</span>
+        {/* RIGHT: editor + output */}
+        <div className={`w-full md:w-1/2 flex flex-col justify-between overflow-hidden max-h-[calc(100vh-52px)] nb-surface ${mobileWorkspaceTab === 'problem' ? 'hidden md:flex' : 'flex'}`}>
+          <div className="nb-head nb-head-pink !py-2">
+            <span className="flex items-center gap-2">
+              <Terminal className="w-4 h-4" /> query.sql
+            </span>
+            <button onClick={handleReset} className="flex items-center gap-1 hover:underline underline-offset-4" title="Reset query">
+              <RotateCcw className="w-3.5 h-3.5" /> Reset
             </button>
           </div>
 
-          {/* Monaco Editor Container */}
           <div className="flex-1 min-h-[240px]">
             <Editor
               height="100%"
@@ -688,44 +553,33 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
             />
           </div>
 
-          {/* Run / Submit Action Bar */}
-          <div className="bg-[#FAFAF8] dark:bg-[#1C1C1C] border-t-2 border-b-2 border-[#1C1C1C] dark:border-[#C9C5B9]/30 p-3 flex items-center justify-end gap-2.5">
-            <button
-              onClick={handleRunQuery}
-              disabled={isExecuting}
-              className="btn-press px-5 py-2 bg-white dark:bg-[#1C1C1C] text-[#1C1C1C] dark:text-[#F4F4F0] border-2 sm:border-3 border-[#1C1C1C] dark:border-[#C9C5B9]/60 hover:bg-[#F3E8FF] hover:text-[#4C1D95] dark:hover:border-[#A78BFA] dark:hover:text-[#A78BFA] font-display font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-[2px_2px_0_0_#1C1C1C] dark:shadow-hard-xs disabled:opacity-50 transition-colors"
-            >
+          {/* Run / Submit */}
+          <div className="p-3 flex items-center justify-end gap-3 nb-surface-2" style={{ borderTop: '3px solid var(--nb-ink)', borderBottom: '3px solid var(--nb-ink)' }}>
+            <button onClick={handleRunQuery} disabled={isExecuting} className="nb-btn">
               <Play className="w-3.5 h-3.5 fill-current" />
-              <span>{isExecuting ? 'RUNNING...' : 'RUN'}</span>
+              {isExecuting ? 'Running…' : 'Run'}
             </button>
-
-            <button
-              onClick={handleSubmitQuery}
-              disabled={isSubmitting}
-              className="btn-press px-6 py-2 bg-[#4C1D95] dark:bg-[#581C87] text-white hover:bg-[#3B0764] border-2 sm:border-3 border-[#1C1C1C] dark:border-[#A78BFA] font-display font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-[3px_3px_0_0_#1C1C1C] dark:shadow-hard disabled:opacity-50 transition-colors"
-            >
+            <button onClick={handleSubmitQuery} disabled={isSubmitting} className="nb-btn nb-btn-primary">
               <Zap className="w-3.5 h-3.5 fill-current" />
-              <span>{isSubmitting ? 'EVALUATING...' : 'SUBMIT'}</span>
+              {isSubmitting ? 'Checking…' : 'Submit'}
             </button>
           </div>
 
-          {/* Output panel tabs */}
-          <div role="tablist" className="flex items-center gap-2 px-4 pt-3 pb-1 bg-white dark:bg-[#1C1C1C]">
+          {/* Output tabs */}
+          <div role="tablist" className="flex items-center gap-2 px-4 pt-3 pb-1">
             <button role="tab" aria-selected={outputTab === 'result'} onClick={() => setOutputTab('result')} className="nb-tab">
               Result
             </button>
             <button role="tab" aria-selected={outputTab === 'tests'} onClick={() => setOutputTab('tests')} className="nb-tab flex items-center gap-1.5">
               Test cases
               <span className="opacity-80">
-                {submissionResult?.totalCount
-                  ? `${submissionResult.passedCount}/${submissionResult.totalCount}`
-                  : testCases.length || ''}
+                {submissionResult?.totalCount ? `${submissionResult.passedCount}/${submissionResult.totalCount}` : testCases.length || ''}
               </span>
             </button>
           </div>
 
-          {/* Output / Results Panel */}
-          <div className="h-72 sm:h-80 bg-white dark:bg-[#1C1C1C] overflow-y-auto p-4 font-mono text-xs">
+          {/* Output */}
+          <div className="h-72 sm:h-80 overflow-y-auto p-4 font-mono text-xs">
             {outputTab === 'tests' ? (
               <TestCasesPanel
                 tests={shownTests}
@@ -736,83 +590,78 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
               />
             ) : submissionResult ? (
               submissionResult.success ? (
-                <div className="p-5 bg-[#DCFCE7] dark:bg-[#059669]/15 border-3 border-[#059669] dark:border-[#34D399] text-[#065F46] dark:text-[#6EE7B7] space-y-3 shadow-[4px_4px_0_0_#1C1C1C] dark:shadow-[4px_4px_0_0_#34D399]">
-                  <div className="flex items-center gap-2.5 font-display font-black text-lg uppercase">
-                    <Check className="w-5 h-5 stroke-[3]" />
-                    <span>ACCEPTED! CORRECT SOLUTION.</span>
+                <div className="nb-card overflow-hidden" style={{ borderColor: 'var(--nb-pass-edge)', boxShadow: '4px 4px 0 0 var(--nb-pass-edge)' }}>
+                  <div className="nb-head nb-head-pass">
+                    <span className="flex items-center gap-2">
+                      <Check className="w-4 h-4 stroke-[3]" /> Accepted
+                    </span>
+                    <span className="text-[10px]">+{activeQuestion.xp} XP</span>
                   </div>
-                  <div className="text-xs font-bold opacity-90">
-                    {submissionResult.passedCount}/{submissionResult.totalCount} test cases passed • {submissionResult.executionTimeMs?.toFixed(0)}ms • +{activeQuestion.xp} XP
-                  </div>
-                  {nextQuestion && (
-                    <div className="pt-2">
-                      <button
-                        onClick={() => handleSelectQuestion(nextQuestion.id)}
-                        className="btn-press-sm px-4 py-1.5 bg-[#059669] text-white dark:bg-[#1C1C1C] dark:text-[#F4F4F0] border-2 border-[#1C1C1C] text-xs font-black uppercase hover:bg-[#047857]"
-                      >
-                        NEXT PROBLEM (Q{nextQuestion.id}) →
+                  <div className="p-4 space-y-3">
+                    <p className="font-sans text-sm font-semibold nb-text">
+                      All {submissionResult.totalCount} test cases passed in {submissionResult.executionTimeMs?.toFixed(0)}ms.
+                    </p>
+                    {nextQuestion && (
+                      <button onClick={() => handleSelectQuestion(nextQuestion.id)} className="nb-btn nb-btn-primary nb-btn-sm">
+                        Next problem →
                       </button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               ) : (
-                <div className="p-5 bg-[#FEF2F2] dark:bg-[#DC2626]/15 border-3 border-[#EF4444] dark:border-[#F87171] text-[#991B1B] dark:text-[#FCA5A5] space-y-2 shadow-[3px_3px_0_0_#1C1C1C] dark:shadow-[4px_4px_0_0_#F87171]">
-                  <div className="flex items-center gap-2 font-display font-black text-base uppercase">
-                    <AlertTriangle className="w-4 h-4 stroke-[2.5]" />
-                    <span>WRONG ANSWER</span>
+                <div className="nb-card overflow-hidden" style={{ borderColor: 'var(--nb-fail-edge)', boxShadow: '4px 4px 0 0 var(--nb-fail-edge)' }}>
+                  <div className="nb-head nb-head-fail">
+                    <span className="flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4 stroke-[2.5]" /> Wrong answer
+                    </span>
                     {submissionResult.totalCount ? (
-                      <span className="ml-auto font-mono text-xs">
+                      <span className="text-[10px]">
                         {submissionResult.passedCount}/{submissionResult.totalCount} passed
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-xs font-bold leading-relaxed">
-                    {submissionResult.message}
-                  </p>
-                  {submissionResult.testResults && (
-                    <button onClick={() => setOutputTab('tests')} className="btn-press-sm px-3 py-1 bg-white dark:bg-[#1C1C1C] text-[#1C1C1C] dark:text-[#F4F4F0] border-[#1C1C1C] dark:border-[#C9C5B9] text-[11px]">
-                      Compare with expected →
-                    </button>
-                  )}
+                  <div className="p-4 space-y-3">
+                    <p className="font-sans text-sm font-semibold leading-relaxed nb-text">{submissionResult.message}</p>
+                    {submissionResult.testResults && (
+                      <button onClick={() => setOutputTab('tests')} className="nb-btn nb-btn-sm">
+                        Compare with expected →
+                      </button>
+                    )}
+                  </div>
                 </div>
               )
             ) : queryResult ? (
               queryResult.error ? (
-                <div className="p-4 bg-[#FEF2F2] dark:bg-[#1C1C1C] border-3 border-[#EF4444] dark:border-[#C9C5B9] text-[#991B1B] dark:text-[#F4F4F0] space-y-1 shadow-[3px_3px_0_0_#1C1C1C] dark:shadow-hard-xs">
-                  <div className="font-black uppercase">SQL ERROR:</div>
-                  <pre className="text-xs font-bold whitespace-pre-wrap">
-                    {queryResult.error}
-                  </pre>
+                <div className="nb-card overflow-hidden" style={{ borderColor: 'var(--nb-fail-edge)', boxShadow: '4px 4px 0 0 var(--nb-fail-edge)' }}>
+                  <div className="nb-head nb-head-fail">SQL error</div>
+                  <pre className="p-4 text-xs font-bold whitespace-pre-wrap nb-text">{queryResult.error}</pre>
                 </div>
               ) : queryResult.rowCount === 0 ? (
-                <div className="p-4 bg-white dark:bg-[#1C1C1C] border-2 border-[#1C1C1C] dark:border-[#C9C5B9] text-[#6B7280] dark:text-[#C9C5B9] font-bold">
-                  Query returned 0 rows.
-                </div>
+                <div className="nb-card p-4 font-sans text-sm font-medium nb-muted">Query returned 0 rows.</div>
               ) : (
-                <div className="space-y-2">
-                  <div className="text-xs text-[#6B7280] dark:text-[#C9C5B9] font-black uppercase">
-                    RESULT: {queryResult.rowCount} ROWS ({queryResult.executionTimeMs.toFixed(1)}ms)
+                <div className="space-y-3">
+                  <div className="nb-label !text-[var(--nb-muted)]">
+                    Result · {queryResult.rowCount} rows · {queryResult.executionTimeMs.toFixed(0)}ms
                   </div>
                   <div className="nb-card overflow-hidden" style={{ borderWidth: 2, boxShadow: '3px 3px 0 0 var(--nb-shadow)' }}>
                     <ResultTable result={queryResult} maxHeight="max-h-52" />
                   </div>
                   {sampleTest && (
-                    <div className="text-[11px] font-semibold nb-muted">
-                      Run uses the sample data only. Compare with the expected output in the problem panel, then Submit to check all {testCases.length} test cases.
+                    <div className="font-sans text-xs font-medium nb-muted">
+                      Run uses the sample data only. Compare with the expected output, then Submit to check all {testCases.length} test cases.
                     </div>
                   )}
                 </div>
               )
             ) : (
-              <div className="h-full flex items-center justify-center text-[#9CA3AF] dark:text-[#C9C5B9]/60 text-xs font-bold uppercase text-center">
-                Click "Run" to test query or "Submit" to evaluate solution.
+              <div className="h-full flex flex-col items-center justify-center gap-2 text-center">
+                <Play className="w-6 h-6 nb-muted" />
+                <p className="font-mono text-xs font-black uppercase nb-muted">Run to see your result · Submit to check all test cases</p>
               </div>
             )}
           </div>
         </div>
-
       </div>
-
     </div>
   );
 };

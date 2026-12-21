@@ -8,12 +8,15 @@ import {
   type User,
   type Auth
 } from 'firebase/auth';
-import { 
-  getFirestore, 
-  doc, 
-  setDoc, 
-  getDoc, 
-  type Firestore 
+import {
+  initializeFirestore,
+  getFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  doc,
+  setDoc,
+  getDoc,
+  type Firestore
 } from 'firebase/firestore';
 import type { UserProfile, UserProgress } from '../types';
 
@@ -45,7 +48,15 @@ let googleProvider: GoogleAuthProvider | null = null;
 if (isFirebaseConfigured()) {
   app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
   auth = getAuth(app);
-  db = getFirestore(app);
+  try {
+    // Offline cache: writes made while offline are queued and sent later
+    // instead of being dropped.
+    db = initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    });
+  } catch {
+    db = getFirestore(app); // already initialized (e.g. hot reload)
+  }
   googleProvider = new GoogleAuthProvider();
   googleProvider.setCustomParameters({ prompt: 'select_account' });
 }
@@ -106,42 +117,68 @@ export function mapFirebaseUserToProfile(user: User): UserProfile {
   };
 }
 
+export interface CloudResult {
+  ok: boolean;
+  /** Firestore error code, e.g. "permission-denied" or "unavailable". */
+  code?: string;
+  message?: string;
+}
+
+const toCloudError = (err: any): CloudResult => ({
+  ok: false,
+  code: err?.code || 'unknown',
+  message: err?.message || String(err),
+});
+
+/** Firestore rejects `undefined`; drop those keys so a write never fails on them. */
+const stripUndefined = (value: any): any =>
+  JSON.parse(JSON.stringify(value, (_k, v) => (v === undefined ? null : v)));
+
 /**
- * Syncs user progress to Firestore `user_progress` collection.
+ * Saves user progress to the Firestore `user_progress/{uid}` document.
+ * Resolves with the outcome instead of hiding failures.
  */
-export async function syncProgressToFirebase(userId: string, progress: UserProgress): Promise<void> {
-  if (!db || !userId) return;
+export async function syncProgressToFirebase(userId: string, progress: UserProgress): Promise<CloudResult> {
+  if (!db || !userId) return { ok: false, code: 'not-configured', message: 'Firebase is not configured.' };
 
   try {
     const userDocRef = doc(db, 'user_progress', userId);
     await setDoc(
       userDocRef,
-      {
+      stripUndefined({
         completedChallenges: progress.completedChallenges,
-        currentStreak: progress.currentStreak,
-        bestStreak: progress.bestStreak,
-        totalXp: progress.totalXp,
+        inProgressQueries: progress.inProgressQueries || {},
+        currentStreak: progress.currentStreak ?? 0,
+        bestStreak: progress.bestStreak ?? 0,
+        totalXp: progress.totalXp ?? 0,
         lastActiveDate: progress.lastActiveDate,
+        lastSolvedId: progress.lastSolvedId ?? null,
         updatedAt: new Date().toISOString(),
-      },
+      }),
       { merge: true }
     );
+    return { ok: true };
   } catch (err) {
-    console.warn('Could not sync progress to Firestore cloud table:', err);
+    console.error('Could not save progress to Firestore:', err);
+    return toCloudError(err);
   }
 }
 
 /**
- * Loads user progress from Firestore if present.
+ * Loads user progress from Firestore.
+ * `progress` is null when the user has no saved document yet; `result.ok` is
+ * false when the read itself failed (so the caller must not assume "empty").
  */
-export async function loadProgressFromFirebase(userId: string): Promise<UserProgress | null> {
-  if (!db || !userId) return null;
+export async function loadProgressFromFirebase(
+  userId: string
+): Promise<{ progress: UserProgress | null; result: CloudResult }> {
+  if (!db || !userId) return { progress: null, result: { ok: false, code: 'not-configured' } };
 
   try {
     const userDocRef = doc(db, 'user_progress', userId);
     const snap = await getDoc(userDocRef);
 
-    if (!snap.exists()) return null;
+    if (!snap.exists()) return { progress: null, result: { ok: true } };
 
     const data = snap.data();
     const completed: Record<number, any> = {};
@@ -155,16 +192,20 @@ export async function loadProgressFromFirebase(userId: string): Promise<UserProg
     }
 
     return {
-      completedChallenges: completed,
-      inProgressQueries: data.inProgressQueries || {},
-      currentStreak: data.currentStreak || 1,
-      bestStreak: data.bestStreak || 1,
-      totalXp: data.totalXp || 0,
-      lastActiveDate: data.lastActiveDate || new Date().toISOString().split('T')[0],
-      lastSolvedId: data.lastSolvedId,
+      progress: {
+        completedChallenges: completed,
+        inProgressQueries: data.inProgressQueries || {},
+        currentStreak: data.currentStreak || 0,
+        bestStreak: data.bestStreak || 0,
+        totalXp: data.totalXp || 0,
+        lastActiveDate: data.lastActiveDate || new Date().toISOString().split('T')[0],
+        lastSolvedId: data.lastSolvedId ?? undefined,
+      },
+      result: { ok: true },
     };
-  } catch {
-    return null;
+  } catch (err) {
+    console.error('Could not load progress from Firestore:', err);
+    return { progress: null, result: toCloudError(err) };
   }
 }
 

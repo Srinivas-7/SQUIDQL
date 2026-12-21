@@ -92,12 +92,41 @@ export function loadUserProgress(_deprecatedIsGuest?: boolean): UserProgress {
  * Saves user progress to localStorage.
  * Persists for all users so solved questions are never lost.
  */
-export function saveUserProgress(progress: UserProgress, _deprecatedIsGuest?: boolean): void {
+function readStoredProgress(): UserProgress | null {
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    return raw ? (JSON.parse(raw) as UserProgress) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredProgress(progress: UserProgress): void {
   try {
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
   } catch (err) {
     console.error('Failed to save progress to localStorage', err);
   }
+}
+
+/**
+ * Saves user progress to localStorage.
+ * Additive: solved challenges already stored are never dropped, and drafts
+ * stored more recently than this (possibly stale) in-memory copy are kept.
+ */
+export function saveUserProgress(progress: UserProgress, _deprecatedIsGuest?: boolean): void {
+  const stored = readStoredProgress();
+  if (!stored) {
+    writeStoredProgress(progress);
+    return;
+  }
+  writeStoredProgress({
+    ...progress,
+    completedChallenges: { ...(stored.completedChallenges || {}), ...(progress.completedChallenges || {}) },
+    inProgressQueries: { ...(progress.inProgressQueries || {}), ...(stored.inProgressQueries || {}) },
+    totalXp: Math.max(progress.totalXp || 0, stored.totalXp || 0),
+    bestStreak: Math.max(progress.bestStreak || 0, stored.bestStreak || 0),
+  });
 }
 
 export function clearStoredProgress(): void {
@@ -114,14 +143,21 @@ export function clearStoredProgress(): void {
 export function mergeProgress(local: UserProgress, remote?: UserProgress | null): UserProgress {
   if (!remote) return local;
 
+  // Keep every solved challenge from both sides.
   const mergedCompleted = {
     ...(local.completedChallenges || {}),
     ...(remote.completedChallenges || {})
   };
+  // XP is derived from solved challenges, so recompute instead of trusting max().
+  const xpFromSolved = Object.keys(mergedCompleted).reduce(
+    (sum, id) => sum + (ALL_CHALLENGES.find((c) => c.id === Number(id))?.xp || 100),
+    0
+  );
 
+  // Drafts on this device are the freshest edits; cloud fills in the rest.
   const mergedDrafts = {
-    ...(local.inProgressQueries || {}),
-    ...(remote.inProgressQueries || {})
+    ...(remote.inProgressQueries || {}),
+    ...(local.inProgressQueries || {})
   };
 
   return {
@@ -129,7 +165,7 @@ export function mergeProgress(local: UserProgress, remote?: UserProgress | null)
     inProgressQueries: mergedDrafts,
     currentStreak: Math.max(local.currentStreak || 0, remote.currentStreak || 0),
     bestStreak: Math.max(local.bestStreak || 0, remote.bestStreak || 0),
-    totalXp: Math.max(local.totalXp || 0, remote.totalXp || 0),
+    totalXp: Math.max(local.totalXp || 0, remote.totalXp || 0, xpFromSolved),
     lastActiveDate: remote.lastActiveDate || local.lastActiveDate || new Date().toISOString().split('T')[0],
     lastSolvedId: remote.lastSolvedId ?? local.lastSolvedId,
   };
@@ -189,10 +225,9 @@ export function recordChallengeSolved(
 }
 
 export function saveQueryDraft(challengeId: number, queryText: string, _isGuest?: boolean): void {
-  const progress = loadUserProgress();
-  if (!progress.inProgressQueries) progress.inProgressQueries = {};
-  progress.inProgressQueries[challengeId] = queryText;
-  saveUserProgress(progress);
+  const progress = readStoredProgress() || createEmptyProgress();
+  progress.inProgressQueries = { ...(progress.inProgressQueries || {}), [challengeId]: queryText };
+  writeStoredProgress(progress);
 }
 
 export function getQueryDraft(challengeId: number, _isGuest?: boolean): string | undefined {

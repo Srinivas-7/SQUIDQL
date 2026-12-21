@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Navbar, type NavPage } from './components/layout/Navbar';
+import { PageDock } from './components/layout/PageDock';
 import { HomeView } from './components/home/HomeView';
 import { SqlQuestionsView } from './components/ide/SqlQuestionsView';
 import { ResourcesView } from './components/resources/ResourcesView';
 import { ProfileView } from './components/profile/ProfileView';
 import { LoginView } from './components/auth/LoginView';
+import { CursorPlayground } from './components/common/CursorPlayground';
 import { 
   loadUserProfile, 
   saveUserProfile, 
@@ -16,8 +18,10 @@ import {
   subscribeToAuthState, 
   loadProgressFromFirebase, 
   syncProgressToFirebase,
-  signOutUser 
+  signOutUser,
+  type CloudResult
 } from './services/firebase';
+import { SyncBanner, type SyncState } from './components/common/SyncBanner';
 import { getSqlEngine } from './services/sqlEngine';
 import type { UserProfile, UserProgress } from './types';
 
@@ -56,26 +60,77 @@ export function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  // Cloud sync status for signed-in users (shown in a banner when it fails)
+  const [syncState, setSyncState] = useState<SyncState>({ status: 'idle' });
+  const signedInUidRef = useRef<string | null>(null);
+
+  const applyCloudResult = (result: CloudResult) => {
+    setSyncState(
+      result.ok
+        ? { status: 'synced', at: new Date() }
+        : { status: 'error', code: result.code, message: result.message }
+    );
+  };
+
+  /** Pushes the latest stored progress (including drafts) to the cloud. */
+  const pushToCloud = useCallback(async () => {
+    const uid = signedInUidRef.current;
+    if (!uid) return;
+    setSyncState((s) => ({ ...s, status: 'syncing' }));
+    applyCloudResult(await syncProgressToFirebase(uid, loadUserProgress()));
+  }, []);
+
+  /** Save locally, then to the cloud when signed in. */
+  const persistProgress = useCallback(
+    (updated: UserProgress) => {
+      saveUserProgress(updated);
+      setUserProgress(loadUserProgress());
+      void pushToCloud();
+    },
+    [pushToCloud]
+  );
+
+  // Retry a failed sync when the connection or the tab comes back.
+  useEffect(() => {
+    const retry = () => {
+      if (syncState.status === 'error') void pushToCloud();
+    };
+    window.addEventListener('online', retry);
+    window.addEventListener('focus', retry);
+    return () => {
+      window.removeEventListener('online', retry);
+      window.removeEventListener('focus', retry);
+    };
+  }, [syncState.status, pushToCloud]);
+
   // Listen to Firebase Auth state changes
   useEffect(() => {
     const unsubscribe = subscribeToAuthState(async (profile) => {
       if (profile && !profile.isGuest) {
+        signedInUidRef.current = profile.id;
         setUserProfile(profile);
         saveUserProfile(profile);
+        setSyncState({ status: 'syncing' });
 
-        // Load progress from Firestore if available, merge with local progress so nothing is lost
-        const cloudProgress = await loadProgressFromFirebase(profile.id);
-        const localProgress = loadUserProgress();
-        const merged = mergeProgress(localProgress, cloudProgress);
-        setUserProgress(merged);
+        // Merge cloud and local progress so nothing from either side is lost.
+        const { progress: cloudProgress, result } = await loadProgressFromFirebase(profile.id);
+        const merged = mergeProgress(loadUserProgress(), cloudProgress);
         saveUserProgress(merged);
-        syncProgressToFirebase(profile.id, merged);
+        setUserProgress(loadUserProgress());
+
+        if (!result.ok) {
+          // Could not read the cloud copy: do not overwrite it, just report.
+          applyCloudResult(result);
+          return;
+        }
+        applyCloudResult(await syncProgressToFirebase(profile.id, loadUserProgress()));
       } else {
+        signedInUidRef.current = null;
+        setSyncState({ status: 'idle' });
         const guest = loadUserProfile();
         setUserProfile(guest);
         // Persist local progress for guest (never wipe solved problems)
-        const localProgress = loadUserProgress();
-        setUserProgress(localProgress);
+        setUserProgress(loadUserProgress());
       }
     });
 
@@ -128,14 +183,21 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F4F0] dark:bg-[#1C1C1C] text-[#1C1C1C] dark:text-[#F4F4F0] font-mono selection:bg-[#4C1D95] selection:text-[#F4F4F0] antialiased flex flex-col relative overflow-x-hidden transition-colors duration-150">
-      {/* Shared Minimal Navigation */}
+    <div className="min-h-screen nb-page font-mono antialiased flex flex-col relative overflow-x-clip transition-colors duration-150">
+      <CursorPlayground />
+      {/* Navbar only on Home; inner pages get a small floating dock instead */}
+      {currentPage === 'home' ? (
         <Navbar
           currentPage={currentPage}
           onNavigate={handleNavigate}
           profile={userProfile}
           onSignOut={handleSignOut}
         />
+      ) : (
+        <PageDock onNavigate={handleNavigate} />
+      )}
+
+      {!userProfile.isGuest && <SyncBanner state={syncState} onRetry={pushToCloud} />}
 
       {/* Main Pages */}
       <main className="flex-1 w-full flex flex-col">
@@ -154,10 +216,7 @@ export function App() {
             progress={userProgress}
             profile={userProfile}
             onNavigate={handleNavigate}
-            onProgressUpdated={(updated) => {
-              setUserProgress(updated);
-              saveUserProgress(updated);
-            }}
+            onProgressUpdated={persistProgress}
             onOpenGoogleAuth={() => handleOpenAuth()}
           />
         )}

@@ -1,4 +1,4 @@
-﻿import type { Challenge, ColumnSchema, TableSchema } from '../types';
+import type { Challenge, ColumnSchema, TableSchema } from '../types';
 
 /**
  * Builds the hidden test datasets for a challenge.
@@ -65,7 +65,7 @@ function nextKey(existing: any[], seq: number): any {
 }
 
 function perturbNumber(v: number, rand: () => number): number {
-  const factor = 0.6 + rand() * 0.9; // 0.6x â€“ 1.5x
+  const factor = 0.6 + rand() * 0.9; // 0.6x – 1.5x
   const next = v * factor;
   if (Number.isInteger(v)) {
     // Keep "round" values round (salaries, prices) so data still looks realistic.
@@ -106,7 +106,7 @@ interface Variant {
   tables: TableSchema[];
 }
 
-/** How many test cases a challenge gets (2â€“10), based on how much can go wrong. */
+/** How many test cases a challenge gets (2–10), based on how much can go wrong. */
 export function targetTestCount(challenge: Challenge): number {
   const sql = (challenge.solutionQuery || '').toUpperCase();
   let n = 3;

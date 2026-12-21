@@ -5,6 +5,9 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  // Neo-brutalist kit classes (index.css) are sometimes built dynamically,
+  // e.g. `nb-diff-${difficulty}`, so keep them all.
+  safelist: [{ pattern: /^nb-/ }],
   theme: {
     extend: {
       colors: {

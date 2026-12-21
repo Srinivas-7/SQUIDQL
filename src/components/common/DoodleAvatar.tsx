@@ -61,7 +61,8 @@ export const DoodleAvatar: React.FC<DoodleAvatarProps> = ({
 
   return (
     <div
-      className={`relative inline-flex items-center justify-center border-2 border-[#1C1C1C] dark:border-[#C9C5B9]/40 bg-[#1C1C1C] shadow-hard-xs overflow-hidden select-none shrink-0 ${sizeClasses} ${className}`}
+      className={`relative inline-flex items-center justify-center overflow-hidden select-none shrink-0 rounded-full ${sizeClasses} ${className}`}
+      style={{ border: '3px solid var(--nb-ink)', boxShadow: '3px 3px 0 0 var(--nb-shadow)' }}
       title={`${name} (${isFemale ? 'Female' : 'Male'} Doodle)`}
     >
       <svg
@@ -73,7 +74,7 @@ export const DoodleAvatar: React.FC<DoodleAvatarProps> = ({
         xmlns="http://www.w3.org/2000/svg"
       >
         {/* Background Accent strictly using Vivid Violet or Dark Purple */}
-        <rect width="100" height="100" fill={isFemale ? '#A78BFA' : '#4C1D95'} />
+        <rect width="100" height="100" fill={isFemale ? '#FF6B9D' : '#5CE1E6'} />
 
         {isFemale ? (
           /* ================= FEMALE DOODLE VARIANTS ================= */

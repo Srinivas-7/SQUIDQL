@@ -132,9 +132,9 @@ export const SampleTable: React.FC<{ table: TableSchema }> = ({ table }) => {
   const rows = table.seedData || table.rows || [];
   return (
     <div className="nb-card overflow-hidden">
-      <div className="nb-head">
+      <div className="nb-head nb-head-cyan">
         <span>
-          Table: <span style={{ color: 'var(--nb-indigo)' }}>{table.name}</span>
+          Table: <span className="underline decoration-2 underline-offset-2">{table.name}</span>
         </span>
         <span className="text-[10px] nb-muted">
           {table.columns.length} cols · {rows.length} rows
@@ -186,7 +186,7 @@ export const ExpectedOutputCard: React.FC<{
   loading: boolean;
 }> = ({ expected, explanation, loading }) => (
   <section className="nb-card nb-card-accent overflow-hidden">
-    <div className="nb-head nb-head-violet">
+    <div className="nb-head nb-head-lime">
       <span className="flex items-center gap-2">
         <Eye className="w-4 h-4 stroke-[2.5]" />
         Expected output
@@ -200,7 +200,7 @@ export const ExpectedOutputCard: React.FC<{
     <div className="px-4 pt-3 pb-2 font-mono text-[11px] font-semibold nb-muted">
       This is what a correct query returns when it runs on the sample tables above.
     </div>
-    <div className="mx-4 mb-4" style={{ border: '2px solid var(--nb-ink)' }}>
+    <div className="mx-4 mb-4 nb-box">
       {loading ? (
         <div className="px-3 py-3 font-mono text-xs font-bold nb-muted">Computing expected output…</div>
       ) : expected ? (
@@ -210,7 +210,7 @@ export const ExpectedOutputCard: React.FC<{
       )}
     </div>
     {explanation && (
-      <div className="mx-4 mb-4 p-3 flex gap-2.5" style={{ background: 'var(--nb-surface-2)', border: '2px dashed var(--nb-ink)' }}>
+      <div className="mx-4 mb-4 p-3 flex gap-2.5" style={{ background: 'var(--nb-surface-2)', border: '2px dashed var(--nb-ink)', borderRadius: 'var(--nb-radius-sm)' }}>
         <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--nb-indigo)' }} />
         <p className="font-sans text-sm font-medium leading-relaxed" style={{ color: 'var(--nb-text)' }}>
           <span className="nb-label mr-1.5">Why</span>
@@ -308,7 +308,7 @@ export const TestCasesPanel: React.FC<{
           {showInput && (
             <div className="space-y-2">
               {tc.tables.map((t) => (
-                <div key={t.name} style={{ border: '2px solid var(--nb-ink)' }}>
+                <div key={t.name} className="nb-box">
                   <div className="px-2 py-1 font-mono text-[10px] font-black uppercase" style={{ background: 'var(--nb-surface-2)', borderBottom: '2px solid var(--nb-ink)' }}>
                     {t.name}
                   </div>
@@ -321,14 +321,14 @@ export const TestCasesPanel: React.FC<{
           <div className={`grid gap-3 ${submitted ? 'lg:grid-cols-2' : ''}`}>
             <div>
               <div className="nb-label mb-1">Expected</div>
-              <div style={{ border: '2px solid var(--nb-ink)' }}>
+              <div className="nb-box">
                 <ResultTable result={tc.expected} maxHeight="max-h-48" />
               </div>
             </div>
             {submitted && tc.actual && (
               <div>
                 <div className="nb-label mb-1">Your output</div>
-                <div style={{ border: `2px solid ${tc.passed ? 'var(--nb-pass-edge)' : 'var(--nb-fail-edge)'}` }}>
+                <div className="nb-box">
                   {tc.actual.error ? (
                     <div className="px-3 py-2 font-mono text-xs font-bold" style={{ color: 'var(--nb-fail-text)' }}>
                       {tc.actual.error}
