@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Editor, { type Monaco } from '@monaco-editor/react';
-import type { QueryResult, SubmissionResult, UserProgress, UserProfile, Difficulty, Challenge } from '../../types';
+import type { QueryResult, SubmissionResult, UserProgress, UserProfile, Difficulty, Challenge, TestCaseRun } from '../../types';
 import { CHALLENGES, ALL_CHALLENGES } from '../../data/challenges';
-import { executeQuery, submitChallengeQuery } from '../../services/sqlEngine';
+import { executeQuery, submitChallengeQuery, getChallengeTestCases } from '../../services/sqlEngine';
+import { ProblemStatement, SampleTable, ExpectedOutputCard, TestCasesPanel, ResultTable } from './WorkspaceParts';
 import { recordChallengeSolved, saveQueryDraft, getQueryDraft } from '../../services/storage';
 import { syncProgressToFirebase } from '../../services/firebase';
 import { useTheme } from '../../context/ThemeContext';
@@ -70,6 +71,10 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   const [showHints, setShowHints] = useState(false);
   const [hintsUnlocked, setHintsUnlocked] = useState(0);
   const [mobileWorkspaceTab, setMobileWorkspaceTab] = useState<'problem' | 'editor'>('editor');
+  const [testCases, setTestCases] = useState<TestCaseRun[]>([]);
+  const [testsLoading, setTestsLoading] = useState(false);
+  const [outputTab, setOutputTab] = useState<'result' | 'tests'>('result');
+  const [selectedTestId, setSelectedTestId] = useState(1);
 
   const editorRef = useRef<any>(null);
   const monacoRef = useRef<Monaco | null>(null);
@@ -90,8 +95,29 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
       setSubmissionResult(null);
       setShowHints(false);
       setHintsUnlocked(0);
+      setOutputTab('result');
+      setSelectedTestId(1);
     }
   }, [activeQuestionId, profile.isGuest]);
+
+  // Build the test cases (and the expected output shown in the problem panel)
+  useEffect(() => {
+    if (!activeQuestion) return;
+    let cancelled = false;
+    setTestCases([]);
+    setTestsLoading(true);
+    getChallengeTestCases(activeQuestion)
+      .then((tests) => {
+        if (!cancelled) setTestCases(tests);
+      })
+      .catch((err) => console.error('Could not build test cases', err))
+      .finally(() => {
+        if (!cancelled) setTestsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeQuestionId]);
 
   const handleSelectQuestion = (id: number) => {
     setActiveQuestionId(id);
@@ -177,6 +203,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
       const res = await executeQuery(code, activeQuestion.tables);
       setQueryResult(res);
       setSubmissionResult(null);
+      setOutputTab('result');
     } catch (err: any) {
       setQueryResult({
         columns: [],
@@ -196,6 +223,13 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
     try {
       const subResult = await submitChallengeQuery(code, activeQuestion);
       setSubmissionResult(subResult);
+      const firstFail = subResult.testResults?.find((t) => !t.passed);
+      if (firstFail) {
+        setSelectedTestId(firstFail.id);
+        setOutputTab('tests');
+      } else {
+        setOutputTab('result');
+      }
 
       if (subResult.success) {
         confetti({
@@ -434,6 +468,8 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   const prevQuestion = currentIndex > 0 ? currentTrackList[currentIndex - 1] : null;
   const nextQuestion = currentIndex >= 0 && currentIndex < currentTrackList.length - 1 ? currentTrackList[currentIndex + 1] : null;
   const isCurrentSolved = !!progress.completedChallenges[activeQuestion.id];
+  const sampleTest = testCases.find((t) => t.name === 'Sample data');
+  const shownTests = submissionResult?.testResults ?? testCases;
 
   const trackBadgeName = activeQuestion.levelTitle || (
     activeQuestion.track === 'leetcode-50'
@@ -526,7 +562,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
         {/* LEFT SIDE: Question Description & Schema */}
         <div
           className={`
-            w-full md:w-1/2 bg-white dark:bg-[#1C1C1C] md:border-r-2 border-[#1C1C1C] dark:border-[#C9C5B9]/30 p-5 sm:p-7 overflow-y-auto max-h-[calc(100vh-120px)] space-y-6
+            w-full md:w-1/2 bg-[#F6F6F2] dark:bg-[#1C1C1C] md:border-r-2 border-[#1C1C1C] dark:border-[#C9C5B9]/30 p-5 sm:p-7 overflow-y-auto max-h-[calc(100vh-120px)] space-y-6
             ${mobileWorkspaceTab === 'editor' ? 'hidden md:block' : 'block'}
           `}
         >
@@ -557,58 +593,31 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
             </h2>
           </div>
 
-          {/* Problem Statement Box */}
-          <div className="bg-[#FAFAF8] dark:bg-[#1C1C1C] border-2 sm:border-3 border-[#1C1C1C] dark:border-[#C9C5B9] p-4 sm:p-5 shadow-[3px_3px_0_0_#1C1C1C] dark:shadow-hard-xs space-y-2">
-            <div className="font-mono text-xs font-black uppercase text-[#4C1D95] dark:text-[#A78BFA] pb-2 border-b border-[#1C1C1C]/15 dark:border-[#C9C5B9]/30">
-              PROBLEM STATEMENT
-            </div>
-            <p className="font-mono text-xs sm:text-sm text-[#1C1C1C] dark:text-[#F4F4F0] leading-relaxed font-bold">
-              {activeQuestion.description}
-            </p>
-          </div>
+          {/* Problem Statement */}
+          <ProblemStatement
+            challenge={activeQuestion}
+            expectedColumns={sampleTest?.expected.columns}
+            testCount={testCases.length || undefined}
+          />
 
           {/* Table Schemas and Sample Data */}
           <div className="space-y-4 pt-1">
             <div className="font-mono text-xs font-black uppercase text-[#1C1C1C] dark:text-[#F4F4F0] flex items-center gap-2">
               <Database className="w-3.5 h-3.5 text-[#4C1D95] dark:text-[#A78BFA]" />
-              <span>DATABASE SCHEMAS & SAMPLE DATA</span>
+              <span>Sample data</span>
             </div>
 
             {activeQuestion.tables.map((table) => (
-              <div key={table.name} className="border-2 sm:border-3 border-[#1C1C1C] dark:border-[#C9C5B9] bg-white dark:bg-[#1C1C1C] overflow-hidden shadow-[3px_3px_0_0_#1C1C1C] dark:shadow-hard-xs">
-                <div className="bg-[#F3E8FF] dark:bg-[#1C1C1C] text-[#3B0764] dark:text-[#F4F4F0] border-b-2 border-[#1C1C1C] dark:border-[#C9C5B9]/40 px-3.5 py-2 font-mono text-xs font-black uppercase flex items-center justify-between">
-                  <span>TABLE: {table.name}</span>
-                  <span className="text-[#4C1D95] dark:text-[#A78BFA] text-[10px] font-bold">{table.columns.length} COLUMNS</span>
-                </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left font-mono text-xs border-collapse">
-                    <thead className="bg-[#FAFAF8] dark:bg-[#1C1C1C] border-b border-[#1C1C1C]/20 dark:border-[#C9C5B9]/30 text-[#1C1C1C] dark:text-[#F4F4F0] font-black">
-                      <tr>
-                        {table.columns.map((col) => (
-                          <th key={col.name} className="p-2 border-r border-[#1C1C1C]/15 dark:border-[#C9C5B9]/30">
-                            {col.name}
-                            <span className="text-[9px] block text-[#6B7280] dark:text-[#C9C5B9] font-bold">{col.type}</span>
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#1C1C1C]/10 dark:divide-[#C9C5B9]/20 font-bold">
-                      {table.seedData.slice(0, 4).map((row, idx) => (
-                        <tr key={idx} className="hover:bg-[#F3E8FF]/60 dark:hover:bg-[#581C87]/20">
-                          {table.columns.map((col) => (
-                            <td key={col.name} className="p-2 border-r border-[#1C1C1C]/15 dark:border-[#C9C5B9]/30 text-[#1C1C1C] dark:text-[#F4F4F0]">
-                              {String(row[col.name] ?? 'NULL')}
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+              <SampleTable key={table.name} table={table} />
             ))}
           </div>
+
+          {/* Expected output on the sample data */}
+          <ExpectedOutputCard
+            expected={sampleTest?.expected}
+            explanation={activeQuestion.explanation}
+            loading={testsLoading}
+          />
 
           {/* Expandable Hints Section */}
           <div className="pt-2">
@@ -700,17 +709,40 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
             </button>
           </div>
 
+          {/* Output panel tabs */}
+          <div role="tablist" className="flex items-center gap-2 px-4 pt-3 pb-1 bg-white dark:bg-[#1C1C1C]">
+            <button role="tab" aria-selected={outputTab === 'result'} onClick={() => setOutputTab('result')} className="nb-tab">
+              Result
+            </button>
+            <button role="tab" aria-selected={outputTab === 'tests'} onClick={() => setOutputTab('tests')} className="nb-tab flex items-center gap-1.5">
+              Test cases
+              <span className="opacity-80">
+                {submissionResult?.totalCount
+                  ? `${submissionResult.passedCount}/${submissionResult.totalCount}`
+                  : testCases.length || ''}
+              </span>
+            </button>
+          </div>
+
           {/* Output / Results Panel */}
-          <div className="h-60 sm:h-72 bg-white dark:bg-[#1C1C1C] overflow-y-auto p-4 font-mono text-xs border-t border-[#1C1C1C]/15 dark:border-[#C9C5B9]/30">
-            {submissionResult ? (
+          <div className="h-72 sm:h-80 bg-white dark:bg-[#1C1C1C] overflow-y-auto p-4 font-mono text-xs">
+            {outputTab === 'tests' ? (
+              <TestCasesPanel
+                tests={shownTests}
+                loading={testsLoading}
+                submitted={!!submissionResult?.testResults}
+                selectedId={selectedTestId}
+                onSelect={setSelectedTestId}
+              />
+            ) : submissionResult ? (
               submissionResult.success ? (
-                <div className="p-5 bg-[#DCFCE7] dark:bg-[#581C87] border-3 border-[#059669] dark:border-[#1C1C1C] text-[#065F46] dark:text-[#F4F4F0] space-y-3 shadow-[4px_4px_0_0_#1C1C1C] dark:shadow-hard">
+                <div className="p-5 bg-[#DCFCE7] dark:bg-[#059669]/15 border-3 border-[#059669] dark:border-[#34D399] text-[#065F46] dark:text-[#6EE7B7] space-y-3 shadow-[4px_4px_0_0_#1C1C1C] dark:shadow-[4px_4px_0_0_#34D399]">
                   <div className="flex items-center gap-2.5 font-display font-black text-lg uppercase">
                     <Check className="w-5 h-5 stroke-[3]" />
                     <span>ACCEPTED! CORRECT SOLUTION.</span>
                   </div>
-                  <div className="text-xs font-bold text-[#065F46]/85 dark:text-[#F4F4F0]/85">
-                    Execution time: {submissionResult.executionTimeMs?.toFixed(1)}ms • +{activeQuestion.xp} XP
+                  <div className="text-xs font-bold opacity-90">
+                    {submissionResult.passedCount}/{submissionResult.totalCount} test cases passed • {submissionResult.executionTimeMs?.toFixed(0)}ms • +{activeQuestion.xp} XP
                   </div>
                   {nextQuestion && (
                     <div className="pt-2">
@@ -724,14 +756,24 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
                   )}
                 </div>
               ) : (
-                <div className="p-5 bg-[#FEF2F2] dark:bg-[#1C1C1C] border-3 border-[#EF4444] dark:border-[#A78BFA] text-[#991B1B] dark:text-[#F4F4F0] space-y-2 shadow-[3px_3px_0_0_#1C1C1C] dark:shadow-hard-xs">
+                <div className="p-5 bg-[#FEF2F2] dark:bg-[#DC2626]/15 border-3 border-[#EF4444] dark:border-[#F87171] text-[#991B1B] dark:text-[#FCA5A5] space-y-2 shadow-[3px_3px_0_0_#1C1C1C] dark:shadow-[4px_4px_0_0_#F87171]">
                   <div className="flex items-center gap-2 font-display font-black text-base uppercase">
                     <AlertTriangle className="w-4 h-4 stroke-[2.5]" />
                     <span>WRONG ANSWER</span>
+                    {submissionResult.totalCount ? (
+                      <span className="ml-auto font-mono text-xs">
+                        {submissionResult.passedCount}/{submissionResult.totalCount} passed
+                      </span>
+                    ) : null}
                   </div>
                   <p className="text-xs font-bold leading-relaxed">
                     {submissionResult.message}
                   </p>
+                  {submissionResult.testResults && (
+                    <button onClick={() => setOutputTab('tests')} className="btn-press-sm px-3 py-1 bg-white dark:bg-[#1C1C1C] text-[#1C1C1C] dark:text-[#F4F4F0] border-[#1C1C1C] dark:border-[#C9C5B9] text-[11px]">
+                      Compare with expected →
+                    </button>
+                  )}
                 </div>
               )
             ) : queryResult ? (
@@ -751,30 +793,14 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
                   <div className="text-xs text-[#6B7280] dark:text-[#C9C5B9] font-black uppercase">
                     RESULT: {queryResult.rowCount} ROWS ({queryResult.executionTimeMs.toFixed(1)}ms)
                   </div>
-                  <div className="border-2 border-[#1C1C1C] dark:border-[#C9C5B9]/40 overflow-x-auto shadow-[3px_3px_0_0_#1C1C1C] dark:shadow-hard-xs">
-                    <table className="w-full text-left font-mono text-xs border-collapse">
-                      <thead className="bg-[#F3E8FF] dark:bg-[#1C1C1C] text-[#3B0764] dark:text-[#F4F4F0] uppercase font-black border-b-2 border-[#1C1C1C] dark:border-[#C9C5B9]/40">
-                        <tr>
-                          {queryResult.columns.map((col) => (
-                            <th key={col} className="p-2 border-r border-[#1C1C1C]/15 dark:border-[#C9C5B9]/20 last:border-r-0">
-                              {col}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#1C1C1C]/10 dark:divide-[#C9C5B9]/20 font-bold bg-white dark:bg-[#1C1C1C]">
-                        {queryResult.values.map((row, rIdx) => (
-                          <tr key={rIdx} className="hover:bg-[#F3E8FF]/60 dark:hover:bg-[#581C87]/20">
-                            {row.map((val, cIdx) => (
-                              <td key={cIdx} className="p-2 border-r border-[#1C1C1C]/15 dark:border-[#C9C5B9]/20 last:border-r-0 text-[#1C1C1C] dark:text-[#F4F4F0]">
-                                {val === null ? <span className="text-[#9CA3AF] dark:text-[#C9C5B9] italic">NULL</span> : String(val)}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                  <div className="nb-card overflow-hidden" style={{ borderWidth: 2, boxShadow: '3px 3px 0 0 var(--nb-shadow)' }}>
+                    <ResultTable result={queryResult} maxHeight="max-h-52" />
                   </div>
+                  {sampleTest && (
+                    <div className="text-[11px] font-semibold nb-muted">
+                      Run uses the sample data only. Compare with the expected output in the problem panel, then Submit to check all {testCases.length} test cases.
+                    </div>
+                  )}
                 </div>
               )
             ) : (

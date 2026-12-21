@@ -1,6 +1,7 @@
 import initSqlJs from 'sql.js';
 import type { Database, SqlJsStatic } from 'sql.js';
-import type { Challenge, QueryResult, SubmissionResult, TableSchema } from '../types';
+import type { Challenge, QueryResult, ResultSet, SubmissionResult, TableSchema, TestCaseRun } from '../types';
+import { generateTestCases } from './testCaseGenerator';
 import sqlWasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 
 let SQL: SqlJsStatic | null = null;
@@ -22,14 +23,24 @@ export async function getSqlEngine(): Promise<SqlJsStatic> {
 /**
  * Creates and populates an in-memory SQLite sandbox database for the given tables.
  */
+/** SQLite has no ENUM type: store those columns as TEXT. Other types pass through. */
+export function toSqliteType(type: string): string {
+  return /^\s*ENUM\s*\(/i.test(type) ? 'TEXT' : type;
+}
+
 export async function createSandboxDatabase(tables: TableSchema[]): Promise<Database> {
   const engine = await getSqlEngine();
   const db = new engine.Database();
 
+  // MySQL-style helpers that SQLite lacks but problems (and learners) use.
+  db.create_function('REPEAT', (s: any, n: any) =>
+    s === null || n === null ? null : String(s).repeat(Math.max(0, Math.floor(Number(n))))
+  );
+
   for (const table of tables) {
     // Build CREATE TABLE statement
     const colDefs = table.columns.map((c) => {
-      let def = `"${c.name}" ${c.type}`;
+      let def = `"${c.name}" ${toSqliteType(c.type)}`;
       if (c.primaryKey) def += ' PRIMARY KEY';
       if (c.isNullable === false) def += ' NOT NULL';
       return def;
@@ -149,90 +160,108 @@ export async function executeQuery(
   }
 }
 
+// ---------------------------------------------------------------------------
+// Test cases
+// ---------------------------------------------------------------------------
+
+const testSuiteCache = new Map<number, Promise<TestCaseRun[]>>();
+
 /**
- * Evaluates the user query against the reference query.
+ * The challenge's test cases, each with the reference solution's output on it.
+ * Test 1 is always the sample data shown in the problem. Cached per challenge.
+ */
+export function getChallengeTestCases(challenge: Challenge): Promise<TestCaseRun[]> {
+  const cached = testSuiteCache.get(challenge.id);
+  if (cached) return cached;
+
+  const build = (async () => {
+    const solution = challenge.solutionQuery;
+    if (!solution) return [];
+    const expectedFor = new Map<TableSchema[], ResultSet>();
+    const cases = await generateTestCases(challenge, async (tables) => {
+      const res = await executeQuery(solution, tables);
+      if (res.error) return null;
+      expectedFor.set(tables, { columns: res.columns, values: res.values });
+      return JSON.stringify([res.columns, res.values.map((r) => r.map(normalizeVal)).sort()]);
+    });
+    return cases.map((tc) => ({ ...tc, expected: expectedFor.get(tc.tables)! }));
+  })();
+
+  testSuiteCache.set(challenge.id, build);
+  build.catch(() => testSuiteCache.delete(challenge.id));
+  return build;
+}
+
+/** Compares one result with the expected one. Returns null when they match, else the reason. */
+function diffResults(user: ResultSet, ref: ResultSet, orderDependent: boolean): string | null {
+  if (user.columns.length !== ref.columns.length) {
+    return `Expected ${ref.columns.length} column(s) (${ref.columns.join(', ')}), but your query returned ${user.columns.length} (${user.columns.join(', ') || 'none'}).`;
+  }
+  const userCols = user.columns.map((c) => c.toLowerCase());
+  const refCols = ref.columns.map((c) => c.toLowerCase());
+  if (!userCols.every((col, i) => col === refCols[i])) {
+    return `Column names do not match. Expected: ${ref.columns.join(', ')}. Yours: ${user.columns.join(', ')}. Check your aliases (AS ...) and column order.`;
+  }
+  if (user.values.length !== ref.values.length) {
+    return `Expected ${ref.values.length} row(s), but your query returned ${user.values.length}.`;
+  }
+  if (!compareDataSets(user.values, ref.values, orderDependent)) {
+    return 'Right columns and row count, but some values differ from the expected output.';
+  }
+  return null;
+}
+
+/**
+ * Runs the user's query against every test case of the challenge.
+ * The submission passes only if every test case passes.
  */
 export async function submitChallengeQuery(
   userSql: string,
   challenge: Challenge
 ): Promise<SubmissionResult> {
-  const userResult = await executeQuery(userSql, challenge.tables);
+  const tests = await getChallengeTestCases(challenge);
 
-  if (userResult.error) {
+  if (tests.length === 0) {
     return {
       success: false,
-      message: 'Query failed with a syntax or execution error.',
-      hint: userResult.error,
-      executionTimeMs: userResult.executionTimeMs
+      message: 'This problem has no reference solution yet, so it cannot be graded.',
     };
   }
 
-  // Execute reference solution
-  const refQuery = challenge.solutionQuery || (challenge.testCases && challenge.testCases[0]?.query) || '';
-  const refResult = await executeQuery(refQuery, challenge.tables);
+  const orderDependent = challenge.orderDependent ?? false;
+  const results: TestCaseRun[] = [];
+  let totalTime = 0;
 
-  if (refResult.error) {
-    console.error('Reference solution error in challenge', challenge.id, refResult.error);
+  for (const tc of tests) {
+    const res = await executeQuery(userSql, tc.tables);
+    totalTime += res.executionTimeMs;
+    const actual = { columns: res.columns, values: res.values, error: res.error };
+    const reason = res.error ? res.error : diffResults(actual, tc.expected, orderDependent);
+    results.push({ ...tc, actual, passed: reason === null, reason: reason ?? undefined });
+    // A syntax error fails every test the same way: no need to keep going.
+    if (res.error && tc.id === 1) {
+      for (const rest of tests.slice(1)) {
+        results.push({ ...rest, actual: { columns: [], values: [], error: res.error }, passed: false, reason: res.error });
+      }
+      break;
+    }
   }
 
-  // Compare Column count
-  if (userResult.columns.length !== refResult.columns.length) {
-    return {
-      success: false,
-      message: `Expected ${refResult.columns.length} output column(s), but your query returned ${userResult.columns.length}.`,
-      expectedColumns: refResult.columns,
-      receivedColumns: userResult.columns,
-      hint: `Expected columns: ${refResult.columns.join(', ')}`,
-      executionTimeMs: userResult.executionTimeMs
-    };
-  }
-
-  // Check column naming (case-insensitive check)
-  const normalizedUserCols = userResult.columns.map((c) => c.toLowerCase());
-  const normalizedRefCols = refResult.columns.map((c) => c.toLowerCase());
-  const columnMatch = normalizedUserCols.every((col, i) => col === normalizedRefCols[i]);
-
-  if (!columnMatch) {
-    return {
-      success: false,
-      message: `Column names or aliases do not match expected format.`,
-      expectedColumns: refResult.columns,
-      receivedColumns: userResult.columns,
-      hint: `Check your SELECT clause aliases. Expected: ${refResult.columns.join(', ')}`,
-      executionTimeMs: userResult.executionTimeMs
-    };
-  }
-
-  // Compare Row count
-  if (userResult.values.length !== refResult.values.length) {
-    return {
-      success: false,
-      message: `Row count mismatch. Expected ${refResult.values.length} row(s), but received ${userResult.values.length}.`,
-      expectedRowCount: refResult.values.length,
-      receivedRowCount: userResult.values.length,
-      rowCountDiff: Math.abs(refResult.values.length - userResult.values.length),
-      hint: challenge.hints[0],
-      executionTimeMs: userResult.executionTimeMs
-    };
-  }
-
-  // Compare Dataset Values
-  const isMatch = compareDataSets(userResult.values, refResult.values, challenge.orderDependent ?? false);
-
-  if (!isMatch) {
-    return {
-      success: false,
-      message: 'The query produced results, but the returned values do not match the expected solution.',
-      hint: challenge.hints[1] || 'Double check your WHERE filters, JOIN conditions, and aggregations.',
-      executionTimeMs: userResult.executionTimeMs
-    };
-  }
+  const passedCount = results.filter((r) => r.passed).length;
+  const firstFail = results.find((r) => !r.passed);
+  const success = !firstFail;
 
   return {
-    success: true,
-    message: 'Nice. Your query produces the exact expected result set!',
-    xpGained: challenge.xp,
-    executionTimeMs: userResult.executionTimeMs
+    success,
+    message: success
+      ? `All ${results.length} test cases passed.`
+      : `Test ${firstFail!.id} (${firstFail!.name}) failed: ${firstFail!.reason}`,
+    testResults: results,
+    passedCount,
+    totalCount: results.length,
+    hint: success ? undefined : challenge.hints[0],
+    xpGained: success ? challenge.xp : undefined,
+    executionTimeMs: totalTime,
   };
 }
 

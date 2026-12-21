@@ -34,6 +34,8 @@ export interface Challenge {
   difficulty: Difficulty;
   concepts: string[];
   description: string;
+  /** Why the sample data produces the expected output. */
+  explanation?: string;
   schemaDescription?: string;
   tables: TableSchema[];
   initialQuery: string;
@@ -80,9 +82,29 @@ export interface QueryResult {
   column?: number;
 }
 
+export interface ResultSet {
+  columns: string[];
+  values: any[][];
+}
+
+export interface TestCaseRun {
+  id: number;
+  name: string;
+  purpose: string;
+  tables: TableSchema[];
+  expected: ResultSet;
+  /** Filled in after a submission. */
+  actual?: ResultSet & { error?: string };
+  passed?: boolean;
+  reason?: string;
+}
+
 export interface SubmissionResult {
   success: boolean;
   message: string;
+  testResults?: TestCaseRun[];
+  passedCount?: number;
+  totalCount?: number;
   expectedColumns?: string[];
   receivedColumns?: string[];
   expectedRowCount?: number;

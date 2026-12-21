@@ -308,6 +308,180 @@ html.dark :focus-visible {
 }
 
 /* ==========================================================================
+   NEO-BRUTALIST WORKSPACE KIT (problem statement, output, test cases)
+   Thick ink borders, hard offset shadows, flat bold fills. Every color comes
+   from a token so the light and dark themes stay in step.
+   ========================================================================== */
+
+:root {
+  --nb-page: #F6F6F2;
+  --nb-surface: #FFFFFF;
+  --nb-surface-2: #F0EFEA;
+  --nb-ink: #1C1C1C;
+  --nb-text: #1C1C1C;
+  --nb-muted: #4A4A48;
+  --nb-shadow: #1C1C1C;
+  --nb-accent-shadow: #4C1D95;
+  --nb-grid: rgba(28, 28, 28, 0.16);
+  --nb-thead: #F3E8FF;
+  --nb-thead-text: #3B0764;
+  --nb-zebra: #FAFAF8;
+  --nb-violet: #A78BFA;
+  --nb-violet-text: #1C1C1C;
+  --nb-indigo: #4C1D95;
+  --nb-chip: #F4F4F0;
+  --nb-null: #9CA3AF;
+  --nb-pass-bg: #DCFCE7;
+  --nb-pass-text: #065F46;
+  --nb-pass-edge: #059669;
+  --nb-fail-bg: #FEE2E2;
+  --nb-fail-text: #991B1B;
+  --nb-fail-edge: #DC2626;
+}
+
+html.dark {
+  --nb-page: #1C1C1C;
+  --nb-surface: #242424;
+  --nb-surface-2: #1C1C1C;
+  --nb-ink: #C9C5B9;
+  --nb-text: #F4F4F0;
+  --nb-muted: #C9C5B9;
+  --nb-shadow: rgba(201, 197, 185, 0.45);
+  --nb-accent-shadow: #A78BFA;
+  --nb-grid: rgba(201, 197, 185, 0.18);
+  --nb-thead: #2E2640;
+  --nb-thead-text: #E9DDFF;
+  --nb-zebra: #282828;
+  --nb-violet: #A78BFA;
+  --nb-violet-text: #1C1C1C;
+  --nb-indigo: #A78BFA;
+  --nb-chip: #1C1C1C;
+  --nb-null: #8A8679;
+  --nb-pass-bg: rgba(5, 150, 105, 0.16);
+  --nb-pass-text: #6EE7B7;
+  --nb-pass-edge: #34D399;
+  --nb-fail-bg: rgba(220, 38, 38, 0.16);
+  --nb-fail-text: #FCA5A5;
+  --nb-fail-edge: #F87171;
+}
+
+@layer components {
+  .nb-card {
+    background: var(--nb-surface);
+    color: var(--nb-text);
+    border: 3px solid var(--nb-ink);
+    box-shadow: 4px 4px 0 0 var(--nb-shadow);
+  }
+  .nb-card-accent {
+    box-shadow: 5px 5px 0 0 var(--nb-accent-shadow);
+  }
+  .nb-head {
+    @apply flex items-center justify-between gap-3 px-4 py-2.5 font-mono text-xs font-black uppercase tracking-wider;
+    background: var(--nb-surface-2);
+    color: var(--nb-text);
+    border-bottom: 3px solid var(--nb-ink);
+  }
+  .nb-head-violet {
+    background: var(--nb-violet);
+    color: var(--nb-violet-text);
+  }
+  .nb-head-pass {
+    background: var(--nb-pass-bg);
+    color: var(--nb-pass-text);
+  }
+  .nb-head-fail {
+    background: var(--nb-fail-bg);
+    color: var(--nb-fail-text);
+  }
+  .nb-label {
+    @apply font-mono text-[11px] font-black uppercase tracking-[0.14em];
+    color: var(--nb-indigo);
+  }
+  .nb-muted {
+    color: var(--nb-muted);
+  }
+  .nb-chip {
+    @apply inline-flex items-center px-2 py-0.5 font-mono text-xs font-bold;
+    background: var(--nb-chip);
+    color: var(--nb-text);
+    border: 2px solid var(--nb-ink);
+    box-shadow: 2px 2px 0 0 var(--nb-shadow);
+  }
+  .nb-tag {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 font-mono text-[10px] font-black uppercase tracking-wide;
+    border: 2px solid var(--nb-ink);
+    background: var(--nb-surface);
+    color: var(--nb-text);
+  }
+  .nb-tag-pass {
+    background: var(--nb-pass-bg);
+    color: var(--nb-pass-text);
+    border-color: var(--nb-pass-edge);
+  }
+  .nb-tag-fail {
+    background: var(--nb-fail-bg);
+    color: var(--nb-fail-text);
+    border-color: var(--nb-fail-edge);
+  }
+  .nb-tab {
+    @apply px-3 py-1.5 font-mono text-[11px] font-black uppercase tracking-wide cursor-pointer transition-transform duration-100;
+    border: 2px solid var(--nb-ink);
+    background: var(--nb-surface);
+    color: var(--nb-text);
+  }
+  .nb-tab:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 2px 2px 0 0 var(--nb-shadow);
+  }
+  .nb-tab-pass {
+    background: var(--nb-pass-bg);
+    color: var(--nb-pass-text);
+    border-color: var(--nb-pass-edge);
+  }
+  .nb-tab-fail {
+    background: var(--nb-fail-bg);
+    color: var(--nb-fail-text);
+    border-color: var(--nb-fail-edge);
+  }
+  .nb-tab[aria-selected='true'] {
+    background: var(--nb-violet);
+    color: var(--nb-violet-text);
+    box-shadow: 3px 3px 0 0 var(--nb-shadow);
+    transform: translate(-1px, -1px);
+  }
+  .nb-table {
+    @apply w-full text-left font-mono text-xs border-collapse;
+  }
+  .nb-table th {
+    @apply px-3 py-2 font-black whitespace-nowrap;
+    background: var(--nb-thead);
+    color: var(--nb-thead-text);
+    border-bottom: 2px solid var(--nb-ink);
+    border-right: 1px solid var(--nb-grid);
+  }
+  .nb-table td {
+    @apply px-3 py-1.5 font-semibold whitespace-nowrap;
+    color: var(--nb-text);
+    border-right: 1px solid var(--nb-grid);
+    border-bottom: 1px solid var(--nb-grid);
+  }
+  .nb-table th:last-child,
+  .nb-table td:last-child {
+    border-right: 0;
+  }
+  .nb-table tbody tr:nth-child(even) td {
+    background: var(--nb-zebra);
+  }
+  .nb-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .nb-null {
+    color: var(--nb-null);
+    font-style: italic;
+  }
+}
+
+/* ==========================================================================
    INPUTS & FORM CONTROLS
    ========================================================================== */
 
