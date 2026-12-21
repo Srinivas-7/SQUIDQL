@@ -108,17 +108,6 @@ export const ProblemStatement: React.FC<{
             </p>
           </div>
         )}
-
-        {challenge.concepts?.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="nb-label mr-1">Concepts</span>
-            {challenge.concepts.map((c) => (
-              <span key={c} className="nb-tag">
-                {c}
-              </span>
-            ))}
-          </div>
-        )}
       </div>
     </section>
   );
