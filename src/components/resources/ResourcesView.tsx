@@ -211,7 +211,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({ initialResourceId 
                 </div>
                 <div className="p-6 space-y-4">
                   <p className="font-sans text-sm font-medium whitespace-pre-line nb-muted">{solutionModalProblem.description}</p>
-                  <div className="relative nb-surface-2 p-4 overflow-x-auto" style={{ border: '2px solid var(--nb-ink)' }}>
+                  <div className="relative nb-surface-2 p-4 overflow-x-auto" style={{ border: '1px solid var(--nb-ink)' }}>
                     <pre className="font-mono text-sm font-bold whitespace-pre-wrap pr-20 nb-accent">
                       {solutionModalProblem.solutionQuery || '-- Solution available inside the editor'}
                     </pre>
@@ -252,11 +252,11 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({ initialResourceId 
   return (
     <div className="flex-1 py-10 sm:py-14 min-h-screen nb-page">
       <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-10">
-        <div className="pb-6 space-y-3" style={{ borderBottom: '3px solid var(--nb-ink)' }}>
+        <div className="pb-6 space-y-3" style={{ borderBottom: '1px solid var(--nb-ink)' }}>
           <div className="flex items-center gap-3">
             <span
               className="w-11 h-11 flex items-center justify-center"
-              style={{ background: 'var(--nb-violet)', color: 'var(--nb-violet-text)', border: '3px solid var(--nb-ink-strong)', boxShadow: '3px 3px 0 0 var(--nb-sticker-shadow)' }}
+              style={{ background: 'var(--nb-violet)', color: 'var(--nb-violet-text)', border: '1px solid var(--nb-ink-strong)', boxShadow: 'var(--nb-soft)' }}
             >
               <Compass className="w-5 h-5 stroke-[2.5]" />
             </span>
@@ -289,7 +289,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({ initialResourceId 
                   <div className="flex items-center justify-between">
                     <span
                       className="w-10 h-10 flex items-center justify-center"
-                      style={{ background: 'var(--nb-surface-2)', border: '2px solid var(--nb-ink)' }}
+                      style={{ background: 'var(--nb-surface-2)', border: '1px solid var(--nb-ink)' }}
                     >
                       <Icon className="w-5 h-5 nb-accent" />
                     </span>

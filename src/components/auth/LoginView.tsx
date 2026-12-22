@@ -31,7 +31,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onNavigate }) => {
 
   return (
     <div className="flex-1 flex items-center justify-center p-6 sm:p-12 min-h-screen nb-dots">
-      <div className="w-full max-w-xl nb-card nb-card-accent overflow-hidden" style={{ boxShadow: '10px 10px 0 0 var(--nb-accent-shadow)' }}>
+      <div className="w-full max-w-xl nb-card nb-card-accent overflow-hidden" style={{ boxShadow: 'var(--nb-soft)' }}>
         <div className="nb-head nb-head-violet">
           <span>✦ Hey there, welcome</span>
           <span className="text-[10px]">Sign in</span>

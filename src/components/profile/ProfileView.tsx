@@ -30,7 +30,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, progress, onN
   return (
     <div className="flex-1 py-12 sm:py-16 nb-page">
       <div className="max-w-3xl mx-auto px-5 sm:px-8 space-y-8">
-        <div className="flex items-center justify-between gap-3 pb-4" style={{ borderBottom: '3px solid var(--nb-ink)' }}>
+        <div className="flex items-center justify-between gap-3 pb-4" style={{ borderBottom: '1px solid var(--nb-ink)' }}>
           <h1 className="font-display text-3xl sm:text-5xl uppercase nb-text">Profile</h1>
           <span className="nb-badge">
             {sql50Solved}/{CHALLENGES.length} SQL 50
@@ -69,7 +69,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, progress, onN
               </div>
             )}
 
-            <div className="space-y-2 pt-4" style={{ borderTop: '2px dashed var(--nb-grid)' }}>
+            <div className="space-y-2 pt-4" style={{ borderTop: '1px dashed var(--nb-grid)' }}>
               <div className="flex items-center justify-between font-mono text-xs font-black uppercase nb-text">
                 <span>SQL 50 progress</span>
                 <span>

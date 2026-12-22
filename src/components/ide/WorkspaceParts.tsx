@@ -87,7 +87,7 @@ export const ProblemStatement: React.FC<{
         </div>
 
         {(expectedColumns?.length || returnLine) && (
-          <div className="pt-3 space-y-2" style={{ borderTop: '2px dashed var(--nb-grid)' }}>
+          <div className="pt-3 space-y-2" style={{ borderTop: '1px dashed var(--nb-grid)' }}>
             <div className="nb-label">Return these columns, in this order</div>
             {expectedColumns?.length ? (
               <div className="flex flex-wrap gap-2">
@@ -199,7 +199,7 @@ export const ExpectedOutputCard: React.FC<{
       )}
     </div>
     {explanation && (
-      <div className="mx-4 mb-4 p-3 flex gap-2.5" style={{ background: 'var(--nb-surface-2)', border: '2px dashed var(--nb-ink)', borderRadius: 'var(--nb-radius-sm)' }}>
+      <div className="mx-4 mb-4 p-3 flex gap-2.5" style={{ background: 'var(--nb-surface-2)', border: '1px dashed var(--nb-ink)', borderRadius: 'var(--nb-radius-sm)' }}>
         <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--nb-indigo)' }} />
         <p className="font-sans text-sm font-medium leading-relaxed" style={{ color: 'var(--nb-text)' }}>
           <span className="nb-label mr-1.5">Why</span>
@@ -281,7 +281,7 @@ export const TestCasesPanel: React.FC<{
           </p>
 
           {submitted && !tc.passed && tc.reason && (
-            <div className="p-2.5 font-mono text-xs font-bold nb-tag-fail" style={{ borderWidth: 2, borderStyle: 'solid' }}>
+            <div className="p-2.5 font-mono text-xs font-bold nb-tag-fail" style={{ borderWidth: 1, borderStyle: 'solid' }}>
               {tc.reason}
             </div>
           )}
@@ -298,7 +298,7 @@ export const TestCasesPanel: React.FC<{
             <div className="space-y-2">
               {tc.tables.map((t) => (
                 <div key={t.name} className="nb-box">
-                  <div className="px-2 py-1 font-mono text-[10px] font-black uppercase" style={{ background: 'var(--nb-surface-2)', borderBottom: '2px solid var(--nb-ink)' }}>
+                  <div className="px-2 py-1 font-mono text-[10px] font-black uppercase" style={{ background: 'var(--nb-surface-2)', borderBottom: '1px solid var(--nb-ink)' }}>
                     {t.name}
                   </div>
                   <ResultTable result={tableToResult(t)} maxHeight="max-h-40" />

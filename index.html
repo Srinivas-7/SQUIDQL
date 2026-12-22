@@ -18,14 +18,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&family=Pixelify+Sans:wght@400..700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=EB+Garamond:wght@500;600&family=JetBrains+Mono:wght@400;700&family=Special+Elite&display=swap"
     rel="stylesheet">
   <!-- Theme Initialization to prevent flash of wrong mode -->
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('squidql_theme');
-        var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+        var saved = localStorage.getItem('squidql_theme_v2');
+        var theme = (saved === 'light' || saved === 'dark') ? saved : 'light';
         document.documentElement.classList.add(theme);
         document.documentElement.classList.remove(theme === 'dark' ? 'light' : 'dark');
         document.documentElement.setAttribute('data-theme', theme);

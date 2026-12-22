@@ -12,12 +12,12 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
-    // Check localStorage first, fallback to 'dark' for the dominant Deep Green-Black palette
-    const stored = localStorage.getItem('squidql_theme');
+    // Check localStorage first, fallback to 'light', the design's main look
+    const stored = localStorage.getItem('squidql_theme_v2');
     if (stored === 'dark' || stored === 'light') {
       return stored;
     }
-    return 'dark';
+    return 'light';
   });
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       root.setAttribute('data-theme', 'light');
       root.style.colorScheme = 'light';
     }
-    localStorage.setItem('squidql_theme', theme);
+    localStorage.setItem('squidql_theme_v2', theme);
   }, [theme]);
 
   const toggleTheme = () => {

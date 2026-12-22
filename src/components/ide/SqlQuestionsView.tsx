@@ -144,50 +144,50 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
     editorRef.current = editor;
     monacoRef.current = monaco;
 
-    // Loud-pop dark theme: near-black paper, pink keywords, cyan numbers, lime strings
+    // Dark theme: warm ink paper, soft green keywords
     monaco.editor.defineTheme('squidql-dark-theme', {
       base: 'vs-dark',
       inherit: true,
       rules: [
-        { token: 'keyword', foreground: 'FF6B9D', fontStyle: 'bold' },
-        { token: 'string', foreground: 'B9FF66' },
-        { token: 'number', foreground: '5CE1E6', fontStyle: 'bold' },
-        { token: 'comment', foreground: '9C927F', fontStyle: 'italic' },
-        { token: 'operator', foreground: 'FFD23F', fontStyle: 'bold' },
-        { token: 'identifier', foreground: 'FFF6E5' },
+        { token: 'keyword', foreground: '8CC4B5', fontStyle: 'bold' },
+        { token: 'string', foreground: 'DED6C5' },
+        { token: 'number', foreground: 'E3C08F', fontStyle: 'bold' },
+        { token: 'comment', foreground: 'A08F9B', fontStyle: 'italic' },
+        { token: 'operator', foreground: 'C9C9B4', fontStyle: 'bold' },
+        { token: 'identifier', foreground: 'EFEADF' },
       ],
       colors: {
-        'editor.background': '#1E1E1E',
-        'editor.foreground': '#FFF6E5',
-        'editorCursor.foreground': '#FFD23F',
-        'editor.lineHighlightBackground': '#282828',
-        'editorLineNumber.foreground': '#9C927F',
-        'editorLineNumber.activeForeground': '#FFD23F',
-        'editor.selectionBackground': '#FF6B9D55',
-        'editorGutter.background': '#1E1E1E',
+        'editor.background': '#2A2825',
+        'editor.foreground': '#EFEADF',
+        'editorCursor.foreground': '#8CC4B5',
+        'editor.lineHighlightBackground': '#35322D',
+        'editorLineNumber.foreground': '#A08F9B',
+        'editorLineNumber.activeForeground': '#8CC4B5',
+        'editor.selectionBackground': '#034F4699',
+        'editorGutter.background': '#2A2825',
       },
     });
 
-    // Loud-pop light theme: white paper, black ink, magenta keywords
+    // Light theme: white paper, warm ink, deep green keywords
     monaco.editor.defineTheme('squidql-light-theme', {
       base: 'vs',
       inherit: true,
       rules: [
-        { token: 'keyword', foreground: 'C2185B', fontStyle: 'bold' },
-        { token: 'string', foreground: '2E7D32' },
-        { token: 'number', foreground: '0277BD', fontStyle: 'bold' },
-        { token: 'comment', foreground: '8A8172', fontStyle: 'italic' },
-        { token: 'operator', foreground: '6D28D9', fontStyle: 'bold' },
-        { token: 'identifier', foreground: '000000' },
+        { token: 'keyword', foreground: '034F46', fontStyle: 'bold' },
+        { token: 'string', foreground: '8A5A2B' },
+        { token: 'number', foreground: '0B6B5E', fontStyle: 'bold' },
+        { token: 'comment', foreground: '8A7B85', fontStyle: 'italic' },
+        { token: 'operator', foreground: '6B6458', fontStyle: 'bold' },
+        { token: 'identifier', foreground: '2A2825' },
       ],
       colors: {
         'editor.background': '#FFFFFF',
-        'editor.foreground': '#000000',
-        'editorCursor.foreground': '#000000',
-        'editor.lineHighlightBackground': '#FFF6E5',
-        'editorLineNumber.foreground': '#8A8172',
-        'editorLineNumber.activeForeground': '#000000',
-        'editor.selectionBackground': '#FFD23F88',
+        'editor.foreground': '#2A2825',
+        'editorCursor.foreground': '#2A2825',
+        'editor.lineHighlightBackground': '#F4F4DC',
+        'editorLineNumber.foreground': '#8A7B85',
+        'editorLineNumber.activeForeground': '#2A2825',
+        'editor.selectionBackground': '#DED6C5',
         'editorGutter.background': '#FFFFFF',
       },
     });
@@ -235,7 +235,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
           particleCount: 80,
           spread: 70,
           origin: { y: 0.6 },
-          colors: ['#FFD23F', '#FF6B9D', '#5CE1E6', '#B9FF66', '#FF9F43'],
+          colors: ['#034F46', '#0B6B5E', '#DED6C5', '#F4F4DC', '#2A2825'],
         });
 
         const { progress: updated } = recordChallengeSolved(
@@ -424,7 +424,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   return (
     <div className="flex-1 flex flex-col min-h-screen nb-page">
       {/* Workspace navigation bar */}
-      <div className="nb-surface px-4 sm:px-6 py-3 flex items-center justify-between gap-3" style={{ borderBottom: '3px solid var(--nb-ink)' }}>
+      <div className="nb-surface px-4 sm:px-6 py-3 flex items-center justify-between gap-3" style={{ borderBottom: '1px solid var(--nb-ink)' }}>
         <button onClick={handleBackToList} className="nb-btn nb-btn-sm shrink-0">
           <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
           <span className="hidden sm:inline">{activeQuestion.track && activeQuestion.track !== 'workout-50' ? 'Study plan' : 'All problems'}</span>
@@ -466,7 +466,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
       </div>
 
       {/* Mobile panel switcher */}
-      <div role="tablist" className="flex md:hidden gap-2 p-2 nb-surface" style={{ borderBottom: '3px solid var(--nb-ink)' }}>
+      <div role="tablist" className="flex md:hidden gap-2 p-2 nb-surface" style={{ borderBottom: '1px solid var(--nb-ink)' }}>
         <button role="tab" aria-selected={mobileWorkspaceTab === 'problem'} onClick={() => setMobileWorkspaceTab('problem')} className="nb-tab flex-1">
           Problem
         </button>
@@ -480,7 +480,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
         {/* LEFT: problem */}
         <div
           className={`w-full md:w-1/2 p-5 sm:p-7 overflow-y-auto max-h-[calc(100vh-52px)] space-y-7 nb-page-solid ${mobileWorkspaceTab === 'editor' ? 'hidden md:block' : 'block'}`}
-          style={{ borderRight: '3px solid var(--nb-ink)' }}
+          style={{ borderRight: '1px solid var(--nb-ink)' }}
         >
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -512,7 +512,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
             </button>
             {showHints &&
               activeQuestion.hints.map((hint, idx) => (
-                <div key={idx} className="nb-card p-3.5 font-sans text-sm font-medium leading-relaxed" style={{ borderWidth: 2, boxShadow: '3px 3px 0 0 var(--nb-shadow)' }}>
+                <div key={idx} className="nb-card p-3.5 font-sans text-sm font-medium leading-relaxed" style={{ borderWidth: 1, boxShadow: 'var(--nb-soft)' }}>
                   <span className="nb-label mr-1.5">Hint {idx + 1}</span>
                   {hint}
                 </div>
@@ -554,7 +554,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
           </div>
 
           {/* Run / Submit */}
-          <div className="p-3 flex items-center justify-end gap-3 nb-surface-2" style={{ borderTop: '3px solid var(--nb-ink)', borderBottom: '3px solid var(--nb-ink)' }}>
+          <div className="p-3 flex items-center justify-end gap-3 nb-surface-2" style={{ borderTop: '1px solid var(--nb-ink)', borderBottom: '1px solid var(--nb-ink)' }}>
             <button onClick={handleRunQuery} disabled={isExecuting} className="nb-btn">
               <Play className="w-3.5 h-3.5 fill-current" />
               {isExecuting ? 'Running…' : 'Run'}
@@ -590,7 +590,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
               />
             ) : submissionResult ? (
               submissionResult.success ? (
-                <div className="nb-card overflow-hidden" style={{ borderColor: 'var(--nb-pass-edge)', boxShadow: '4px 4px 0 0 var(--nb-pass-edge)' }}>
+                <div className="nb-card overflow-hidden" style={{ borderColor: 'var(--nb-pass-edge)', boxShadow: 'var(--nb-soft)' }}>
                   <div className="nb-head nb-head-pass">
                     <span className="flex items-center gap-2">
                       <Check className="w-4 h-4 stroke-[3]" /> Accepted
@@ -609,7 +609,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="nb-card overflow-hidden" style={{ borderColor: 'var(--nb-fail-edge)', boxShadow: '4px 4px 0 0 var(--nb-fail-edge)' }}>
+                <div className="nb-card overflow-hidden" style={{ borderColor: 'var(--nb-fail-edge)', boxShadow: 'var(--nb-soft)' }}>
                   <div className="nb-head nb-head-fail">
                     <span className="flex items-center gap-2">
                       <AlertTriangle className="w-4 h-4 stroke-[2.5]" /> Wrong answer
@@ -632,7 +632,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
               )
             ) : queryResult ? (
               queryResult.error ? (
-                <div className="nb-card overflow-hidden" style={{ borderColor: 'var(--nb-fail-edge)', boxShadow: '4px 4px 0 0 var(--nb-fail-edge)' }}>
+                <div className="nb-card overflow-hidden" style={{ borderColor: 'var(--nb-fail-edge)', boxShadow: 'var(--nb-soft)' }}>
                   <div className="nb-head nb-head-fail">SQL error</div>
                   <pre className="p-4 text-xs font-bold whitespace-pre-wrap nb-text">{queryResult.error}</pre>
                 </div>
@@ -643,7 +643,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
                   <div className="nb-label !text-[var(--nb-muted)]">
                     Result · {queryResult.rowCount} rows · {queryResult.executionTimeMs.toFixed(0)}ms
                   </div>
-                  <div className="nb-card overflow-hidden" style={{ borderWidth: 2, boxShadow: '3px 3px 0 0 var(--nb-shadow)' }}>
+                  <div className="nb-card overflow-hidden" style={{ borderWidth: 1, boxShadow: 'var(--nb-soft)' }}>
                     <ResultTable result={queryResult} maxHeight="max-h-52" />
                   </div>
                   {sampleTest && (

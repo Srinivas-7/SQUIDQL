@@ -6,7 +6,6 @@ import { SqlQuestionsView } from './components/ide/SqlQuestionsView';
 import { ResourcesView } from './components/resources/ResourcesView';
 import { ProfileView } from './components/profile/ProfileView';
 import { LoginView } from './components/auth/LoginView';
-import { CursorPlayground } from './components/common/CursorPlayground';
 import { 
   loadUserProfile, 
   saveUserProfile, 
@@ -183,8 +182,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen nb-page font-mono antialiased flex flex-col relative overflow-x-clip transition-colors duration-150">
-      <CursorPlayground />
+    <div className="min-h-screen nb-page font-mono antialiased flex flex-col relative">
       {/* Navbar only on Home; inner pages get a small floating dock instead */}
       {currentPage === 'home' ? (
         <Navbar

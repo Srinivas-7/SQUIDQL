@@ -5,7 +5,7 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
-  // Neo-brutalist kit classes (index.css) are sometimes built dynamically,
+  // Kit classes (index.css) are sometimes built dynamically,
   // e.g. `nb-diff-${difficulty}`, so keep them all.
   safelist: [{ pattern: /^nb-/ }],
   theme: {
@@ -38,13 +38,9 @@ export default {
         },
       },
       fontFamily: {
-        arcade: ['"Arcade Classic"', 'monospace', 'sans-serif'],
-        display: ['"Arcade Classic"', 'monospace', 'sans-serif'],
-        pixel: ['"Arcade Classic"', 'monospace', 'sans-serif'],
-        codedex: ['"Arcade Classic"', 'monospace', 'sans-serif'],
-        grotesk: ['"Archivo"', 'system-ui', 'sans-serif'],
-        sans: ['"Archivo"', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        display: ['"Special Elite"', '"Courier Prime"', 'monospace'],
+        sans: ['"Courier Prime"', '"Courier New"', 'monospace'],
+        mono: ['"Courier Prime"', '"Courier New"', 'monospace'],
       },
       boxShadow: {
         'brutal': '4px 4px 0 0 #1C1C1C',
