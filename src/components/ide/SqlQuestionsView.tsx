@@ -144,6 +144,15 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
     editorRef.current = editor;
     monacoRef.current = monaco;
 
+    // Monaco caches character widths on mount. If the web font arrives later, the
+    // cursor drifts away from the text, so load the font and then re-measure.
+    Promise.all([
+      document.fonts.load('400 13px "JetBrains Mono"'),
+      document.fonts.load('700 13px "JetBrains Mono"'),
+    ])
+      .catch((err) => console.warn('Editor font failed to load', err))
+      .finally(() => monaco.editor.remeasureFonts());
+
     // Dark theme: warm ink paper, soft green keywords
     monaco.editor.defineTheme('squidql-dark-theme', {
       base: 'vs-dark',
