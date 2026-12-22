@@ -44,7 +44,7 @@ export const TOPICS: Topic[] = [
     art: (<><rect x="5" y="8" width="66" height="60" rx="10" fill={G} /><circle cx="30" cy="38" r="15" {...line(P, 3.5)} /><circle cx="46" cy="38" r="15" {...line(P, 3.5)} /><path d="M38 25.5a15 15 0 0 1 0 25 15 15 0 0 1 0-25z" fill={S} /></>),
   },
   {
-    label: 'Nest a subquery', questionId: 21, x: 277, y: 112, r: 9,
+    label: 'Nest a subquery', questionId: 27, x: 277, y: 112, r: 9,
     art: (<><circle cx="38" cy="38" r="33" fill={G} /><path d="M25 21c-9 10-9 24 0 34M51 21c9 10 9 24 0 34" {...line(P)} /><circle cx="30" cy="38" r="3" fill={P} /><circle cx="38" cy="38" r="3" fill={P} /><circle cx="46" cy="38" r="3" fill={P} /></>),
   },
   {

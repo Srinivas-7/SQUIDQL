@@ -164,6 +164,23 @@ export async function executeQuery(
 // Test cases
 // ---------------------------------------------------------------------------
 
+/** Runs several read-only queries on one dataset. A query that fails gives null. */
+async function runQueries(tables: TableSchema[], queries: string[]): Promise<(ResultSet | null)[]> {
+  const db = await createSandboxDatabase(tables);
+  try {
+    return queries.map((sql) => {
+      try {
+        const last = db.exec(sql).pop();
+        return last ? { columns: last.columns, values: last.values } : { columns: [], values: [] };
+      } catch {
+        return null;
+      }
+    });
+  } finally {
+    db.close();
+  }
+}
+
 const testSuiteCache = new Map<number, Promise<TestCaseRun[]>>();
 
 /**
@@ -177,14 +194,13 @@ export function getChallengeTestCases(challenge: Challenge): Promise<TestCaseRun
   const build = (async () => {
     const solution = challenge.solutionQuery;
     if (!solution) return [];
-    const expectedFor = new Map<TableSchema[], ResultSet>();
-    const cases = await generateTestCases(challenge, async (tables) => {
-      const res = await executeQuery(solution, tables);
-      if (res.error) return null;
-      expectedFor.set(tables, { columns: res.columns, values: res.values });
-      return JSON.stringify([res.columns, res.values.map((r) => r.map(normalizeVal)).sort()]);
-    });
-    return cases.map((tc) => ({ ...tc, expected: expectedFor.get(tc.tables)! }));
+    const cases = await generateTestCases(challenge, runQueries);
+    return Promise.all(
+      cases.map(async (tc) => {
+        const { columns, values } = await executeQuery(solution, tc.tables);
+        return { ...tc, expected: { columns, values } };
+      })
+    );
   })();
 
   testSuiteCache.set(challenge.id, build);

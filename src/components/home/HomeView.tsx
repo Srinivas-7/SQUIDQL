@@ -465,7 +465,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
               <ul>
                 <li><button onClick={() => problem(1)}>Foundations</button></li>
                 <li><button onClick={() => problem(11)}>Joins</button></li>
-                <li><button onClick={() => problem(21)}>Subqueries</button></li>
+                <li><button onClick={() => problem(53)}>Subqueries</button></li>
                 <li><button onClick={() => problem(41)}>Interview arena</button></li>
               </ul>
             </div>

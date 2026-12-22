@@ -24,7 +24,7 @@ const PRODUCT = [
 const PRACTICE = [
   { id: 1, icon: Database, title: 'Foundations', body: 'Filters, groups and HAVING' },
   { id: 11, icon: Merge, title: 'Joins', body: 'Match rows across tables' },
-  { id: 21, icon: Parentheses, title: 'Subqueries', body: 'Questions inside questions' },
+  { id: 53, icon: Parentheses, title: 'Subqueries', body: 'Questions inside questions' },
   { id: 41, icon: Trophy, title: 'Interview arena', body: 'Ties, streaks and rankings' },
 ];
 

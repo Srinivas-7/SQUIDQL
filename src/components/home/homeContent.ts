@@ -134,7 +134,7 @@ export const CLAUSES: Clause[] = [
   { name: 'GROUP BY', hint: 'one row per group', question: 'How many people are on each team?', sql: 'SELECT team, COUNT(*) AS people\nFROM employees\nGROUP BY team;', questionId: 2 },
   { name: 'HAVING', hint: 'filter after grouping', question: 'Which teams have more than two people?', sql: 'SELECT team, COUNT(*) AS people\nFROM employees\nGROUP BY team\nHAVING COUNT(*) > 2;', questionId: 3 },
   { name: 'JOIN', hint: 'bring two tables together', question: 'What did each customer buy?', sql: 'SELECT c.name, o.category\nFROM customers c\nJOIN orders o ON o.customer_id = c.id;', questionId: 16 },
-  { name: 'Subquery', hint: 'a question inside a question', question: 'Who earns more than the average?', sql: 'SELECT name FROM employees\nWHERE salary > (\n  SELECT AVG(salary) FROM employees\n);', questionId: 21 },
+  { name: 'Subquery', hint: 'a question inside a question', question: 'Who earns more than the average?', sql: 'SELECT name FROM employees\nWHERE salary > (\n  SELECT AVG(salary) FROM employees\n);', questionId: 27 },
   { name: 'EXISTS', hint: 'is there at least one match?', question: 'Which customers have ordered at all?', sql: 'SELECT name FROM customers c\nWHERE EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.customer_id = c.id\n);', questionId: 29 },
   { name: 'Window', hint: 'rank without losing rows', question: 'How does each salary rank in its team?', sql: 'SELECT name, team, RANK() OVER (\n  PARTITION BY team\n  ORDER BY salary DESC\n) AS place\nFROM employees;', questionId: 46 },
 ];

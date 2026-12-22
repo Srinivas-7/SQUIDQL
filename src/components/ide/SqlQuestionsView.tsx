@@ -381,7 +381,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
                             <span className={`nb-check ${isSolved ? 'nb-check-on' : ''}`}>
                               {isSolved && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                             </span>
-                            <span className="font-mono text-[11px] font-black nb-muted w-6 shrink-0">{String(c.id).padStart(2, '0')}</span>
+                            <span className="font-mono text-[11px] font-black nb-muted w-6 shrink-0">{String(CHALLENGES.indexOf(c) + 1).padStart(2, '0')}</span>
                             <span className="font-sans text-sm font-semibold truncate nb-text group-hover:translate-x-0.5 transition-transform">
                               {c.title}
                             </span>

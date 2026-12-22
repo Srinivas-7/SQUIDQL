@@ -586,9 +586,9 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
     xp: 110,
     description: 'List every customer with each of their orders. A customer who has never ordered must still appear once, with NULL for order_id and amount.\n\nReturn: name, order_id, amount.',
     explanation: 'Ravi has two orders, so Ravi appears twice. Priya has one. Arjun has no orders, so Arjun appears once with NULLs.',
-    schemaDescription: 'Customer (customer_id, name), Order (order_id, customer_id, amount)',
+    schemaDescription: 'Customer (customer_id, name), Orders (order_id, customer_id, amount)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT c.name, o.order_id, o.amount FROM Customer c LEFT JOIN "Order" o ON c.customer_id = o.customer_id;',
+    solutionQuery: 'SELECT c.name, o.order_id, o.amount FROM Customer c LEFT JOIN Orders o ON c.customer_id = o.customer_id;',
     tables: [
       {
         name: 'Customer',
@@ -604,7 +604,7 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
         ]
       },
       {
-        name: 'Order',
+        name: 'Orders',
         description: 'Purchases ledger',
         columns: [
           { name: 'order_id', type: 'INTEGER', primaryKey: true },
@@ -631,11 +631,11 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
     section: 'LEVEL 2: JOIN Detective',
     concepts: ['LEFT JOIN', 'IS NULL'],
     xp: 110,
-    description: 'Find the customers who have never placed an order, meaning their customer_id does not appear in the Order table.\n\nReturn: customer_id, name.',
+    description: 'Find the customers who have never placed an order, meaning their customer_id does not appear in the Orders table.\n\nReturn: customer_id, name.',
     explanation: 'Ravi (1) and Priya (2) both have orders. Arjun (3) has none.',
-    schemaDescription: 'Customer (customer_id, name), Order (order_id, customer_id, amount)',
+    schemaDescription: 'Customer (customer_id, name), Orders (order_id, customer_id, amount)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT c.customer_id, c.name FROM Customer c LEFT JOIN "Order" o ON c.customer_id = o.customer_id WHERE o.order_id IS NULL;',
+    solutionQuery: 'SELECT c.customer_id, c.name FROM Customer c LEFT JOIN Orders o ON c.customer_id = o.customer_id WHERE o.order_id IS NULL;',
     tables: [
       {
         name: 'Customer',
@@ -651,7 +651,7 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
         ]
       },
       {
-        name: 'Order',
+        name: 'Orders',
         description: 'Order transactions',
         columns: [
           { name: 'order_id', type: 'INTEGER', primaryKey: true },
@@ -665,69 +665,71 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
       }
     ],
     hints: [
-      'LEFT JOIN Customer with "Order" WHERE o.order_id IS NULL.'
+      'LEFT JOIN Customer with Orders WHERE o.order_id IS NULL.'
     ]
   },
   {
-    id: 18,
-    title: 'Products Never Sold',
-    difficulty: 'Easy',
+    id: 51,
+    title: 'Every Customer and Their Large Orders',
+    difficulty: 'Medium',
     level: 2,
     levelTitle: 'LEVEL 2: JOIN Detective',
     section: 'LEVEL 2: JOIN Detective',
-    concepts: ['LEFT JOIN', 'IS NULL'],
-    xp: 110,
-    description: 'OrderItem records which products were sold. Find the products that have never been sold, meaning their product_id never appears in OrderItem.\n\nReturn: product_id, name.',
-    explanation: 'Laptop (1) and Mouse (2) appear in OrderItem. Keyboard (3) does not.',
-    schemaDescription: 'Product (product_id, name), OrderItem (order_id, product_id, quantity)',
+    concepts: ['LEFT JOIN', 'ON vs WHERE'],
+    xp: 130,
+    description: 'List every customer with their orders of 500 or more. A customer with no order that large must still appear once, with NULL for order_id and amount.\n\nReturn: name, order_id, amount.',
+    explanation: 'Ravi\'s 800 order qualifies and the 200 order does not. Priya only has a 300 order and Arjun has none, so both appear once with NULLs.',
+    schemaDescription: 'Customer (customer_id, name), Orders (order_id, customer_id, amount)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT p.product_id, p.name FROM Product p LEFT JOIN OrderItem oi ON p.product_id = oi.product_id WHERE oi.product_id IS NULL;',
+    solutionQuery: 'SELECT c.name, o.order_id, o.amount FROM Customer c LEFT JOIN Orders o ON c.customer_id = o.customer_id AND o.amount >= 500;',
     tables: [
       {
-        name: 'Product',
-        description: 'Product catalog',
+        name: 'Customer',
+        description: 'Customer directory',
         columns: [
-          { name: 'product_id', type: 'INTEGER', primaryKey: true },
+          { name: 'customer_id', type: 'INTEGER', primaryKey: true },
           { name: 'name', type: 'VARCHAR' }
         ],
         seedData: [
-          { product_id: 1, name: 'Laptop' },
-          { product_id: 2, name: 'Mouse' },
-          { product_id: 3, name: 'Keyboard' }
+          { customer_id: 1, name: 'Ravi' },
+          { customer_id: 2, name: 'Priya' },
+          { customer_id: 3, name: 'Arjun' }
         ]
       },
       {
-        name: 'OrderItem',
-        description: 'Order lines',
+        name: 'Orders',
+        description: 'Purchases',
         columns: [
-          { name: 'order_id', type: 'INTEGER' },
-          { name: 'product_id', type: 'INTEGER' },
-          { name: 'quantity', type: 'INTEGER' }
+          { name: 'order_id', type: 'INTEGER', primaryKey: true },
+          { name: 'customer_id', type: 'INTEGER' },
+          { name: 'amount', type: 'INTEGER' }
         ],
         seedData: [
-          { order_id: 101, product_id: 1, quantity: 2 },
-          { order_id: 102, product_id: 2, quantity: 5 }
+          { order_id: 101, customer_id: 1, amount: 800 },
+          { order_id: 102, customer_id: 1, amount: 200 },
+          { order_id: 103, customer_id: 2, amount: 300 }
         ]
       }
     ],
     hints: [
-      'LEFT JOIN Product with OrderItem and filter WHERE oi.product_id IS NULL.'
+      'WHERE runs after the join, so filtering on o.amount there removes the customers whose order columns are NULL.',
+      'Put the amount condition in the join itself: LEFT JOIN Orders o ON ... AND o.amount >= 500.'
     ]
   },
   {
-    id: 19,
-    title: 'Employee Department Salary',
-    difficulty: 'Easy',
+    id: 52,
+    title: 'Match Salaries to Grades',
+    difficulty: 'Medium',
     level: 2,
     levelTitle: 'LEVEL 2: JOIN Detective',
     section: 'LEVEL 2: JOIN Detective',
-    concepts: ['INNER JOIN'],
-    xp: 110,
-    description: 'Show each employee\'s name, the name of their department, and their salary. Only include employees whose department exists in the Department table.\n\nReturn: employee_name, department_name, salary.',
-    explanation: 'Ravi and Arjun are in IT (10) and Priya is in HR (20); each row carries that employee\'s salary.',
-    schemaDescription: 'Employee (id, name, department_id, salary), Department (id, department_name)',
+    concepts: ['INNER JOIN', 'BETWEEN', 'Range Join'],
+    xp: 130,
+    description: 'Each salary grade covers a range from min_salary to max_salary, both included. Find the grade of every employee. Leave out employees whose salary is not inside any grade.\n\nReturn: name, salary, grade.',
+    explanation: 'Priya earns exactly 50000, the start of grade B, and Arjun earns exactly 49999, the end of grade A. Kiran earns more than every grade covers and is left out.',
+    schemaDescription: 'Employee (id, name, salary), SalaryGrade (grade, min_salary, max_salary)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT e.name AS employee_name, d.department_name, e.salary FROM Employee e JOIN Department d ON e.department_id = d.id;',
+    solutionQuery: 'SELECT e.name, e.salary, g.grade FROM Employee e JOIN SalaryGrade g ON e.salary BETWEEN g.min_salary AND g.max_salary;',
     tables: [
       {
         name: 'Employee',
@@ -735,30 +737,34 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
         columns: [
           { name: 'id', type: 'INTEGER', primaryKey: true },
           { name: 'name', type: 'VARCHAR' },
-          { name: 'department_id', type: 'INTEGER' },
           { name: 'salary', type: 'INTEGER' }
         ],
         seedData: [
-          { id: 1, name: 'Ravi', department_id: 10, salary: 50000 },
-          { id: 2, name: 'Priya', department_id: 20, salary: 60000 },
-          { id: 3, name: 'Arjun', department_id: 10, salary: 55000 }
+          { id: 1, name: 'Ravi', salary: 35000 },
+          { id: 2, name: 'Priya', salary: 50000 },
+          { id: 3, name: 'Arjun', salary: 49999 },
+          { id: 4, name: 'Neha', salary: 79999 },
+          { id: 5, name: 'Kiran', salary: 150000 }
         ]
       },
       {
-        name: 'Department',
-        description: 'Corporate units',
+        name: 'SalaryGrade',
+        description: 'Salary ranges',
         columns: [
-          { name: 'id', type: 'INTEGER', primaryKey: true },
-          { name: 'department_name', type: 'VARCHAR' }
+          { name: 'grade', type: 'VARCHAR', primaryKey: true },
+          { name: 'min_salary', type: 'INTEGER' },
+          { name: 'max_salary', type: 'INTEGER' }
         ],
         seedData: [
-          { id: 10, department_name: 'IT' },
-          { id: 20, department_name: 'HR' }
+          { grade: 'A', min_salary: 20000, max_salary: 49999 },
+          { grade: 'B', min_salary: 50000, max_salary: 79999 },
+          { grade: 'C', min_salary: 80000, max_salary: 120000 }
         ]
       }
     ],
     hints: [
-      'Use INNER JOIN Employee and Department on department_id = d.id.'
+      'A join condition does not have to use =. Any true/false test works.',
+      'JOIN SalaryGrade g ON e.salary BETWEEN g.min_salary AND g.max_salary.'
     ]
   },
   {
@@ -802,19 +808,19 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
   // LEVEL 3: SUBQUERY SENSE (Problems 21-30)
   // ==========================================
   {
-    id: 21,
-    title: 'Employees Above Company Average',
+    id: 53,
+    title: 'Gap From the Company Average',
     difficulty: 'Easy',
     level: 3,
     levelTitle: 'LEVEL 3: Subquery Sense',
     section: 'LEVEL 3: Subquery Sense',
-    concepts: ['AVG()', 'Subquery'],
+    concepts: ['Scalar Subquery', 'AVG()'],
     xp: 120,
-    description: 'Find the employees who earn more than the average salary of the whole company.\n\nReturn: id, name, salary.',
-    explanation: 'The company average is 57500, so only Priya (60000) and Arjun (80000) are above it.',
+    description: 'Show every employee\'s salary next to how far it is from the company\'s average salary. The difference is salary minus the average, so it is negative for people below the average.\n\nReturn: name, salary, difference.',
+    explanation: 'The average salary is 60000, so Ravi is 20000 below it, Priya is exactly on it and Arjun is 20000 above it.',
     schemaDescription: 'Employee (id, name, salary)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT id, name, salary FROM Employee WHERE salary > (SELECT AVG(salary) FROM Employee);',
+    solutionQuery: 'SELECT name, salary, salary - (SELECT AVG(salary) FROM Employee) AS difference FROM Employee;',
     tables: [
       {
         name: 'Employee',
@@ -827,83 +833,101 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
         seedData: [
           { id: 1, name: 'Ravi', salary: 40000 },
           { id: 2, name: 'Priya', salary: 60000 },
-          { id: 3, name: 'Arjun', salary: 80000 },
-          { id: 4, name: 'Neha', salary: 50000 }
+          { id: 3, name: 'Arjun', salary: 80000 }
         ]
       }
     ],
     hints: [
-      'WHERE salary > (SELECT AVG(salary) FROM Employee).'
+      'A subquery that returns one value can be used anywhere a number can, including in SELECT.',
+      'salary - (SELECT AVG(salary) FROM Employee) AS difference.'
     ]
   },
   {
-    id: 22,
-    title: 'Highest Paid Employee',
-    difficulty: 'Easy',
-    level: 3,
-    levelTitle: 'LEVEL 3: Subquery Sense',
-    section: 'LEVEL 3: Subquery Sense',
-    concepts: ['MAX()', 'Subquery'],
-    xp: 120,
-    description: 'Find the highest salary in the company and return every employee who earns exactly that amount.\n\nReturn: id, name, salary.',
-    explanation: 'The maximum is 80000, earned by both Priya and Arjun.',
-    schemaDescription: 'Employee (id, name, salary)',
-    initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT id, name, salary FROM Employee WHERE salary = (SELECT MAX(salary) FROM Employee);',
-    tables: [
-      {
-        name: 'Employee',
-        description: 'Payroll numbers',
-        columns: [
-          { name: 'id', type: 'INTEGER', primaryKey: true },
-          { name: 'name', type: 'VARCHAR' },
-          { name: 'salary', type: 'INTEGER' }
-        ],
-        seedData: [
-          { id: 1, name: 'Ravi', salary: 50000 },
-          { id: 2, name: 'Priya', salary: 80000 },
-          { id: 3, name: 'Arjun', salary: 80000 },
-          { id: 4, name: 'Neha', salary: 60000 }
-        ]
-      }
-    ],
-    hints: [
-      'Filter WHERE salary = (SELECT MAX(salary) FROM Employee).'
-    ]
-  },
-  {
-    id: 23,
-    title: 'Second Highest Salary Using a Subquery',
+    id: 54,
+    title: 'Employees Who Manage Nobody',
     difficulty: 'Medium',
     level: 3,
     levelTitle: 'LEVEL 3: Subquery Sense',
     section: 'LEVEL 3: Subquery Sense',
-    concepts: ['MAX()', 'Subquery'],
+    concepts: ['NOT IN', 'Subquery', 'NULL'],
     xp: 130,
-    description: 'Find the second-highest distinct salary. Use a subquery: for example, find the largest salary that is smaller than the maximum.\n\nReturn a single value named second_highest_salary.',
-    explanation: 'The maximum is 80000; the largest salary below it is 70000.',
-    schemaDescription: 'Employee (id, name, salary)',
+    description: 'Each employee\'s manager_id points to another employee, and is NULL for someone with no manager. Find the employees who are not the manager of anyone.\n\nReturn: id, name.',
+    explanation: 'Ravi manages Priya and Arjun, and Priya manages Neha. Arjun and Neha manage nobody.',
+    schemaDescription: 'Employee (id, name, manager_id)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT MAX(salary) AS second_highest_salary FROM Employee WHERE salary < (SELECT MAX(salary) FROM Employee);',
+    solutionQuery: 'SELECT id, name FROM Employee WHERE id NOT IN (SELECT manager_id FROM Employee WHERE manager_id IS NOT NULL);',
     tables: [
       {
         name: 'Employee',
-        description: 'Salary list',
+        description: 'Organization chart',
         columns: [
           { name: 'id', type: 'INTEGER', primaryKey: true },
           { name: 'name', type: 'VARCHAR' },
-          { name: 'salary', type: 'INTEGER' }
+          { name: 'manager_id', type: 'INTEGER' }
         ],
         seedData: [
-          { id: 1, name: 'Ravi', salary: 50000 },
-          { id: 2, name: 'Priya', salary: 80000 },
-          { id: 3, name: 'Arjun', salary: 70000 },
-          { id: 4, name: 'Neha', salary: 60000 }
+          { id: 1, name: 'Ravi', manager_id: null },
+          { id: 2, name: 'Priya', manager_id: 1 },
+          { id: 3, name: 'Arjun', manager_id: 1 },
+          { id: 4, name: 'Neha', manager_id: 2 }
         ]
       }
     ],
     hints: [
-      'SELECT MAX(salary) FROM Employee WHERE salary < (SELECT MAX(salary) FROM Employee).'
+      'If a NOT IN list contains a NULL, no row ever passes the test.',
+      'Remove the NULLs inside the subquery, or use NOT EXISTS instead.'
+    ]
+  },
+  {
+    id: 55,
+    title: 'Ordered in January but Not February',
+    difficulty: 'Medium',
+    level: 3,
+    levelTitle: 'LEVEL 3: Subquery Sense',
+    section: 'LEVEL 3: Subquery Sense',
+    concepts: ['EXISTS', 'NOT EXISTS', 'Correlated Subquery'],
+    xp: 140,
+    description: 'Find the customers who placed at least one order in January 2026 and no order in February 2026. List each customer once.\n\nReturn: customer_id, name.',
+    explanation: 'Ravi ordered in both months. Priya ordered twice in January and not in February. Arjun only ordered in February and Neha only in March.',
+    schemaDescription: 'Customer (customer_id, name), Orders (order_id, customer_id, order_date)',
+    initialQuery: '-- Write query here',
+    solutionQuery: 'SELECT c.customer_id, c.name FROM Customer c WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.customer_id = c.customer_id AND o.order_date BETWEEN \'2026-01-01\' AND \'2026-01-31\') AND NOT EXISTS (SELECT 1 FROM Orders o WHERE o.customer_id = c.customer_id AND o.order_date BETWEEN \'2026-02-01\' AND \'2026-02-28\');',
+    tables: [
+      {
+        name: 'Customer',
+        description: 'Customer directory',
+        columns: [
+          { name: 'customer_id', type: 'INTEGER', primaryKey: true },
+          { name: 'name', type: 'VARCHAR' }
+        ],
+        seedData: [
+          { customer_id: 1, name: 'Ravi' },
+          { customer_id: 2, name: 'Priya' },
+          { customer_id: 3, name: 'Arjun' },
+          { customer_id: 4, name: 'Neha' }
+        ]
+      },
+      {
+        name: 'Orders',
+        description: 'Order history',
+        columns: [
+          { name: 'order_id', type: 'INTEGER', primaryKey: true },
+          { name: 'customer_id', type: 'INTEGER' },
+          { name: 'order_date', type: 'DATE' }
+        ],
+        seedData: [
+          { order_id: 101, customer_id: 1, order_date: '2026-01-10' },
+          { order_id: 102, customer_id: 1, order_date: '2026-02-03' },
+          { order_id: 103, customer_id: 2, order_date: '2026-01-05' },
+          { order_id: 104, customer_id: 2, order_date: '2026-01-31' },
+          { order_id: 105, customer_id: 3, order_date: '2026-02-14' },
+          { order_id: 106, customer_id: 4, order_date: '2026-03-01' }
+        ]
+      }
+    ],
+    hints: [
+      'Ask two separate questions about each customer: is there a January order, and is there a February order?',
+      'Combine EXISTS (January orders) AND NOT EXISTS (February orders).'
     ]
   },
   {
@@ -989,9 +1013,9 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
     xp: 140,
     description: 'Add up how much each customer has spent across all their orders. Then work out the average of those totals (only customers with orders count). Return the customers whose total is above that average.\n\nReturn: customer_id, name, total_spending.',
     explanation: 'Totals: Ravi 400, Priya 200, Arjun 100. Their average is about 233.3, and only Ravi is above it.',
-    schemaDescription: 'Customer (customer_id, name), Order (order_id, customer_id, amount)',
+    schemaDescription: 'Customer (customer_id, name), Orders (order_id, customer_id, amount)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT c.customer_id, c.name, SUM(o.amount) AS total_spending FROM Customer c JOIN "Order" o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name HAVING SUM(o.amount) > (SELECT AVG(spend) FROM (SELECT SUM(amount) AS spend FROM "Order" GROUP BY customer_id));',
+    solutionQuery: 'SELECT c.customer_id, c.name, SUM(o.amount) AS total_spending FROM Customer c JOIN Orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name HAVING SUM(o.amount) > (SELECT AVG(spend) FROM (SELECT SUM(amount) AS spend FROM Orders GROUP BY customer_id));',
     tables: [
       {
         name: 'Customer',
@@ -1007,7 +1031,7 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
         ]
       },
       {
-        name: 'Order',
+        name: 'Orders',
         description: 'Order transactions',
         columns: [
           { name: 'order_id', type: 'INTEGER', primaryKey: true },
@@ -1116,11 +1140,11 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
     section: 'LEVEL 3: Subquery Sense',
     concepts: ['EXISTS', 'Correlated Subquery'],
     xp: 130,
-    description: 'Find the customers who have placed at least one order. Solve it with EXISTS: keep a customer if a matching row exists in Order.\n\nReturn: customer_id, name.',
+    description: 'Find the customers who have placed at least one order. Solve it with EXISTS: keep a customer if a matching row exists in Orders.\n\nReturn: customer_id, name.',
     explanation: 'Ravi and Priya each have an order. Arjun has none, so Arjun is left out.',
-    schemaDescription: 'Customer (customer_id, name), Order (order_id, customer_id, amount)',
+    schemaDescription: 'Customer (customer_id, name), Orders (order_id, customer_id, amount)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT c.customer_id, c.name FROM Customer c WHERE EXISTS (SELECT 1 FROM "Order" o WHERE o.customer_id = c.customer_id);',
+    solutionQuery: 'SELECT c.customer_id, c.name FROM Customer c WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.customer_id = c.customer_id);',
     tables: [
       {
         name: 'Customer',
@@ -1136,7 +1160,7 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
         ]
       },
       {
-        name: 'Order',
+        name: 'Orders',
         description: 'Order receipts',
         columns: [
           { name: 'order_id', type: 'INTEGER', primaryKey: true },
@@ -1150,7 +1174,7 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
       }
     ],
     hints: [
-      'WHERE EXISTS (SELECT 1 FROM "Order" o WHERE o.customer_id = c.customer_id).'
+      'WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.customer_id = c.customer_id).'
     ]
   },
   {
@@ -1162,11 +1186,11 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
     section: 'LEVEL 3: Subquery Sense',
     concepts: ['NOT EXISTS', 'Correlated Subquery'],
     xp: 130,
-    description: 'Find the customers who have never placed an order. Solve it with NOT EXISTS: keep a customer only if no matching row exists in Order.\n\nReturn: customer_id, name.',
-    explanation: 'Arjun is the only customer with no row in Order.',
-    schemaDescription: 'Customer (customer_id, name), Order (order_id, customer_id, amount)',
+    description: 'Find the customers who have never placed an order. Solve it with NOT EXISTS: keep a customer only if no matching row exists in Orders.\n\nReturn: customer_id, name.',
+    explanation: 'Arjun is the only customer with no row in Orders.',
+    schemaDescription: 'Customer (customer_id, name), Orders (order_id, customer_id, amount)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT c.customer_id, c.name FROM Customer c WHERE NOT EXISTS (SELECT 1 FROM "Order" o WHERE o.customer_id = c.customer_id);',
+    solutionQuery: 'SELECT c.customer_id, c.name FROM Customer c WHERE NOT EXISTS (SELECT 1 FROM Orders o WHERE o.customer_id = c.customer_id);',
     tables: [
       {
         name: 'Customer',
@@ -1182,7 +1206,7 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
         ]
       },
       {
-        name: 'Order',
+        name: 'Orders',
         description: 'Orders history',
         columns: [
           { name: 'order_id', type: 'INTEGER', primaryKey: true },
@@ -1196,7 +1220,7 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
       }
     ],
     hints: [
-      'WHERE NOT EXISTS (SELECT 1 FROM "Order" o WHERE o.customer_id = c.customer_id).'
+      'WHERE NOT EXISTS (SELECT 1 FROM Orders o WHERE o.customer_id = c.customer_id).'
     ]
   },
 
@@ -1214,9 +1238,9 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
     xp: 150,
     description: 'Add up each customer\'s orders to get their total spending, then return the customer who spent the most. If several customers tie, return all of them.\n\nReturn: customer_id, name, total_spending.',
     explanation: 'Totals: Ravi 800, Priya 1000, Arjun 200. Priya spent the most.',
-    schemaDescription: 'Customer (customer_id, name), Order (order_id, customer_id, amount)',
+    schemaDescription: 'Customer (customer_id, name), Orders (order_id, customer_id, amount)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT c.customer_id, c.name, SUM(o.amount) AS total_spending FROM Customer c JOIN "Order" o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name HAVING SUM(o.amount) = (SELECT MAX(total_val) FROM (SELECT SUM(amount) AS total_val FROM "Order" GROUP BY customer_id));',
+    solutionQuery: 'SELECT c.customer_id, c.name, SUM(o.amount) AS total_spending FROM Customer c JOIN Orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name HAVING SUM(o.amount) = (SELECT MAX(total_val) FROM (SELECT SUM(amount) AS total_val FROM Orders GROUP BY customer_id));',
     tables: [
       {
         name: 'Customer',
@@ -1232,7 +1256,7 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
         ]
       },
       {
-        name: 'Order',
+        name: 'Orders',
         description: 'Customer transactions',
         columns: [
           { name: 'order_id', type: 'INTEGER', primaryKey: true },
@@ -1262,9 +1286,9 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
     xp: 130,
     description: 'Count the orders placed by every customer. Customers who have never ordered must still be listed, with an order_count of 0.\n\nReturn: customer_id, name, order_count.',
     explanation: 'Ravi has 2 orders and Priya has 1. Arjun has none, so Arjun appears with 0.',
-    schemaDescription: 'Customer (customer_id, name), Order (order_id, customer_id, amount)',
+    schemaDescription: 'Customer (customer_id, name), Orders (order_id, customer_id, amount)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT c.customer_id, c.name, COUNT(o.order_id) AS order_count FROM Customer c LEFT JOIN "Order" o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name;',
+    solutionQuery: 'SELECT c.customer_id, c.name, COUNT(o.order_id) AS order_count FROM Customer c LEFT JOIN Orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name;',
     tables: [
       {
         name: 'Customer',
@@ -1280,7 +1304,7 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
         ]
       },
       {
-        name: 'Order',
+        name: 'Orders',
         description: 'Order registry',
         columns: [
           { name: 'order_id', type: 'INTEGER', primaryKey: true },
@@ -1309,9 +1333,9 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
     xp: 140,
     description: 'Count each customer\'s orders and return the customers who have placed more than 3.\n\nReturn: customer_id, name, order_count.',
     explanation: 'Ravi has 4 orders (101 to 104), which is more than 3. Priya has only 1.',
-    schemaDescription: 'Customer (customer_id, name), Order (order_id, customer_id)',
+    schemaDescription: 'Customer (customer_id, name), Orders (order_id, customer_id)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT c.customer_id, c.name, COUNT(o.order_id) AS order_count FROM Customer c JOIN "Order" o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name HAVING COUNT(o.order_id) > 3;',
+    solutionQuery: 'SELECT c.customer_id, c.name, COUNT(o.order_id) AS order_count FROM Customer c JOIN Orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name HAVING COUNT(o.order_id) > 3;',
     tables: [
       {
         name: 'Customer',
@@ -1326,7 +1350,7 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
         ]
       },
       {
-        name: 'Order',
+        name: 'Orders',
         description: 'Orders history',
         columns: [
           { name: 'order_id', type: 'INTEGER', primaryKey: true },
@@ -1382,39 +1406,64 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
     ]
   },
   {
-    id: 35,
-    title: 'Department With Highest Total Salary',
-    difficulty: 'Medium',
+    id: 56,
+    title: 'Total Ordered and Total Paid',
+    difficulty: 'Hard',
     level: 4,
     levelTitle: 'LEVEL 4: Query Builder',
     section: 'LEVEL 4: Query Builder',
-    concepts: ['SUM()', 'MAX()', 'GROUP BY', 'HAVING'],
-    xp: 150,
-    description: 'Add up the salaries of each department\'s employees and return the department with the largest total. If several departments tie, return all of them.\n\nReturn: department_id, total_salary.',
-    explanation: 'Department 10 totals 110000 and department 20 totals 170000.',
-    schemaDescription: 'Employee (id, name, department_id, salary)',
+    concepts: ['LEFT JOIN', 'Subquery', 'SUM()', 'GROUP BY'],
+    xp: 160,
+    description: 'For every customer, show the total amount of their orders and the total amount of their payments. Use 0 when a customer has no orders or no payments.\n\nReturn: customer_id, name, total_ordered, total_paid.',
+    explanation: 'Ravi has 2 orders (500 + 300) and 2 payments (400 + 100). Joining both tables at once would pair every order with every payment and double both totals.',
+    schemaDescription: 'Customer (customer_id, name), Orders (order_id, customer_id, amount), Payment (payment_id, customer_id, amount)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT department_id, SUM(salary) AS total_salary FROM Employee GROUP BY department_id HAVING SUM(salary) = (SELECT MAX(tot) FROM (SELECT SUM(salary) AS tot FROM Employee GROUP BY department_id));',
+    solutionQuery: 'SELECT c.customer_id, c.name, COALESCE(o.total, 0) AS total_ordered, COALESCE(p.total, 0) AS total_paid FROM Customer c LEFT JOIN (SELECT customer_id, SUM(amount) AS total FROM Orders GROUP BY customer_id) o ON c.customer_id = o.customer_id LEFT JOIN (SELECT customer_id, SUM(amount) AS total FROM Payment GROUP BY customer_id) p ON c.customer_id = p.customer_id;',
     tables: [
       {
-        name: 'Employee',
-        description: 'Department compensation numbers',
+        name: 'Customer',
+        description: 'Customer directory',
         columns: [
-          { name: 'id', type: 'INTEGER', primaryKey: true },
-          { name: 'name', type: 'VARCHAR' },
-          { name: 'department_id', type: 'INTEGER' },
-          { name: 'salary', type: 'INTEGER' }
+          { name: 'customer_id', type: 'INTEGER', primaryKey: true },
+          { name: 'name', type: 'VARCHAR' }
         ],
         seedData: [
-          { id: 1, name: 'Ravi', department_id: 10, salary: 50000 },
-          { id: 2, name: 'Priya', department_id: 10, salary: 60000 },
-          { id: 3, name: 'Arjun', department_id: 20, salary: 90000 },
-          { id: 4, name: 'Neha', department_id: 20, salary: 80000 }
+          { customer_id: 1, name: 'Ravi' },
+          { customer_id: 2, name: 'Priya' },
+          { customer_id: 3, name: 'Arjun' }
+        ]
+      },
+      {
+        name: 'Orders',
+        description: 'Customer orders',
+        columns: [
+          { name: 'order_id', type: 'INTEGER', primaryKey: true },
+          { name: 'customer_id', type: 'INTEGER' },
+          { name: 'amount', type: 'INTEGER' }
+        ],
+        seedData: [
+          { order_id: 101, customer_id: 1, amount: 500 },
+          { order_id: 102, customer_id: 1, amount: 300 },
+          { order_id: 103, customer_id: 2, amount: 700 }
+        ]
+      },
+      {
+        name: 'Payment',
+        description: 'Payments received',
+        columns: [
+          { name: 'payment_id', type: 'INTEGER', primaryKey: true },
+          { name: 'customer_id', type: 'INTEGER' },
+          { name: 'amount', type: 'INTEGER' }
+        ],
+        seedData: [
+          { payment_id: 1, customer_id: 1, amount: 400 },
+          { payment_id: 2, customer_id: 1, amount: 100 }
         ]
       }
     ],
     hints: [
-      'GROUP BY department_id and check SUM(salary) = MAX(SUM(salary)).'
+      'Joining orders and payments directly repeats rows: 2 orders and 2 payments become 4 rows.',
+      'Total each table on its own in a subquery first, then LEFT JOIN the two results to Customer.'
     ]
   },
   {
@@ -1476,9 +1525,9 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
     xp: 130,
     description: 'Work out the average order amount for each customer who has placed orders.\n\nReturn: customer_id, average_order_value.',
     explanation: 'Ravi: (100 + 300) / 2 = 200. Priya: 500. Arjun has no orders, so there is no average and is not listed.',
-    schemaDescription: 'Customer (customer_id, name), Order (order_id, customer_id, amount)',
+    schemaDescription: 'Customer (customer_id, name), Orders (order_id, customer_id, amount)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT customer_id, AVG(amount) AS average_order_value FROM "Order" GROUP BY customer_id;',
+    solutionQuery: 'SELECT customer_id, AVG(amount) AS average_order_value FROM Orders GROUP BY customer_id;',
     tables: [
       {
         name: 'Customer',
@@ -1494,7 +1543,7 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
         ]
       },
       {
-        name: 'Order',
+        name: 'Orders',
         description: 'Transactions',
         columns: [
           { name: 'order_id', type: 'INTEGER', primaryKey: true },
@@ -1509,7 +1558,7 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
       }
     ],
     hints: [
-      'GROUP BY customer_id on the Order table and calculate AVG(amount).'
+      'GROUP BY customer_id on the Orders table and calculate AVG(amount).'
     ]
   },
   {
@@ -1521,11 +1570,11 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
     section: 'LEVEL 4: Query Builder',
     concepts: ['COUNT(DISTINCT)', 'JOIN', 'GROUP BY', 'HAVING'],
     xp: 150,
-    description: 'Order links a customer to an order, and OrderItem lists the products in each order. Find the customers who have bought at least two different products across all their orders.\n\nReturn: customer_id, name.',
+    description: 'Orders links a customer to an order, and OrderItem lists the products in each order. Find the customers who have bought at least two different products across all their orders.\n\nReturn: customer_id, name.',
     explanation: 'Ravi\'s orders contain products 10 and 20, two different products. Priya only bought product 10.',
-    schemaDescription: 'Customer (customer_id, name), Order (order_id, customer_id), OrderItem (order_id, product_id)',
+    schemaDescription: 'Customer (customer_id, name), Orders (order_id, customer_id), OrderItem (order_id, product_id)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT c.customer_id, c.name FROM Customer c JOIN "Order" o ON c.customer_id = o.customer_id JOIN OrderItem oi ON o.order_id = oi.order_id GROUP BY c.customer_id, c.name HAVING COUNT(DISTINCT oi.product_id) >= 2;',
+    solutionQuery: 'SELECT c.customer_id, c.name FROM Customer c JOIN Orders o ON c.customer_id = o.customer_id JOIN OrderItem oi ON o.order_id = oi.order_id GROUP BY c.customer_id, c.name HAVING COUNT(DISTINCT oi.product_id) >= 2;',
     tables: [
       {
         name: 'Customer',
@@ -1541,7 +1590,7 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
         ]
       },
       {
-        name: 'Order',
+        name: 'Orders',
         description: 'Orders',
         columns: [
           { name: 'order_id', type: 'INTEGER', primaryKey: true },
@@ -1569,7 +1618,7 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
       }
     ],
     hints: [
-      'Join Customer, Order, and OrderItem. Use HAVING COUNT(DISTINCT oi.product_id) >= 2.'
+      'Join Customer, Orders, and OrderItem. Use HAVING COUNT(DISTINCT oi.product_id) >= 2.'
     ]
   },
   {
@@ -1609,49 +1658,64 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
     ]
   },
   {
-    id: 40,
-    title: 'Departments With No Employees',
+    id: 57,
+    title: 'Sales for Every Store and Product',
     difficulty: 'Medium',
     level: 4,
     levelTitle: 'LEVEL 4: Query Builder',
     section: 'LEVEL 4: Query Builder',
-    concepts: ['LEFT JOIN', 'GROUP BY', 'HAVING'],
-    xp: 140,
-    description: 'Find the departments that have no employees. Try it with a LEFT JOIN and GROUP BY instead of NOT EXISTS.\n\nReturn: id, department_name.',
-    explanation: 'Sales (30) has no matching employees, so its employee count is 0.',
-    schemaDescription: 'Department (id, department_name), Employee (id, name, department_id)',
+    concepts: ['CROSS JOIN', 'LEFT JOIN', 'SUM()', 'GROUP BY'],
+    xp: 150,
+    description: 'Show the total quantity sold for every combination of store and product. A product that a store has never sold must still be listed, with a total_quantity of 0.\n\nReturn: store_name, product_name, total_quantity.',
+    explanation: 'There are 2 stores and 2 products, so there are 4 rows. Pune has never sold a Mouse, so that row shows 0.',
+    schemaDescription: 'Store (store_id, store_name), Product (product_id, product_name), Sale (sale_id, store_id, product_id, quantity)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT d.id, d.department_name FROM Department d LEFT JOIN Employee e ON d.id = e.department_id GROUP BY d.id, d.department_name HAVING COUNT(e.id) = 0;',
+    solutionQuery: 'SELECT s.store_name, p.product_name, COALESCE(SUM(sa.quantity), 0) AS total_quantity FROM Store s CROSS JOIN Product p LEFT JOIN Sale sa ON s.store_id = sa.store_id AND p.product_id = sa.product_id GROUP BY s.store_id, s.store_name, p.product_id, p.product_name;',
     tables: [
       {
-        name: 'Department',
-        description: 'Corporate divisions',
+        name: 'Store',
+        description: 'Shops',
         columns: [
-          { name: 'id', type: 'INTEGER', primaryKey: true },
-          { name: 'department_name', type: 'VARCHAR' }
+          { name: 'store_id', type: 'INTEGER', primaryKey: true },
+          { name: 'store_name', type: 'VARCHAR' }
         ],
         seedData: [
-          { id: 10, department_name: 'IT' },
-          { id: 20, department_name: 'HR' },
-          { id: 30, department_name: 'Sales' }
+          { store_id: 1, store_name: 'Delhi' },
+          { store_id: 2, store_name: 'Pune' }
         ]
       },
       {
-        name: 'Employee',
-        description: 'Staff allocation',
+        name: 'Product',
+        description: 'Product catalog',
         columns: [
-          { name: 'id', type: 'INTEGER', primaryKey: true },
-          { name: 'name', type: 'VARCHAR' },
-          { name: 'department_id', type: 'INTEGER' }
+          { name: 'product_id', type: 'INTEGER', primaryKey: true },
+          { name: 'product_name', type: 'VARCHAR' }
         ],
         seedData: [
-          { id: 1, name: 'Ravi', department_id: 10 },
-          { id: 2, name: 'Priya', department_id: 20 }
+          { product_id: 10, product_name: 'Laptop' },
+          { product_id: 20, product_name: 'Mouse' }
+        ]
+      },
+      {
+        name: 'Sale',
+        description: 'Units sold',
+        columns: [
+          { name: 'sale_id', type: 'INTEGER', primaryKey: true },
+          { name: 'store_id', type: 'INTEGER' },
+          { name: 'product_id', type: 'INTEGER' },
+          { name: 'quantity', type: 'INTEGER' }
+        ],
+        seedData: [
+          { sale_id: 1, store_id: 1, product_id: 10, quantity: 2 },
+          { sale_id: 2, store_id: 1, product_id: 20, quantity: 5 },
+          { sale_id: 3, store_id: 1, product_id: 10, quantity: 1 },
+          { sale_id: 4, store_id: 2, product_id: 10, quantity: 4 }
         ]
       }
     ],
     hints: [
-      'Use LEFT JOIN with GROUP BY and HAVING COUNT(e.id) = 0.'
+      'First build every store and product pair with CROSS JOIN.',
+      'Then LEFT JOIN Sale on both store_id and product_id, and turn a NULL total into 0 with COALESCE.'
     ]
   },
 
@@ -1694,38 +1758,52 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
     ]
   },
   {
-    id: 42,
-    title: 'Duplicate Student Emails',
-    difficulty: 'Easy',
+    id: 58,
+    title: 'Invoices That Do Not Match Receipts',
+    difficulty: 'Hard',
     level: 5,
     levelTitle: 'LEVEL 5: Interview Arena',
     section: 'LEVEL 5: Interview Arena',
-    concepts: ['GROUP BY', 'HAVING', 'COUNT()'],
-    xp: 130,
-    description: 'Some students registered with an email address that another student also used. Find each email used more than once, and how many times it was used.\n\nReturn: email, count.',
-    explanation: 'a@mail.com is used by Ravi and Arjun. Every other address is used once.',
-    schemaDescription: 'Student (id, name, email)',
+    concepts: ['FULL OUTER JOIN', 'COALESCE', 'IS NULL'],
+    xp: 170,
+    description: 'Invoice holds what was billed and Receipt holds what was paid, with at most one row per invoice_id in each table. Find every invoice_id where the two tables disagree: it is only in Invoice, only in Receipt, or in both with different amounts. Show NULL for a missing amount.\n\nReturn: invoice_id, billed, paid.',
+    explanation: 'Invoice 1 was never paid, invoice 3 was paid 250 instead of 300, and receipt 5 has no invoice. Invoices 2 and 4 match.',
+    schemaDescription: 'Invoice (invoice_id, billed), Receipt (invoice_id, paid)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT email, COUNT(*) AS count FROM Student GROUP BY email HAVING COUNT(*) > 1;',
+    solutionQuery: 'SELECT COALESCE(i.invoice_id, r.invoice_id) AS invoice_id, i.billed, r.paid FROM Invoice i FULL OUTER JOIN Receipt r ON i.invoice_id = r.invoice_id WHERE i.invoice_id IS NULL OR r.invoice_id IS NULL OR i.billed <> r.paid;',
     tables: [
       {
-        name: 'Student',
-        description: 'Student registration records',
+        name: 'Invoice',
+        description: 'Amounts billed',
         columns: [
-          { name: 'id', type: 'INTEGER', primaryKey: true },
-          { name: 'name', type: 'VARCHAR' },
-          { name: 'email', type: 'VARCHAR' }
+          { name: 'invoice_id', type: 'INTEGER', primaryKey: true },
+          { name: 'billed', type: 'INTEGER', isNullable: false }
         ],
         seedData: [
-          { id: 1, name: 'Ravi', email: 'a@mail.com' },
-          { id: 2, name: 'Priya', email: 'b@mail.com' },
-          { id: 3, name: 'Arjun', email: 'a@mail.com' },
-          { id: 4, name: 'Neha', email: 'c@mail.com' }
+          { invoice_id: 1, billed: 100 },
+          { invoice_id: 2, billed: 200 },
+          { invoice_id: 3, billed: 300 },
+          { invoice_id: 4, billed: 400 }
+        ]
+      },
+      {
+        name: 'Receipt',
+        description: 'Amounts paid',
+        columns: [
+          { name: 'invoice_id', type: 'INTEGER', primaryKey: true },
+          { name: 'paid', type: 'INTEGER', isNullable: false }
+        ],
+        seedData: [
+          { invoice_id: 2, paid: 200 },
+          { invoice_id: 3, paid: 250 },
+          { invoice_id: 4, paid: 400 },
+          { invoice_id: 5, paid: 500 }
         ]
       }
     ],
     hints: [
-      'GROUP BY email HAVING COUNT(*) > 1.'
+      'A LEFT JOIN from Invoice can never show a receipt that has no invoice. You need unmatched rows from both sides.',
+      'Use FULL OUTER JOIN, take the id with COALESCE(i.invoice_id, r.invoice_id), and compare the amounts with <>.'
     ]
   },
   {
@@ -1739,12 +1817,12 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
     xp: 140,
     description: 'Find the date of each customer\'s first (earliest) order.\n\nReturn: customer_id, first_order_date.',
     explanation: 'Customer 1\'s earliest order is on 2026-01-05 and customer 2\'s is on 2026-01-20.',
-    schemaDescription: 'Order (order_id, customer_id, order_date)',
+    schemaDescription: 'Orders (order_id, customer_id, order_date)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT customer_id, MIN(order_date) AS first_order_date FROM "Order" GROUP BY customer_id;',
+    solutionQuery: 'SELECT customer_id, MIN(order_date) AS first_order_date FROM Orders GROUP BY customer_id;',
     tables: [
       {
-        name: 'Order',
+        name: 'Orders',
         description: 'Customer order history',
         columns: [
           { name: 'order_id', type: 'INTEGER', primaryKey: true },
@@ -1774,12 +1852,12 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
     xp: 160,
     description: 'Find each customer\'s most recent order. Return the whole order, not just the date, so you need to know which order_id has the latest date.\n\nReturn: customer_id, order_id, order_date.',
     explanation: 'Customer 1\'s latest is order 102 (2026-02-10) and customer 2\'s is order 104 (2026-03-01).',
-    schemaDescription: 'Order (order_id, customer_id, order_date)',
+    schemaDescription: 'Orders (order_id, customer_id, order_date)',
     initialQuery: '-- Write query here',
-    solutionQuery: 'SELECT o.customer_id, o.order_id, o.order_date FROM "Order" o JOIN (SELECT customer_id, MAX(order_date) AS max_date FROM "Order" GROUP BY customer_id) m ON o.customer_id = m.customer_id AND o.order_date = m.max_date;',
+    solutionQuery: 'SELECT o.customer_id, o.order_id, o.order_date FROM Orders o JOIN (SELECT customer_id, MAX(order_date) AS max_date FROM Orders GROUP BY customer_id) m ON o.customer_id = m.customer_id AND o.order_date = m.max_date;',
     tables: [
       {
-        name: 'Order',
+        name: 'Orders',
         description: 'Order timeline',
         columns: [
           { name: 'order_id', type: 'INTEGER', primaryKey: true },
@@ -1795,7 +1873,7 @@ export const WORKOUT_50_CHALLENGES: Challenge[] = [
       }
     ],
     hints: [
-      'Subquery for MAX(order_date) per customer_id, then join back to the Order table.'
+      'Subquery for MAX(order_date) per customer_id, then join back to the Orders table.'
     ]
   },
   {
