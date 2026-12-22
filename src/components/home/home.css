@@ -76,6 +76,7 @@
   padding: 0 10px 0 18px;
   border: 1px solid var(--sq-line);
   border-radius: 14px;
+  box-shadow: 0 6px 16px -10px rgba(42, 40, 37, 0.28);
 }
 .sq-logo {
   display: inline-flex;
