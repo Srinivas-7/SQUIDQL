@@ -65,7 +65,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile
         <div className="tn-inner">
           <a href="/" onClick={(e) => go(e, 'home')} className="tn-logo" aria-label="SquidQL home">
             <img src="/squidql.png" alt="" />
-            <span>squid<b>QL</b></span>
+            <span>Squid<b>QL</b></span>
           </a>
 
           <nav className="tn-links" aria-label="Primary">{links}</nav>

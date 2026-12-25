@@ -355,12 +355,12 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
             </ul>
           </div>
           <div>
-            <span className="tn-logo"><img src="/squidql.png" alt="" /><span>squid<b>QL</b></span></span>
+            <span className="tn-logo"><img src="/squidql.png" alt="" /><span>Squid<b>QL</b></span></span>
             <p>Free SQL practice in your browser. Write it. Run it. Prove it.</p>
             <p>Copyright © {new Date().getFullYear()} SquidQL</p>
           </div>
         </div>
-        <div className="sq-giant" aria-hidden="true">squidQL</div>
+        <div className="sq-giant" aria-hidden="true">SquidQL</div>
       </footer>
     </div>
   );
