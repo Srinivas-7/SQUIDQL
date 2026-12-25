@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { UserProfile } from '../../types';
 import { DoodleAvatar } from '../common/DoodleAvatar';
-import { ArrowRight, BookOpen, Database, LayoutDashboard, LogOut, Menu, User as UserIcon, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Database, LogOut, Menu, User as UserIcon, X } from 'lucide-react';
 import './navbar.css';
 
 export type NavPage = 'home' | 'questions' | 'resources' | 'profile' | 'login';
@@ -14,7 +14,6 @@ interface NavbarProps {
 }
 
 const LINKS: { page: NavPage; label: string; icon: typeof BookOpen }[] = [
-  { page: 'profile', label: 'Dashboard', icon: LayoutDashboard },
   { page: 'resources', label: 'Tracks', icon: BookOpen },
   { page: 'questions', label: 'Problems', icon: Database },
 ];
