@@ -19,7 +19,7 @@ const LINKS: { page: NavPage; label: string; icon: typeof BookOpen }[] = [
   { page: 'questions', label: 'Problems', icon: Database },
 ];
 
-/** Floating navigation bar, shown on every page. Home also gets the announcement bar. */
+/** Floating navigation bar, shown on every page. */
 export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile, onSignOut }) => {
   const [open, setOpen] = useState<'user' | 'mobile' | null>(null);
   const ref = useRef<HTMLElement>(null);
@@ -39,10 +39,10 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile
     };
   }, []);
 
-  const go = (e: React.MouseEvent, page: NavPage, questionId?: number) => {
+  const go = (e: React.MouseEvent, page: NavPage) => {
     e.preventDefault();
     setOpen(null);
-    onNavigate(page, questionId);
+    onNavigate(page);
   };
   const toggle = (menu: 'user' | 'mobile') => setOpen((cur) => (cur === menu ? null : menu));
 
@@ -61,12 +61,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile
 
   return (
     <>
-      {currentPage === 'home' && (
-        <a href="/questions" className="tn-bar" onClick={(e) => go(e, 'questions', 1)}>
-          <span>Every SQL problem is free, no account needed.</span>
-          <span className="tn-ticket">Start solving</span>
-        </a>
-      )}
       <div className="tn-backdrop" aria-hidden="true" />
       <header className="tn-outer" ref={ref}>
         <div className="tn-inner">

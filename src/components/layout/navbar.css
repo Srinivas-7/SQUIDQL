@@ -1,33 +1,4 @@
-/* Announcement bar + floating navigation bar. */
-
-.tn-bar {
-  position: sticky;
-  top: 0;
-  z-index: 51;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 32px;
-  height: 54px;
-  padding: 10px 29px;
-  background: linear-gradient(90deg, #252139, #14141b 60%, #0e0e0e);
-  border-bottom: 1px solid var(--color-stroke-light);
-  color: #ebe7fa;
-  font-size: 14px;
-  font-weight: 600;
-}
-.tn-ticket {
-  flex: none;
-  padding: 2px 12px;
-  background: #1b7a35;
-  color: #ffffff;
-  font-size: 11px;
-  line-height: 16px;
-  /* Notched ends, like a coupon */
-  clip-path: polygon(0 0, 100% 0, 97% 25%, 100% 50%, 97% 75%, 100% 100%, 0 100%, 3% 75%, 0 50%, 3% 25%);
-  transition: background-color 0.15s var(--ease);
-}
-.tn-bar:hover .tn-ticket { background: #22863c; }
+/* Floating navigation bar. */
 
 /* Blurs page content that scrolls behind the bar */
 .tn-backdrop { position: sticky; top: 0; z-index: 39; height: 0; }
@@ -40,7 +11,6 @@
   backdrop-filter: blur(12px);
   mask-image: linear-gradient(#000 70%, transparent);
 }
-.tn-bar ~ .tn-backdrop::before { height: 108px; }
 
 .tn-outer {
   --band: clamp(64rem, 75vw, 96rem);
@@ -53,7 +23,6 @@
   padding-inline: 16px;
   pointer-events: none;
 }
-.tn-bar ~ .tn-outer { top: 66px; }
 
 .tn-inner {
   position: relative;
@@ -149,7 +118,6 @@
   .tn-links { gap: 12px; }
 }
 @media (max-width: 767px) {
-  .tn-bar { gap: 12px; padding-inline: 16px; font-size: 12px; line-height: 16px; }
   .tn-links { display: none; }
   .tn-burger { display: grid; }
   .tn-inner { grid-template-columns: auto 1fr; padding-inline: 12px 8px; }
