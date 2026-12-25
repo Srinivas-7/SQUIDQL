@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { UserProfile } from '../../types';
 import { DoodleAvatar } from '../common/DoodleAvatar';
-import { ThemeToggle } from '../common/ThemeToggle';
-import { ChevronDown, Database, Layers, LogOut, Menu, Merge, Parentheses, Play, Route, Shapes, Trophy, User as UserIcon, X } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, Database, LayoutDashboard, LogOut, Menu, User as UserIcon, X } from 'lucide-react';
+import './navbar.css';
 
 export type NavPage = 'home' | 'questions' | 'resources' | 'profile' | 'login';
 
@@ -13,25 +13,15 @@ interface NavbarProps {
   onSignOut: () => void;
 }
 
-const PRODUCT = [
-  { href: '#playground', icon: Play, title: 'Live query', body: 'Run real SQL on this page' },
-  { href: '#how', icon: Route, title: 'How it works', body: 'Read, write, run, submit' },
-  { href: '#clauses', icon: Shapes, title: 'Clauses', body: 'What each one answers' },
-  { href: '#tracks', icon: Layers, title: 'Tracks', body: 'Seven ways to practice' },
+const LINKS: { page: NavPage; label: string; icon: typeof BookOpen }[] = [
+  { page: 'profile', label: 'Dashboard', icon: LayoutDashboard },
+  { page: 'resources', label: 'Tracks', icon: BookOpen },
+  { page: 'questions', label: 'Problems', icon: Database },
 ];
 
-/** First problem of each SQL 50 stage. */
-const PRACTICE = [
-  { id: 1, icon: Database, title: 'Foundations', body: 'Filters, groups and HAVING' },
-  { id: 11, icon: Merge, title: 'Joins', body: 'Match rows across tables' },
-  { id: 53, icon: Parentheses, title: 'Subqueries', body: 'Questions inside questions' },
-  { id: 41, icon: Trophy, title: 'Interview arena', body: 'Ties, streaks and rankings' },
-];
-
-type OpenMenu = 'product' | 'practice' | 'user' | 'mobile' | null;
-
-export const Navbar: React.FC<NavbarProps> = ({ onNavigate, profile, onSignOut }) => {
-  const [open, setOpen] = useState<OpenMenu>(null);
+/** Floating navigation bar, shown on every page. Home also gets the announcement bar. */
+export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile, onSignOut }) => {
+  const [open, setOpen] = useState<'user' | 'mobile' | null>(null);
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -54,92 +44,81 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, profile, onSignOut }
     setOpen(null);
     onNavigate(page, questionId);
   };
-  const toggle = (menu: OpenMenu) => setOpen((cur) => (cur === menu ? null : menu));
-  const signOut = () => {
-    setOpen(null);
-    onSignOut();
-  };
+  const toggle = (menu: 'user' | 'mobile') => setOpen((cur) => (cur === menu ? null : menu));
+
+  const links = LINKS.map((l) => (
+    <a
+      key={l.page}
+      href={`/${l.page}`}
+      onClick={(e) => go(e, l.page)}
+      className="tn-link"
+      aria-current={currentPage === l.page ? 'page' : undefined}
+    >
+      <l.icon size={16} strokeWidth={1.5} aria-hidden="true" />
+      {l.label}
+    </a>
+  ));
 
   return (
     <>
-      <a href="/questions" className="sq-bar" onClick={(e) => go(e, 'questions', 1)}>
-        <span>Every SQL problem is free, no account needed.</span>
-        <b>▶ Start solving →</b>
-      </a>
-      <header className="sq-nav" ref={ref}>
-        <div className="sq-wrap sq-nav-in">
-          <a href="/" onClick={(e) => go(e, 'home')} className="sq-logo" aria-label="SquidQL home">
-            <span className="sq-mark"><img src="/squidql-ink.png" alt="" /></span>
-            <span>squid<b>ql</b></span>
+      {currentPage === 'home' && (
+        <a href="/questions" className="tn-bar" onClick={(e) => go(e, 'questions', 1)}>
+          <span>Every SQL problem is free, no account needed.</span>
+          <span className="tn-ticket">Start solving</span>
+        </a>
+      )}
+      <div className="tn-backdrop" aria-hidden="true" />
+      <header className="tn-outer" ref={ref}>
+        <div className="tn-inner">
+          <a href="/" onClick={(e) => go(e, 'home')} className="tn-logo" aria-label="SquidQL home">
+            <img src="/squidql.png" alt="" />
+            <span>squid<b>QL</b></span>
           </a>
 
-          <nav aria-label="Main">
-            <ul className="sq-menu">
-              <li onMouseEnter={() => setOpen('product')} onMouseLeave={() => setOpen(null)}>
-                <button aria-expanded={open === 'product'} onClick={() => setOpen('product')}>Product <ChevronDown className="chev" /></button>
-                <div className={`sq-mega ${open === 'product' ? 'open' : ''}`}>
-                  {PRODUCT.map((p) => (
-                    <a key={p.href} href={p.href} onClick={() => setOpen(null)}>
-                      <span className="mi"><p.icon size={19} /></span>
-                      <span><b>{p.title}</b><small>{p.body}</small></span>
-                    </a>
-                  ))}
-                </div>
-              </li>
-              <li onMouseEnter={() => setOpen('practice')} onMouseLeave={() => setOpen(null)}>
-                <button aria-expanded={open === 'practice'} onClick={() => setOpen('practice')}>Practice <ChevronDown className="chev" /></button>
-                <div className={`sq-mega ${open === 'practice' ? 'open' : ''}`}>
-                  {PRACTICE.map((p) => (
-                    <a key={p.id} href="/questions" onClick={(e) => go(e, 'questions', p.id)}>
-                      <span className="mi"><p.icon size={19} /></span>
-                      <span><b>{p.title}</b><small>{p.body}</small></span>
-                    </a>
-                  ))}
-                </div>
-              </li>
-              <li><a href="/questions" onClick={(e) => go(e, 'questions')}>Problems</a></li>
-              <li><a href="/resources" onClick={(e) => go(e, 'resources')}>Tracks</a></li>
-              <li><a href="#faq">FAQ</a></li>
-            </ul>
-          </nav>
+          <nav className="tn-links" aria-label="Primary">{links}</nav>
 
-          <div className="sq-nav-r">
-            <ThemeToggle />
+          <div className="tn-trailing">
+            <a href="/questions" onClick={(e) => go(e, 'questions', 1)} className="tn-link">
+              <Award size={16} strokeWidth={1.5} aria-hidden="true" />
+              First problem
+              <span className="tn-new">Free</span>
+            </a>
             {profile.isGuest ? (
-              <a href="/login" onClick={(e) => go(e, 'login')} className="sq-btn sq-btn-dark">Sign in</a>
+              <a href="/login" onClick={(e) => go(e, 'login')} className="tn-cta">
+                Get started <ArrowRight strokeWidth={1.5} aria-hidden="true" />
+              </a>
             ) : (
-              <div className="relative">
-                <button onClick={() => toggle('user')} className="flex" aria-label={`Account: ${profile.username}`} aria-expanded={open === 'user'}>
-                  <DoodleAvatar name={profile.username} avatarUrl={profile.avatarUrl} size="md" />
-                </button>
-                {open === 'user' && (
-                  <div className="sq-pop">
-                    <div className="px-3 py-2">
-                      <div className="font-bold truncate">{profile.username}</div>
-                      <div className="text-xs truncate nb-muted">{profile.email}</div>
-                    </div>
-                    <a href="/profile" onClick={(e) => go(e, 'profile')}><UserIcon size={16} /> My profile</a>
-                    <button onClick={signOut}><LogOut size={16} /> Sign out</button>
-                  </div>
-                )}
-              </div>
+              <button onClick={() => toggle('user')} className="flex rounded-full" aria-label={`Account: ${profile.username}`} aria-expanded={open === 'user'}>
+                <DoodleAvatar name={profile.username} avatarUrl={profile.avatarUrl} size="sm" />
+              </button>
             )}
-            <button onClick={() => toggle('mobile')} className="min-[961px]:hidden p-2" aria-label="Toggle menu" aria-expanded={open === 'mobile'}>
-              {open === 'mobile' ? <X size={22} /> : <Menu size={22} />}
+            <button onClick={() => toggle('mobile')} className="tn-burger" aria-label="Toggle menu" aria-expanded={open === 'mobile'}>
+              {open === 'mobile' ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
 
-          {open === 'mobile' && (
-            <div className="sq-pop wide min-[961px]:hidden">
-              <a href="/questions" onClick={(e) => go(e, 'questions')}>Problems</a>
-              <a href="/resources" onClick={(e) => go(e, 'resources')}>Tracks</a>
-              {!profile.isGuest && <a href="/profile" onClick={(e) => go(e, 'profile')}>My profile</a>}
-              <a href="#how" onClick={() => setOpen(null)}>How it works</a>
-              <a href="#faq" onClick={() => setOpen(null)}>FAQ</a>
+          {open === 'user' && (
+            <div className="tn-pop">
+              <div className="px-3 py-2">
+                <div className="font-medium truncate">{profile.username}</div>
+                <div className="text-xs truncate nb-muted">{profile.email}</div>
+              </div>
+              <a href="/profile" onClick={(e) => go(e, 'profile')}><UserIcon size={16} /> Dashboard</a>
+              <button onClick={() => { setOpen(null); onSignOut(); }}><LogOut size={16} /> Sign out</button>
             </div>
           )}
+
+          {open === 'mobile' && <nav className="tn-pop tn-menu md:hidden" aria-label="Menu">
+            {LINKS.map((l) => (
+              <a key={l.page} href={`/${l.page}`} onClick={(e) => go(e, l.page)} aria-current={currentPage === l.page ? 'page' : undefined}>
+                <l.icon size={16} strokeWidth={1.5} aria-hidden="true" /> {l.label}
+              </a>
+            ))}
+          </nav>}
         </div>
       </header>
+      {/* The bar floats with zero height, so inner pages need its space back */}
+      {currentPage !== 'home' && <div className="shrink-0" style={{ height: 'var(--nav-space)' }} />}
     </>
   );
 };

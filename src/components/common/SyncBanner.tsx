@@ -29,10 +29,10 @@ export const SyncBanner: React.FC<{ state: SyncState; onRetry: () => void }> = (
     <div role="status" className="px-4 sm:px-6 py-3 nb-banner-warn">
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center gap-3">
         <CloudOff className="w-5 h-5 shrink-0" />
-        <div className="flex-1 font-sans text-sm font-semibold leading-snug">
-          <span className="font-mono font-black uppercase text-xs mr-2">Cloud sync failed</span>
+        <div className="flex-1 text-sm font-medium leading-snug">
+          <span className="font-medium text-xs mr-2">Cloud sync failed</span>
           {explain(state.code)}
-          {state.code && <span className="font-mono text-[11px] opacity-75 ml-2">({state.code})</span>}
+          {state.code && <span className="text-xs opacity-75 ml-2">({state.code})</span>}
         </div>
         <button onClick={onRetry} className="nb-btn nb-btn-sm self-start sm:self-auto">
           <RefreshCw className="w-3.5 h-3.5" /> Retry

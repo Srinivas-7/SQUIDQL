@@ -1,11 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Editor, { type Monaco } from '@monaco-editor/react';
 import type { QueryResult, SubmissionResult, UserProgress, UserProfile, Difficulty, Challenge, TestCaseRun } from '../../types';
 import { CHALLENGES, ALL_CHALLENGES } from '../../data/challenges';
 import { executeQuery, submitChallengeQuery, getChallengeTestCases } from '../../services/sqlEngine';
 import { ProblemStatement, SampleTable, ExpectedOutputCard, TestCasesPanel, ResultTable } from './WorkspaceParts';
 import { recordChallengeSolved, saveQueryDraft, getQueryDraft } from '../../services/storage';
-import { useTheme } from '../../context/ThemeContext';
 import confetti from 'canvas-confetti';
 import {
   Play,
@@ -35,6 +34,30 @@ interface SqlQuestionsViewProps {
   onOpenGoogleAuth?: () => void;
 }
 
+const defineEditorTheme = (monaco: Monaco) =>
+  monaco.editor.defineTheme('squidql', {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [
+      { token: 'keyword', foreground: '4A8BF7' },
+      { token: 'string', foreground: 'F3BE43' },
+      { token: 'number', foreground: '31D25E' },
+      { token: 'comment', foreground: '898989', fontStyle: 'italic' },
+      { token: 'operator', foreground: 'C1C4CC' },
+      { token: 'identifier', foreground: 'FFFFFF' },
+    ],
+    colors: {
+      'editor.background': '#181818',
+      'editor.foreground': '#FFFFFF',
+      'editorCursor.foreground': '#FFFFFF',
+      'editor.lineHighlightBackground': '#1C1C1C',
+      'editorLineNumber.foreground': '#6F6F6F',
+      'editorLineNumber.activeForeground': '#C1C4CC',
+      'editor.selectionBackground': '#4A8BF74D',
+      'editorGutter.background': '#181818',
+    },
+  });
+
 export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   initialQuestionId = null,
   initialTrackId: _initialTrackId = null,
@@ -43,8 +66,6 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   onNavigate,
   onProgressUpdated,
 }) => {
-  const { theme } = useTheme();
-
   // Active selected question ID: if null, shows the problem list!
   const [activeQuestionId, setActiveQuestionId] = useState<number | null>(initialQuestionId);
   const [searchQuery, setSearchQuery] = useState('');
@@ -74,16 +95,6 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   const [testsLoading, setTestsLoading] = useState(false);
   const [outputTab, setOutputTab] = useState<'result' | 'tests'>('result');
   const [selectedTestId, setSelectedTestId] = useState(1);
-
-  const editorRef = useRef<any>(null);
-  const monacoRef = useRef<Monaco | null>(null);
-
-  // Dynamically update Monaco theme when global light/dark theme switches
-  useEffect(() => {
-    if (monacoRef.current) {
-      monacoRef.current.editor.setTheme(theme === 'dark' ? 'squidql-dark-theme' : 'squidql-light-theme');
-    }
-  }, [theme]);
 
   // Sync draft when active question changes
   useEffect(() => {
@@ -140,10 +151,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
     }
   };
 
-  const handleEditorMount = (editor: any, monaco: Monaco) => {
-    editorRef.current = editor;
-    monacoRef.current = monaco;
-
+  const handleEditorMount = (_editor: unknown, monaco: Monaco) => {
     // Monaco caches character widths on mount. If the web font arrives later, the
     // cursor drifts away from the text, so load the font and then re-measure.
     Promise.all([
@@ -153,55 +161,6 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
       .catch((err) => console.warn('Editor font failed to load', err))
       .finally(() => monaco.editor.remeasureFonts());
 
-    // Dark theme: warm ink paper, soft green keywords
-    monaco.editor.defineTheme('squidql-dark-theme', {
-      base: 'vs-dark',
-      inherit: true,
-      rules: [
-        { token: 'keyword', foreground: '8CC4B5', fontStyle: 'bold' },
-        { token: 'string', foreground: 'DED6C5' },
-        { token: 'number', foreground: 'E3C08F', fontStyle: 'bold' },
-        { token: 'comment', foreground: 'A08F9B', fontStyle: 'italic' },
-        { token: 'operator', foreground: 'C9C9B4', fontStyle: 'bold' },
-        { token: 'identifier', foreground: 'EFEADF' },
-      ],
-      colors: {
-        'editor.background': '#2A2825',
-        'editor.foreground': '#EFEADF',
-        'editorCursor.foreground': '#8CC4B5',
-        'editor.lineHighlightBackground': '#35322D',
-        'editorLineNumber.foreground': '#A08F9B',
-        'editorLineNumber.activeForeground': '#8CC4B5',
-        'editor.selectionBackground': '#034F4699',
-        'editorGutter.background': '#2A2825',
-      },
-    });
-
-    // Light theme: white paper, warm ink, deep green keywords
-    monaco.editor.defineTheme('squidql-light-theme', {
-      base: 'vs',
-      inherit: true,
-      rules: [
-        { token: 'keyword', foreground: '034F46', fontStyle: 'bold' },
-        { token: 'string', foreground: '8A5A2B' },
-        { token: 'number', foreground: '0B6B5E', fontStyle: 'bold' },
-        { token: 'comment', foreground: '8A7B85', fontStyle: 'italic' },
-        { token: 'operator', foreground: '6B6458', fontStyle: 'bold' },
-        { token: 'identifier', foreground: '2A2825' },
-      ],
-      colors: {
-        'editor.background': '#FFFFFF',
-        'editor.foreground': '#2A2825',
-        'editorCursor.foreground': '#2A2825',
-        'editor.lineHighlightBackground': '#F4F4DC',
-        'editorLineNumber.foreground': '#8A7B85',
-        'editorLineNumber.activeForeground': '#2A2825',
-        'editor.selectionBackground': '#DED6C5',
-        'editorGutter.background': '#FFFFFF',
-      },
-    });
-
-    monaco.editor.setTheme(theme === 'dark' ? 'squidql-dark-theme' : 'squidql-light-theme');
   };
 
   const handleRunQuery = async () => {
@@ -244,7 +203,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
           particleCount: 80,
           spread: 70,
           origin: { y: 0.6 },
-          colors: ['#034F46', '#0B6B5E', '#DED6C5', '#F4F4DC', '#2A2825'],
+          colors: ['#4A8BF7', '#31D25E', '#F3BE43', '#C4B1FD', '#FFFFFF'],
         });
 
         const { progress: updated } = recordChallengeSolved(
@@ -309,16 +268,16 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
       <div className="flex-1 py-8 sm:py-12 nb-page">
         <div className="max-w-4xl mx-auto px-5 sm:px-8 space-y-7">
           {/* Header */}
-          <section className="nb-card nb-card-accent overflow-hidden">
-            <div className="nb-head nb-head-violet">
+          <section className="nb-card overflow-hidden">
+            <div className="nb-head">
               <span>Implementation workout</span>
-              <span className="text-[10px]">
+              <span className="text-xs">
                 {solvedCount} / {totalCount} solved
               </span>
             </div>
             <div className="p-5 sm:p-6 space-y-4">
-              <h1 className="font-display text-3xl sm:text-4xl uppercase nb-text">SQL 50</h1>
-              <p className="font-sans text-base font-medium max-w-xl nb-muted">
+              <h1 className="font-display text-2xl sm:text-[32px] leading-tight nb-text">SQL 50</h1>
+              <p className="text-base font-medium max-w-xl nb-muted">
                 Stop knowing SQL only in theory. Start recognizing the right approach and writing it.
               </p>
               <div className="flex flex-wrap items-center gap-2">
@@ -362,13 +321,13 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
           {/* Grouped problems */}
           <div className="space-y-7">
             {Object.keys(sectionsMap).length === 0 ? (
-              <div className="nb-card p-8 text-center font-sans text-sm font-medium nb-muted">No problems match your search.</div>
+              <div className="nb-card p-8 text-center text-sm font-medium nb-muted">No problems match your search.</div>
             ) : (
-              Object.entries(sectionsMap).map(([sectionTitle, questions], sectionIdx) => (
+              Object.entries(sectionsMap).map(([sectionTitle, questions]) => (
                 <section key={sectionTitle} className="nb-card overflow-hidden">
-                  <div className={`nb-head ${['nb-head-yellow', 'nb-head-cyan', 'nb-head-pink', 'nb-head-lime', 'nb-head-purple'][sectionIdx % 5]}`}>
+                  <div className="nb-head">
                     <span>{sectionTitle}</span>
-                    <span className="text-[10px] nb-muted">
+                    <span className="text-xs nb-muted">
                       {questions.filter((q) => !!progress.completedChallenges[q.id]).length} / {questions.length} solved
                     </span>
                   </div>
@@ -381,8 +340,8 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
                             <span className={`nb-check ${isSolved ? 'nb-check-on' : ''}`}>
                               {isSolved && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                             </span>
-                            <span className="font-mono text-[11px] font-black nb-muted w-6 shrink-0">{String(CHALLENGES.indexOf(c) + 1).padStart(2, '0')}</span>
-                            <span className="font-sans text-sm font-semibold truncate nb-text group-hover:translate-x-0.5 transition-transform">
+                            <span className="text-xs font-medium nb-muted w-6 shrink-0">{String(CHALLENGES.indexOf(c) + 1).padStart(2, '0')}</span>
+                            <span className="text-sm font-medium truncate nb-text group-hover:translate-x-0.5 transition-transform">
                               {c.title}
                             </span>
                           </div>
@@ -416,22 +375,22 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
 
   const trackBadgeName = activeQuestion.levelTitle || (
     activeQuestion.track === 'leetcode-50'
-      ? 'LEETCODE SQL 50'
+      ? 'LeetCode SQL 50'
       : activeQuestion.track === 'hackerrank-sql'
-      ? 'HACKERRANK SQL'
+      ? 'HackerRank SQL'
       : activeQuestion.track === 'datalemur-sql'
-      ? 'DATALEMUR SQL'
+      ? 'DataLemur SQL'
       : activeQuestion.track === 'stratascratch'
-      ? 'STRATASCRATCH'
+      ? 'StrataScratch'
       : activeQuestion.track === 'sqlzoo'
-      ? 'SQLZOO'
+      ? 'SQLZoo'
       : activeQuestion.track === 'w3schools-sql'
-      ? 'W3SCHOOLS'
-      : 'SQL 50 WORKOUT'
+      ? 'W3Schools'
+      : 'SQL 50 workout'
   );
 
   return (
-    <div className="flex-1 flex flex-col min-h-screen nb-page">
+    <div className="flex-1 flex flex-col nb-page">
       {/* Workspace navigation bar */}
       <div className="nb-surface px-4 sm:px-6 py-3 flex items-center justify-between gap-3" style={{ borderBottom: '1px solid var(--nb-ink)' }}>
         <button onClick={handleBackToList} className="nb-btn nb-btn-sm shrink-0">
@@ -441,7 +400,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
 
         <div className="flex items-center gap-2 min-w-0 max-w-md">
           <span className="nb-tag shrink-0 hidden sm:inline-flex">{trackBadgeName}</span>
-          <span className="font-display text-xs sm:text-base uppercase truncate nb-text">{activeQuestion.title}</span>
+          <span className="font-display text-xs sm:text-base truncate nb-text">{activeQuestion.title}</span>
           {isCurrentSolved && (
             <span className="nb-diff nb-diff-easy shrink-0">
               <Check className="w-3 h-3 stroke-[3] mr-1" /> Solved
@@ -459,7 +418,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
           >
             <ChevronLeft className="w-4 h-4 stroke-[3]" />
           </button>
-          <span className="font-mono text-xs font-black nb-muted">
+          <span className="text-xs font-medium nb-muted">
             {currentIndex >= 0 ? currentIndex + 1 : 1}/{currentTrackList.length}
           </span>
           <button
@@ -488,16 +447,16 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
         {/* LEFT: problem */}
         <div
-          className={`w-full md:w-1/2 p-5 sm:p-7 overflow-y-auto max-h-[calc(100vh-52px)] space-y-7 nb-page-solid ${mobileWorkspaceTab === 'editor' ? 'hidden md:block' : 'block'}`}
+          className={`w-full md:w-1/2 p-5 sm:p-7 overflow-y-auto nb-panel space-y-7 nb-page-solid ${mobileWorkspaceTab === 'editor' ? 'hidden md:block' : 'block'}`}
           style={{ borderRight: '1px solid var(--nb-ink)' }}
         >
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className={`nb-diff nb-diff-${activeQuestion.difficulty.toLowerCase()}`}>{activeQuestion.difficulty}</span>
-              {activeQuestion.levelTitle && <span className="font-mono text-[11px] font-black uppercase nb-muted">{activeQuestion.levelTitle}</span>}
-              <span className="font-mono text-[11px] font-black uppercase nb-muted ml-auto">+{activeQuestion.xp} XP</span>
+              {activeQuestion.levelTitle && <span className="text-xs font-medium nb-muted">{activeQuestion.levelTitle}</span>}
+              <span className="text-xs font-medium nb-muted ml-auto">+{activeQuestion.xp} XP</span>
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl uppercase nb-text">{activeQuestion.title}</h2>
+            <h2 className="font-display text-2xl sm:text-3xl nb-text">{activeQuestion.title}</h2>
           </div>
 
           <ProblemStatement challenge={activeQuestion} expectedColumns={sampleTest?.expected.columns} testCount={testCases.length || undefined} />
@@ -521,7 +480,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
             </button>
             {showHints &&
               activeQuestion.hints.map((hint, idx) => (
-                <div key={idx} className="nb-card p-3.5 font-sans text-sm font-medium leading-relaxed" style={{ borderWidth: 1, boxShadow: 'var(--nb-soft)' }}>
+                <div key={idx} className="nb-card p-3.5 text-sm font-medium leading-relaxed" style={{ borderWidth: 1, boxShadow: 'var(--nb-soft)' }}>
                   <span className="nb-label mr-1.5">Hint {idx + 1}</span>
                   {hint}
                 </div>
@@ -530,8 +489,8 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
         </div>
 
         {/* RIGHT: editor + output */}
-        <div className={`w-full md:w-1/2 flex flex-col justify-between overflow-hidden max-h-[calc(100vh-52px)] nb-surface ${mobileWorkspaceTab === 'problem' ? 'hidden md:flex' : 'flex'}`}>
-          <div className="nb-head nb-head-pink !py-2">
+        <div className={`w-full md:w-1/2 flex flex-col justify-between overflow-hidden nb-panel nb-surface ${mobileWorkspaceTab === 'problem' ? 'hidden md:flex' : 'flex'}`}>
+          <div className="nb-head !py-2">
             <span className="flex items-center gap-2">
               <Terminal className="w-4 h-4" /> query.sql
             </span>
@@ -540,14 +499,15 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
             </button>
           </div>
 
-          <div className="flex-1 min-h-[240px]">
+          <div className="h-[260px] md:h-auto md:flex-1 md:min-h-[160px]">
             <Editor
               height="100%"
               defaultLanguage="sql"
               value={code}
               onChange={handleEditorChange}
               onMount={handleEditorMount}
-              theme={theme === 'dark' ? 'squidql-dark-theme' : 'squidql-light-theme'}
+              theme="squidql"
+              beforeMount={defineEditorTheme}
               options={{
                 fontFamily: 'JetBrains Mono, monospace',
                 fontSize: 13,
@@ -588,7 +548,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
           </div>
 
           {/* Output */}
-          <div className="h-72 sm:h-80 overflow-y-auto p-4 font-mono text-xs">
+          <div className="h-80 md:h-auto md:flex-1 md:min-h-[160px] overflow-y-auto p-4 text-xs">
             {outputTab === 'tests' ? (
               <TestCasesPanel
                 tests={shownTests}
@@ -604,10 +564,10 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
                     <span className="flex items-center gap-2">
                       <Check className="w-4 h-4 stroke-[3]" /> Accepted
                     </span>
-                    <span className="text-[10px]">+{activeQuestion.xp} XP</span>
+                    <span className="text-xs">+{activeQuestion.xp} XP</span>
                   </div>
                   <div className="p-4 space-y-3">
-                    <p className="font-sans text-sm font-semibold nb-text">
+                    <p className="text-sm font-medium nb-text">
                       All {submissionResult.totalCount} test cases passed in {submissionResult.executionTimeMs?.toFixed(0)}ms.
                     </p>
                     {nextQuestion && (
@@ -624,13 +584,13 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
                       <AlertTriangle className="w-4 h-4 stroke-[2.5]" /> Wrong answer
                     </span>
                     {submissionResult.totalCount ? (
-                      <span className="text-[10px]">
+                      <span className="text-xs">
                         {submissionResult.passedCount}/{submissionResult.totalCount} passed
                       </span>
                     ) : null}
                   </div>
                   <div className="p-4 space-y-3">
-                    <p className="font-sans text-sm font-semibold leading-relaxed nb-text">{submissionResult.message}</p>
+                    <p className="text-sm font-medium leading-relaxed nb-text">{submissionResult.message}</p>
                     {submissionResult.testResults && (
                       <button onClick={() => setOutputTab('tests')} className="nb-btn nb-btn-sm">
                         Compare with expected →
@@ -643,10 +603,10 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
               queryResult.error ? (
                 <div className="nb-card overflow-hidden" style={{ borderColor: 'var(--nb-fail-edge)', boxShadow: 'var(--nb-soft)' }}>
                   <div className="nb-head nb-head-fail">SQL error</div>
-                  <pre className="p-4 text-xs font-bold whitespace-pre-wrap nb-text">{queryResult.error}</pre>
+                  <pre className="p-4 text-xs font-medium whitespace-pre-wrap nb-text">{queryResult.error}</pre>
                 </div>
               ) : queryResult.rowCount === 0 ? (
-                <div className="nb-card p-4 font-sans text-sm font-medium nb-muted">Query returned 0 rows.</div>
+                <div className="nb-card p-4 text-sm font-medium nb-muted">Query returned 0 rows.</div>
               ) : (
                 <div className="space-y-3">
                   <div className="nb-label !text-[var(--nb-muted)]">
@@ -656,7 +616,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
                     <ResultTable result={queryResult} maxHeight="max-h-52" />
                   </div>
                   {sampleTest && (
-                    <div className="font-sans text-xs font-medium nb-muted">
+                    <div className="text-xs font-medium nb-muted">
                       Run uses the sample data only. Compare with the expected output, then Submit to check all {testCases.length} test cases.
                     </div>
                   )}
@@ -665,7 +625,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
             ) : (
               <div className="h-full flex flex-col items-center justify-center gap-2 text-center">
                 <Play className="w-6 h-6 nb-muted" />
-                <p className="font-mono text-xs font-black uppercase nb-muted">Run to see your result · Submit to check all test cases</p>
+                <p className="text-xs font-medium nb-muted">Run to see your result · Submit to check all test cases</p>
               </div>
             )}
           </div>

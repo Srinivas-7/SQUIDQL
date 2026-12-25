@@ -21,7 +21,7 @@ export const SQL_RESOURCES: SqlResource[] = [
     action: 'Open Study Plan',
     destination: 'https://leetcode.com/studyplan/top-sql-50/',
     startingQuestionId: 1,
-    tagline: '★ RECOMMENDED START',
+    tagline: 'Recommended start',
     badgeColor: '#4C1D95',
   },
   {

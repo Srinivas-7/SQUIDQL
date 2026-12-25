@@ -8,7 +8,7 @@ import type { Challenge, ResultSet, TableSchema, TestCaseRun } from '../../types
 
 export const ResultTable: React.FC<{ result: ResultSet; maxHeight?: string }> = ({ result, maxHeight = 'max-h-64' }) => {
   if (result.columns.length === 0) {
-    return <div className="px-3 py-3 font-mono text-xs font-bold nb-muted">No columns returned.</div>;
+    return <div className="px-3 py-3 text-xs font-medium nb-muted">No columns returned.</div>;
   }
   return (
     <div className={`overflow-auto ${maxHeight}`}>
@@ -68,19 +68,19 @@ export const ProblemStatement: React.FC<{
   const { body, returnLine } = splitDescription(challenge.description);
 
   return (
-    <section className="nb-card nb-card-accent overflow-hidden">
-      <div className="nb-head nb-head-violet">
+    <section className="nb-card overflow-hidden">
+      <div className="nb-head">
         <span className="flex items-center gap-2">
           <Target className="w-4 h-4 stroke-[2.5]" />
           Your task
         </span>
-        {testCount ? <span className="text-[10px]">{testCount} test cases</span> : null}
+        {testCount ? <span className="text-xs">{testCount} test cases</span> : null}
       </div>
 
       <div className="p-4 sm:p-5 space-y-4">
         <div className="space-y-3">
           {body.map((p, i) => (
-            <p key={i} className="font-sans text-[15px] leading-relaxed font-medium whitespace-pre-line" style={{ color: 'var(--nb-text)' }}>
+            <p key={i} className="text-[15px] leading-relaxed font-medium whitespace-pre-line" style={{ color: 'var(--nb-text)' }}>
               {p}
             </p>
           ))}
@@ -99,9 +99,9 @@ export const ProblemStatement: React.FC<{
                 ))}
               </div>
             ) : (
-              <p className="font-mono text-xs font-bold">{returnLine}</p>
+              <p className="text-xs font-medium">{returnLine}</p>
             )}
-            <p className="font-mono text-[11px] font-semibold nb-muted">
+            <p className="text-xs font-medium nb-muted">
               {challenge.orderDependent
                 ? 'Row order is checked: sort your rows exactly as asked.'
                 : 'Row order is not checked. Column names must match (use AS to rename).'}
@@ -121,11 +121,11 @@ export const SampleTable: React.FC<{ table: TableSchema }> = ({ table }) => {
   const rows = table.seedData || table.rows || [];
   return (
     <div className="nb-card overflow-hidden">
-      <div className="nb-head nb-head-cyan">
+      <div className="nb-head">
         <span>
           Table: <span className="underline decoration-2 underline-offset-2">{table.name}</span>
         </span>
-        <span className="text-[10px] nb-muted">
+        <span className="text-xs nb-muted">
           {table.columns.length} cols · {rows.length} rows
         </span>
       </div>
@@ -136,7 +136,7 @@ export const SampleTable: React.FC<{ table: TableSchema }> = ({ table }) => {
               {table.columns.map((col) => (
                 <th key={col.name}>
                   {col.name}
-                  <span className="block text-[9px] font-bold opacity-70">
+                  <span className="block text-xs font-medium opacity-70">
                     {/^\s*ENUM/i.test(col.type) ? col.type : col.type.toUpperCase()}
                     {col.primaryKey ? ' · PK' : ''}
                   </span>
@@ -174,34 +174,34 @@ export const ExpectedOutputCard: React.FC<{
   explanation?: string;
   loading: boolean;
 }> = ({ expected, explanation, loading }) => (
-  <section className="nb-card nb-card-accent overflow-hidden">
-    <div className="nb-head nb-head-lime">
+  <section className="nb-card overflow-hidden">
+    <div className="nb-head">
       <span className="flex items-center gap-2">
         <Eye className="w-4 h-4 stroke-[2.5]" />
         Expected output
       </span>
       {expected && (
-        <span className="text-[10px]">
+        <span className="text-xs">
           {expected.values.length} row{expected.values.length === 1 ? '' : 's'}
         </span>
       )}
     </div>
-    <div className="px-4 pt-3 pb-2 font-mono text-[11px] font-semibold nb-muted">
+    <div className="px-4 pt-3 pb-2 text-xs font-medium nb-muted">
       This is what a correct query returns when it runs on the sample tables above.
     </div>
     <div className="mx-4 mb-4 nb-box">
       {loading ? (
-        <div className="px-3 py-3 font-mono text-xs font-bold nb-muted">Computing expected output…</div>
+        <div className="px-3 py-3 text-xs font-medium nb-muted">Computing expected output…</div>
       ) : expected ? (
         <ResultTable result={expected} />
       ) : (
-        <div className="px-3 py-3 font-mono text-xs font-bold nb-muted">No reference solution available for this problem.</div>
+        <div className="px-3 py-3 text-xs font-medium nb-muted">No reference solution available for this problem.</div>
       )}
     </div>
     {explanation && (
       <div className="mx-4 mb-4 p-3 flex gap-2.5" style={{ background: 'var(--nb-surface-2)', border: '1px dashed var(--nb-ink)', borderRadius: 'var(--nb-radius-sm)' }}>
         <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--nb-indigo)' }} />
-        <p className="font-sans text-sm font-medium leading-relaxed" style={{ color: 'var(--nb-text)' }}>
+        <p className="text-sm font-medium leading-relaxed" style={{ color: 'var(--nb-text)' }}>
           <span className="nb-label mr-1.5">Why</span>
           {explanation}
         </p>
@@ -224,10 +224,10 @@ export const TestCasesPanel: React.FC<{
   const [showInput, setShowInput] = useState(false);
 
   if (loading) {
-    return <div className="font-mono text-xs font-bold nb-muted">Preparing test cases…</div>;
+    return <div className="text-xs font-medium nb-muted">Preparing test cases…</div>;
   }
   if (tests.length === 0) {
-    return <div className="font-mono text-xs font-bold nb-muted">This problem has no test cases yet.</div>;
+    return <div className="text-xs font-medium nb-muted">This problem has no test cases yet.</div>;
   }
 
   const tc = tests.find((t) => t.id === selectedId) || tests[0];
@@ -266,8 +266,8 @@ export const TestCasesPanel: React.FC<{
       {/* Selected case */}
       <div className="nb-card overflow-hidden" style={{ boxShadow: 'none' }}>
         <div className={`nb-head ${submitted ? (tc.passed ? 'nb-head-pass' : 'nb-head-fail') : ''}`}>
-          <span className="flex items-center gap-2 normal-case">
-            <span className="uppercase">Case {tc.id}</span>
+          <span className="flex items-center gap-2">
+            <span>Case {tc.id}</span>
             <span className="opacity-60">/</span>
             <span>{tc.name}</span>
           </span>
@@ -276,19 +276,19 @@ export const TestCasesPanel: React.FC<{
           )}
         </div>
         <div className="p-3 space-y-3">
-          <p className="font-sans text-sm font-medium" style={{ color: 'var(--nb-text)' }}>
+          <p className="text-sm font-medium" style={{ color: 'var(--nb-text)' }}>
             {tc.purpose}
           </p>
 
           {submitted && !tc.passed && tc.reason && (
-            <div className="p-2.5 font-mono text-xs font-bold nb-tag-fail" style={{ borderWidth: 1, borderStyle: 'solid' }}>
+            <div className="p-2.5 text-xs font-medium nb-tag-fail" style={{ borderWidth: 1, borderStyle: 'solid' }}>
               {tc.reason}
             </div>
           )}
 
           <button
             onClick={() => setShowInput(!showInput)}
-            className="flex items-center gap-1 font-mono text-[11px] font-black uppercase cursor-pointer"
+            className="flex items-center gap-1 text-xs font-medium cursor-pointer"
             style={{ color: 'var(--nb-indigo)' }}
           >
             {showInput ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
@@ -298,7 +298,7 @@ export const TestCasesPanel: React.FC<{
             <div className="space-y-2">
               {tc.tables.map((t) => (
                 <div key={t.name} className="nb-box">
-                  <div className="px-2 py-1 font-mono text-[10px] font-black uppercase" style={{ background: 'var(--nb-surface-2)', borderBottom: '1px solid var(--nb-ink)' }}>
+                  <div className="px-2 py-1 text-xs font-medium" style={{ background: 'var(--nb-surface-2)', borderBottom: '1px solid var(--nb-ink)' }}>
                     {t.name}
                   </div>
                   <ResultTable result={tableToResult(t)} maxHeight="max-h-40" />
@@ -319,7 +319,7 @@ export const TestCasesPanel: React.FC<{
                 <div className="nb-label mb-1">Your output</div>
                 <div className="nb-box">
                   {tc.actual.error ? (
-                    <div className="px-3 py-2 font-mono text-xs font-bold" style={{ color: 'var(--nb-fail-text)' }}>
+                    <div className="px-3 py-2 text-xs font-medium" style={{ color: 'var(--nb-fail-text)' }}>
                       {tc.actual.error}
                     </div>
                   ) : (

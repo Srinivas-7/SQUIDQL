@@ -80,7 +80,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({ initialResourceId 
     const progressPct = totalCount > 0 ? Math.round((solvedCount / totalCount) * 100) : 0;
 
     return (
-      <div className="flex-1 py-8 sm:py-12 min-h-screen nb-page">
+      <div className="flex-1 py-8 sm:py-12 nb-page">
         <div className="max-w-5xl mx-auto px-4 sm:px-8 space-y-8">
           <div className="flex items-center justify-between gap-4">
             <button
@@ -96,25 +96,25 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({ initialResourceId 
               href={selectedResource.destination}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-xs font-black uppercase flex items-center gap-1.5 underline decoration-2 underline-offset-4 nb-accent"
+              className="text-xs font-medium flex items-center gap-1.5 underline decoration-2 underline-offset-4 nb-accent"
             >
               Official site <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
 
-          <section className="nb-card nb-card-accent overflow-hidden">
-            <div className="nb-head nb-head-violet flex-wrap">
+          <section className="nb-card overflow-hidden">
+            <div className="nb-head flex-wrap">
               <span className="flex items-center gap-2">
                 {selectedResource.category} · {selectedResource.level}
               </span>
-              <span className="text-[10px]">
+              <span className="text-xs">
                 {solvedCount} / {totalCount} solved ({progressPct}%)
               </span>
             </div>
             <div className="p-6 sm:p-8 space-y-5">
               {selectedResource.tagline && <span className="nb-badge nb-badge-plain">{selectedResource.tagline}</span>}
-              <h1 className="font-display text-3xl sm:text-4xl uppercase nb-text">{selectedResource.title}</h1>
-              <p className="font-sans text-base font-medium max-w-3xl leading-relaxed nb-muted">{selectedResource.description}</p>
+              <h1 className="font-display text-2xl sm:text-[32px] leading-tight nb-text">{selectedResource.title}</h1>
+              <p className="text-base font-medium max-w-3xl leading-relaxed nb-muted">{selectedResource.description}</p>
               <div className="nb-progress">
                 <span style={{ width: `${progressPct}%` }} />
               </div>
@@ -141,15 +141,15 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({ initialResourceId 
           <div className="space-y-7">
             {Object.keys(groupedSections).length === 0 ? (
               <div className="nb-card p-8 text-center space-y-1">
-                <p className="font-display uppercase nb-text">No questions found</p>
-                <p className="font-sans text-sm nb-muted">Try a different search.</p>
+                <p className="font-display nb-text">No questions found</p>
+                <p className="text-sm nb-muted">Try a different search.</p>
               </div>
             ) : (
               Object.entries(groupedSections).map(([sectionName, sectionProblems]) => (
                 <section key={sectionName} className="nb-card overflow-hidden">
-                  <div className="nb-head nb-head-cyan">
+                  <div className="nb-head">
                     <span>{sectionName}</span>
-                    <span className="text-[10px] nb-muted">
+                    <span className="text-xs nb-muted">
                       {sectionProblems.filter((p) => !!userProgress.completedChallenges[p.id]).length} / {sectionProblems.length} solved
                     </span>
                   </div>
@@ -164,7 +164,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({ initialResourceId 
                         >
                           <div className="flex items-center gap-3 min-w-0 flex-1">
                             <span className={`nb-check ${isSolved ? 'nb-check-on' : ''}`}>{isSolved && <Check className="w-3.5 h-3.5 stroke-[3]" />}</span>
-                            <span className="font-sans text-sm font-semibold truncate nb-text group-hover:translate-x-0.5 transition-transform">
+                            <span className="text-sm font-medium truncate nb-text group-hover:translate-x-0.5 transition-transform">
                               {problem.title}
                             </span>
                           </div>
@@ -175,7 +175,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({ initialResourceId 
                                 e.stopPropagation();
                                 setSolutionModalProblem(problem);
                               }}
-                              className="flex items-center gap-1.5 font-mono text-[11px] font-black uppercase nb-muted hover:underline underline-offset-4"
+                              className="flex items-center gap-1.5 text-xs font-medium nb-muted hover:underline underline-offset-4"
                               title="View solution"
                             >
                               <FileText className="w-3.5 h-3.5" />
@@ -200,8 +200,8 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({ initialResourceId 
               aria-modal="true"
               aria-label={`${solutionModalProblem.title} solution`}
             >
-              <div className="nb-card nb-card-accent max-w-2xl w-full overflow-hidden" onClick={(e) => e.stopPropagation()}>
-                <div className="nb-head nb-head-violet">
+              <div className="nb-card max-w-2xl w-full overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                <div className="nb-head">
                   <span className="flex items-center gap-2 truncate">
                     <FileText className="w-4 h-4" /> {solutionModalProblem.title}
                   </span>
@@ -210,9 +210,9 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({ initialResourceId 
                   </button>
                 </div>
                 <div className="p-6 space-y-4">
-                  <p className="font-sans text-sm font-medium whitespace-pre-line nb-muted">{solutionModalProblem.description}</p>
-                  <div className="relative nb-surface-2 p-4 overflow-x-auto" style={{ border: '1px solid var(--nb-ink)' }}>
-                    <pre className="font-mono text-sm font-bold whitespace-pre-wrap pr-20 nb-accent">
+                  <p className="text-sm font-medium whitespace-pre-line nb-muted">{solutionModalProblem.description}</p>
+                  <div className="relative nb-surface-2 p-4 overflow-x-auto" style={{ border: '1px solid var(--nb-ink)', borderRadius: 'var(--radius-md)' }}>
+                    <pre className="font-mono text-sm font-medium whitespace-pre-wrap pr-20 nb-accent">
                       {solutionModalProblem.solutionQuery || '-- Solution available inside the editor'}
                     </pre>
                     {solutionModalProblem.solutionQuery && (
@@ -250,25 +250,25 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({ initialResourceId 
   // Resource grid
   // ---------------------------------------------------------------------------
   return (
-    <div className="flex-1 py-10 sm:py-14 min-h-screen nb-page">
+    <div className="flex-1 py-10 sm:py-14 nb-page">
       <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-10">
         <div className="pb-6 space-y-3" style={{ borderBottom: '1px solid var(--nb-ink)' }}>
           <div className="flex items-center gap-3">
             <span
               className="w-11 h-11 flex items-center justify-center"
-              style={{ background: 'var(--nb-violet)', color: 'var(--nb-violet-text)', border: '1px solid var(--nb-ink-strong)', boxShadow: 'var(--nb-soft)' }}
+              style={{ background: 'var(--color-brand-tint)', color: 'var(--color-brand-primary)', borderRadius: 'var(--radius-md)' }}
             >
               <Compass className="w-5 h-5 stroke-[2.5]" />
             </span>
-            <h1 className="font-display text-3xl sm:text-5xl uppercase nb-text">SQL Resources</h1>
+            <h1 className="font-display text-2xl sm:text-[32px] leading-tight nb-text">SQL Resources</h1>
           </div>
-          <p className="font-sans text-base font-medium max-w-2xl leading-relaxed nb-muted">
+          <p className="text-base font-medium max-w-2xl leading-relaxed nb-muted">
             Pick a track to open its study plan and practice every problem in the SQL editor.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-          {SQL_RESOURCES.map((resource, idx) => {
+          {SQL_RESOURCES.map((resource) => {
             const problems = getProblemsForResource(resource.id);
             const solved = problems.filter((p) => !!userProgress.completedChallenges[p.id]).length;
             const pct = problems.length ? Math.round((solved / problems.length) * 100) : 0;
@@ -279,30 +279,30 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({ initialResourceId 
               <button
                 key={resource.id}
                 onClick={() => setSelectedResourceId(resource.id)}
-                className={`nb-card nb-card-hover text-left flex flex-col overflow-hidden ${featured ? 'nb-card-accent' : ''}`}
+                className={`nb-card nb-card-hover text-left flex flex-col overflow-hidden ${featured ? '' : ''}`}
               >
-                <div className={`nb-head ${['nb-head-yellow', 'nb-head-cyan', 'nb-head-pink', 'nb-head-lime', 'nb-head-orange', 'nb-head-purple'][idx % 6]}`}>
+                <div className="nb-head">
                   <span className="truncate">{resource.category}</span>
-                  <span className="text-[10px]">{problems.length} Qs</span>
+                  <span className="text-xs">{problems.length} Qs</span>
                 </div>
                 <div className="p-6 flex-1 flex flex-col gap-4">
                   <div className="flex items-center justify-between">
                     <span
                       className="w-10 h-10 flex items-center justify-center"
-                      style={{ background: 'var(--nb-surface-2)', border: '1px solid var(--nb-ink)' }}
+                      style={{ background: 'var(--color-card-3)', borderRadius: 'var(--radius-md)' }}
                     >
                       <Icon className="w-5 h-5 nb-accent" />
                     </span>
                     {resource.tagline && <span className="nb-tag">{resource.tagline}</span>}
                   </div>
-                  <h2 className="font-display text-xl uppercase leading-tight nb-text">{resource.title}</h2>
-                  <p className="font-sans text-sm font-medium line-clamp-3 leading-relaxed nb-muted">{resource.description}</p>
+                  <h2 className="font-display text-xl leading-tight nb-text">{resource.title}</h2>
+                  <p className="text-sm font-medium line-clamp-3 leading-relaxed nb-muted">{resource.description}</p>
                   <div className="mt-auto space-y-3 pt-2">
                     <div className="nb-progress !h-3">
                       <span style={{ width: `${pct}%` }} />
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-[10px] font-black uppercase nb-muted">
+                      <span className="text-xs font-medium nb-muted">
                         {resource.level} · {solved}/{problems.length}
                       </span>
                       <span className="nb-btn nb-btn-primary nb-btn-sm">

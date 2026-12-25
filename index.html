@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/png" href="/favicon.png" />
+  <meta name="theme-color" content="#121212" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SquidQL — Master SQL by Solving 50 Practice Problems</title>
   <meta name="description"
@@ -18,21 +19,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=EB+Garamond:wght@500;600&family=JetBrains+Mono:wght@400;700&family=Special+Elite&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Borel&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Oregano&display=swap"
     rel="stylesheet">
-  <!-- Theme Initialization to prevent flash of wrong mode -->
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem('squidql_theme_v2');
-        var theme = (saved === 'light' || saved === 'dark') ? saved : 'light';
-        document.documentElement.classList.add(theme);
-        document.documentElement.classList.remove(theme === 'dark' ? 'light' : 'dark');
-        document.documentElement.setAttribute('data-theme', theme);
-        document.documentElement.style.colorScheme = theme;
-      } catch (e) {}
-    })();
-  </script>
 </head>
 
 <body

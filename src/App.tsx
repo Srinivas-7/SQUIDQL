@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Navbar, type NavPage } from './components/layout/Navbar';
-import { PageDock } from './components/layout/PageDock';
 import { HomeView } from './components/home/HomeView';
 import { SqlQuestionsView } from './components/ide/SqlQuestionsView';
 import { ResourcesView } from './components/resources/ResourcesView';
@@ -40,6 +39,8 @@ export function App() {
   const [currentPage, setCurrentPage] = useState<NavPage>(getInitialPage);
   const [activeQuestionId, setActiveQuestionId] = useState<number | null>(null);
   const [activeTrackId, setActiveTrackId] = useState<string | null>(null);
+  // Changes on every navigation, so a navbar link resets a page that is already open.
+  const [visit, setVisit] = useState(0);
   const [userProfile, setUserProfile] = useState<UserProfile>(initialProfile);
   const [userProgress, setUserProgress] = useState<UserProgress>(() => loadUserProgress());
 
@@ -152,6 +153,7 @@ export function App() {
     }
 
     setCurrentPage(page);
+    setVisit((v) => v + 1);
 
     // Update browser URL without reload (keeps strictly to the 3 permitted routes)
     const targetPath = page === 'home' ? '/' : `/${page}`;
@@ -182,18 +184,13 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen nb-page font-mono antialiased flex flex-col relative">
-      {/* Navbar only on Home; inner pages get a small floating dock instead */}
-      {currentPage === 'home' ? (
-        <Navbar
-          currentPage={currentPage}
-          onNavigate={handleNavigate}
-          profile={userProfile}
-          onSignOut={handleSignOut}
-        />
-      ) : (
-        <PageDock onNavigate={handleNavigate} />
-      )}
+    <div className="min-h-screen nb-page antialiased flex flex-col relative">
+      <Navbar
+        currentPage={currentPage}
+        onNavigate={handleNavigate}
+        profile={userProfile}
+        onSignOut={handleSignOut}
+      />
 
       {!userProfile.isGuest && <SyncBanner state={syncState} onRetry={pushToCloud} />}
 
@@ -209,6 +206,7 @@ export function App() {
         {/* Page 2: SQL Questions (/questions) */}
         {currentPage === 'questions' && (
           <SqlQuestionsView
+            key={visit}
             initialQuestionId={activeQuestionId}
             initialTrackId={activeTrackId}
             progress={userProgress}
@@ -221,7 +219,8 @@ export function App() {
 
         {/* Page 3: SQL Resources (/resources) */}
         {currentPage === 'resources' && (
-          <ResourcesView 
+          <ResourcesView
+            key={visit}
             initialResourceId={activeTrackId} 
             onNavigate={handleNavigate} 
             progress={userProgress}

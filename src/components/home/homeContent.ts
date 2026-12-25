@@ -142,23 +142,19 @@ export const CLAUSES: Clause[] = [
 export interface TrackCard {
   /** Resource id for /resources. Empty means the SQL 50 problem list. */
   id: string;
-  kind: string;
   name: string;
   count: number;
   note?: string;
-  tone: 'green' | 'green2' | 'ink' | 'sand';
-  cols: number;
-  tall?: boolean;
 }
 
 export const TRACKS: TrackCard[] = [
-  { id: '', kind: 'Start here', name: 'SQL 50', count: CHALLENGES.length, note: 'five levels, first filter to interview arena', tone: 'green', cols: 4, tall: true },
-  { id: 'hackerrank-sql', kind: 'Practice', name: 'HackerRank SQL', count: HACKERRANK_SQL_CHALLENGES.length, tone: 'ink', cols: 4 },
-  { id: 'sqlzoo', kind: 'Interactive', name: 'SQLZoo', count: SQLZOO_SQL_CHALLENGES.length, tone: 'sand', cols: 4 },
-  { id: 'leetcode-50', kind: 'Study plan', name: 'LeetCode SQL 50', count: LEETCODE_50_CHALLENGES.length, tone: 'green2', cols: 5 },
-  { id: 'stratascratch', kind: 'Interview', name: 'StrataScratch', count: STRATASCRATCH_SQL_CHALLENGES.length, note: 'data science and analytics roles', tone: 'ink', cols: 3, tall: true },
-  { id: 'w3schools-sql', kind: 'Fundamentals', name: 'W3Schools SQL', count: W3SCHOOLS_SQL_CHALLENGES.length, note: 'gentle exercises for day one', tone: 'sand', cols: 4, tall: true },
-  { id: 'datalemur-sql', kind: 'Interview', name: 'DataLemur SQL', count: DATALEMUR_SQL_CHALLENGES.length, tone: 'green', cols: 5 },
+  { id: '', name: 'SQL 50', count: CHALLENGES.length, note: 'five levels, first filter to interview arena' },
+  { id: 'hackerrank-sql', name: 'HackerRank SQL', count: HACKERRANK_SQL_CHALLENGES.length },
+  { id: 'sqlzoo', name: 'SQLZoo', count: SQLZOO_SQL_CHALLENGES.length },
+  { id: 'leetcode-50', name: 'LeetCode SQL 50', count: LEETCODE_50_CHALLENGES.length },
+  { id: 'stratascratch', name: 'StrataScratch', count: STRATASCRATCH_SQL_CHALLENGES.length, note: 'data science and analytics roles' },
+  { id: 'w3schools-sql', name: 'W3Schools SQL', count: W3SCHOOLS_SQL_CHALLENGES.length, note: 'gentle exercises for day one' },
+  { id: 'datalemur-sql', name: 'DataLemur SQL', count: DATALEMUR_SQL_CHALLENGES.length },
 ];
 
 export const FAQS: [string, string][] = [

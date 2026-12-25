@@ -30,18 +30,18 @@ export const LoginView: React.FC<LoginViewProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className="flex-1 flex items-center justify-center p-6 sm:p-12 min-h-screen nb-dots">
-      <div className="w-full max-w-xl nb-card nb-card-accent overflow-hidden" style={{ boxShadow: 'var(--nb-soft)' }}>
-        <div className="nb-head nb-head-violet">
-          <span>✦ Hey there, welcome</span>
-          <span className="text-[10px]">Sign in</span>
+    <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
+      <div className="w-full max-w-xl nb-card overflow-hidden" style={{ boxShadow: 'var(--nb-soft)' }}>
+        <div className="nb-head">
+          <span>Welcome</span>
+          <span className="text-xs">Sign in</span>
         </div>
 
         <div className="p-8 sm:p-10 space-y-7">
           <div className="space-y-4">
-            <h1 className="font-display text-3xl sm:text-4xl uppercase leading-tight nb-text">The database doesn't lie.</h1>
-            <span className="nb-highlight font-display text-2xl sm:text-3xl uppercase -rotate-1">Your query might.</span>
-            <p className="font-sans text-base font-medium pt-2 nb-muted">Write it. Run it. Prove it.</p>
+            <h1 className="font-display text-2xl sm:text-[32px] leading-tight leading-tight nb-text">The database doesn't lie.</h1>
+            <span className="nb-highlight font-display text-2xl sm:text-3xl">Your query might.</span>
+            <p className="text-base font-medium pt-2 nb-muted">Write it. Run it. Prove it.</p>
           </div>
 
           <ul className="space-y-2.5">
@@ -50,7 +50,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onNavigate }) => {
               [Cloud, 'Sync progress across devices'],
               [Flame, 'Track your streak and XP'],
             ].map(([Icon, text]: any) => (
-              <li key={text} className="flex items-center gap-2.5 font-sans text-sm font-semibold nb-text">
+              <li key={text} className="flex items-center gap-2.5 text-sm font-medium nb-text">
                 <span className="nb-check nb-check-on">
                   <Icon className="w-3.5 h-3.5" />
                 </span>
@@ -60,13 +60,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onNavigate }) => {
           </ul>
 
           {!isConfigured && (
-            <div className="p-3 flex items-start gap-2 font-mono text-xs font-bold nb-tag-fail" style={{ border: '2px solid' }}>
+            <div className="p-3 flex items-start gap-2 text-xs font-medium nb-tag-fail" style={{ border: '1px solid' }}>
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               Firebase credentials not detected in .env
             </div>
           )}
           {errorMessage && (
-            <div role="alert" className="p-3 flex items-start gap-2 font-mono text-xs font-bold nb-tag-fail" style={{ border: '2px solid' }}>
+            <div role="alert" className="p-3 flex items-start gap-2 text-xs font-medium nb-tag-fail" style={{ border: '1px solid' }}>
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               {errorMessage}
             </div>

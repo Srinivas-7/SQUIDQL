@@ -1,32 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ArrowDownWideNarrow,
-  BarChart3,
-  BookOpen,
-  CalendarDays,
-  Check,
-  Filter,
-  FolderTree,
-  Group,
-  Layers,
-  ListFilter,
-  Medal,
-  Merge,
-  Parentheses,
-  PenLine,
-  Play,
-  Send,
-  Table2,
-  TrendingUp,
-  UserX,
-} from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, ChevronRight } from 'lucide-react';
 import type { NavPage } from '../layout/Navbar';
 import type { QueryResult } from '../../types';
 import { ALL_CHALLENGES } from '../../data/challenges';
 import { executeQuery } from '../../services/sqlEngine';
 import { Reveal } from '../common/Reveal';
+import { ResultTable } from '../ide/WorkspaceParts';
 import { CLAUSES, DEMOS, DEMO_TABLES, FAQS, TRACKS } from './homeContent';
-import { Arrow, PassSticker, Plane, TableSticker, TOPICS } from './HomeArt';
 import './home.css';
 
 interface HomeViewProps {
@@ -34,7 +14,6 @@ interface HomeViewProps {
 }
 
 const TOTAL = ALL_CHALLENGES.length;
-const TRACK_TOTAL = TRACKS.length;
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -44,6 +23,10 @@ const Sql: React.FC<{ text: string }> = ({ text }) => (
   <>
     {text.split(KEYWORDS).map((part, i) => (i % 2 ? <span key={i} className="kw">{part}</span> : part))}
   </>
+);
+
+const Tape: React.FC<{ color: 'green' | 'orange' | 'purple' | 'teal' }> = ({ color }) => (
+  <span className="sq-tape" aria-hidden="true" style={{ '--tape': `var(--tape-${color})` } as React.CSSProperties} />
 );
 
 /** Calls back once, the first time the element is on screen. */
@@ -60,7 +43,7 @@ function useOnSeen(onSeen: () => void) {
           cb.current();
         }
       },
-      { threshold: 0.35 }
+      { threshold: 0.2 }
     );
     io.observe(ref.current);
     return () => io.disconnect();
@@ -68,31 +51,18 @@ function useOnSeen(onSeen: () => void) {
   return ref;
 }
 
-const Mark = () => (
-  <span className="sq-mark">
-    <img src="/squidql-ink.png" alt="" />
-  </span>
-);
-
 /* ------------------------------ Live query ------------------------------ */
 
-const RIBBONS = [
-  { cls: '', style: { left: 0, top: 40, transform: 'rotate(-4deg)' }, icon: Medal },
-  { cls: 'alt', style: { left: 40, top: 200, transform: 'rotate(3deg)' }, icon: BarChart3 },
-  { cls: 'gold', style: { left: 10, top: 360, transform: 'rotate(-2deg)' }, icon: UserX },
-  { cls: 'alt', style: { right: 0, top: 70, transform: 'rotate(4deg)' }, icon: TrendingUp },
-  { cls: 'gold', style: { right: 34, top: 230, transform: 'rotate(-3deg)' }, icon: CalendarDays },
-  { cls: '', style: { right: 8, top: 390, transform: 'rotate(2deg)' }, icon: ArrowDownWideNarrow },
-];
-
-const LiveQuery: React.FC = () => {
+const LiveQuery: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
   const [active, setActive] = useState(0);
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<QueryResult | null>(null);
   const runId = useRef(0);
+  const demo = DEMOS[active];
+  const tables = DEMO_TABLES.filter((t) => demo.sql.includes(t.name));
 
-  // Types the query into the composer, then runs it on the real SQLite engine.
+  // Types the query into the editor, then runs it on the real SQLite engine.
   const play = useCallback(async (index: number) => {
     const id = ++runId.current;
     const { sql } = DEMOS[index];
@@ -117,264 +87,170 @@ const LiveQuery: React.FC = () => {
   const ref = useOnSeen(() => void play(0));
 
   return (
-    <div className="sq-camp" ref={ref}>
-      {RIBBONS.map((r, i) => (
-        <button key={DEMOS[i].label} className={`sq-ribbon ${r.cls}`} style={r.style} aria-pressed={active === i} onClick={() => void play(i)}>
-          <span className="ic"><r.icon size={16} /></span>
-          {DEMOS[i].label}
-        </button>
-      ))}
-
-      <div className="sq-mac">
-        <div className="sq-mac-bar"><i /><i /><i /></div>
-        <div className="sq-notch">
-          <span className={`sq-bars ${busy ? 'on' : ''}`}><i /><i /><i /><i /><i /></span>
-          <span>{busy ? 'running' : 'ready'}</span>
-        </div>
-        <div className="sq-chat">
-          <div className="sq-msg">
-            <span className="sq-av"><BookOpen size={16} /></span>
-            <div>
-              <b>Your task</b>
-              <p>{DEMOS[active].task}</p>
-            </div>
-          </div>
-          <div className="sq-msg" aria-live="polite">
-            {result && (
-              <>
-                <span className="sq-av dark"><Table2 size={16} /></span>
-                <div>
-                  <b>SQLite</b>
-                  <small>{result.rowCount} {result.rowCount === 1 ? 'row' : 'rows'} in {Math.max(1, result.executionTimeMs)}ms</small>
-                  {result.error ? (
-                    <p>{result.error}</p>
-                  ) : (
-                    <div className="sq-res">
-                      <table>
-                        <thead><tr>{result.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
-                        <tbody>
-                          {result.values.map((row, i) => (
-                            <tr key={i}>{row.map((v, j) => <td key={j}>{String(v)}</td>)}</tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
-          </div>
-          <div className="sq-composer"><Sql text={typed} />{busy && <span className="sq-caret" />}</div>
-        </div>
-      </div>
-
-      <div className="sq-hint">
-        <button className="sq-kbd" disabled={busy} onClick={() => void play(active)}>Run</button>
-        Runs for real, right here
-      </div>
-    </div>
-  );
-};
-
-/* --------------------------------- Dial --------------------------------- */
-
-const PARTS = [
-  { name: 'Read', sub: 'the task', icon: BookOpen, left: '50%', top: '11%' },
-  { name: 'Write', sub: 'your query', icon: PenLine, left: '89%', top: '50%' },
-  { name: 'Run', sub: 'on sample data', icon: Play, left: '50%', top: '89%' },
-  { name: 'Submit', sub: 'to test cases', icon: Send, left: '11%', top: '50%' },
-];
-const STEPS = [
-  'Read a plain-English task with its tables and the exact output you need.',
-  'Write your query in a full SQL editor. Drafts save as you type.',
-  'Run it on the sample data as often as you like.',
-  'Submit it against up to 10 test datasets. Fix what fails, side by side.',
-];
-const ORBIT = 2 * Math.PI * 172;
-
-const Dial: React.FC<{ onTry: () => void }> = ({ onTry }) => {
-  const [step, setStep] = useState(0);
-  const timer = useRef(0);
-
-  const play = () => {
-    clearInterval(timer.current);
-    if (reducedMotion()) return setStep(4);
-    setStep(0);
-    let n = 0;
-    timer.current = window.setInterval(() => {
-      setStep(++n);
-      if (n === 4) clearInterval(timer.current);
-    }, 750);
-  };
-  useEffect(() => () => clearInterval(timer.current), []);
-  const ref = useOnSeen(play);
-
-  return (
-    <div className="sq-dial-wrap" ref={ref}>
-      <div className="sq-dial" aria-hidden="true">
-        <svg viewBox="0 0 440 440">
-          <circle className="track" cx="220" cy="220" r="172" />
-          <circle className="inner" cx="220" cy="220" r="118" />
-          <circle className="orbit" cx="220" cy="220" r="172" transform="rotate(-90 220 220)" strokeDasharray={ORBIT} strokeDashoffset={ORBIT * (1 - step / 4)} />
-        </svg>
-        <div className={`sq-core ${step === 4 ? 'done' : ''}`}><img src="/squidql-ink.png" alt="" /></div>
-        {PARTS.map((p, i) => (
-          <div key={p.name} className={`sq-part ${step > i ? 'on' : ''}`} style={{ left: p.left, top: p.top }}>
-            <span className="pi"><p.icon size={24} /></span>
-            <span className="lb"><b>{p.name}</b><small>{p.sub}</small></span>
-          </div>
+    <div className="sq-rounds" ref={ref}>
+      <div className="sq-roundlist">
+        {DEMOS.map((d, i) => (
+          <button key={d.label} className="sq-round" aria-pressed={active === i} onClick={() => void play(i)}>
+            <span>{d.label}{active === i && <ArrowRight size={16} aria-hidden="true" />}</span>
+            <small>{d.task}</small>
+          </button>
         ))}
       </div>
 
-      <div className="sq-steps-card">
-        <h3 className="sq-q">“Which employees earn more than the company average?”</h3>
-        <ol className="sq-steps">
-          {STEPS.map((s, i) => (
-            <li key={s} className={step > i ? 'on' : ''}><span className="n">{i + 1}</span>{s}</li>
-          ))}
-        </ol>
-        <div className="sq-acts">
-          <button className="sq-btn sq-btn-dark" onClick={play}>Play it again</button>
-          <button className="sq-ulink" onClick={onTry}>Try it yourself</button>
+      <div className="sq-panel sq-live">
+        <div className="sq-live-top">
+          <div className="sq-task">
+            <small>Live query · Problem {active + 1}</small>
+            <h3>{demo.label}</h3>
+            <p>{demo.task}</p>
+            <h4>Tables</h4>
+            {tables.map((t) => (
+              <p key={t.name}>{t.name}: {t.columns.map((c) => c.name).join(', ')}</p>
+            ))}
+            <div aria-live="polite">
+              {result && (
+                <>
+                  <h4>Result · {result.rowCount} {result.rowCount === 1 ? 'row' : 'rows'} in {Math.max(1, Math.round(result.executionTimeMs))}ms</h4>
+                  {result.error ? <p>{result.error}</p> : <div className="sq-res"><ResultTable result={result} /></div>}
+                </>
+              )}
+            </div>
+          </div>
+          <div className="sq-code">
+            <div className="sq-code-bar">
+              <span>SQLite</span>
+              <button className="sq-btn sq-btn-white sq-btn-sm" disabled={busy} onClick={() => void play(active)}>{busy ? 'Running' : 'Run'}</button>
+            </div>
+            <div className="sq-sql"><Sql text={typed} />{busy && <span className="sq-caret" />}</div>
+          </div>
+        </div>
+        <div className="sq-live-foot">
+          <div>
+            <h3>A real database, in one tab</h3>
+            <p>SQLite runs inside your browser, so every query here is real.</p>
+          </div>
+          <button className="sq-btn sq-btn-neutral sq-btn-sm" onClick={onOpen}>Open the editor</button>
         </div>
       </div>
     </div>
   );
 };
 
-/* ----------------------------- Clause tiles ----------------------------- */
-
-const CLAUSE_ICONS = [Filter, ArrowDownWideNarrow, Group, ListFilter, Merge, Parentheses, Check, Layers];
+/* ------------------------------- Clauses -------------------------------- */
 
 const Clauses: React.FC<{ onPractice: (id: number) => void }> = ({ onPractice }) => {
   const [picked, setPicked] = useState(0);
   const clause = CLAUSES[picked];
   return (
-    <div className="sq-market">
-      <Reveal className="sq-tiles">
-        {CLAUSES.map((c, i) => {
-          const Icon = CLAUSE_ICONS[i];
-          return (
-            <button key={c.name} className="sq-tile" aria-pressed={picked === i} aria-label={`${c.name}: ${c.hint}`} onClick={() => setPicked(i)}>
-              <span className="sq-turn">
-                <span className="sq-face"><Icon size={26} /><b>{c.name}</b></span>
-                <span className="sq-face back"><span>“{c.hint}”</span><b>{c.name}</b></span>
-              </span>
-            </button>
-          );
-        })}
-      </Reveal>
-      <Reveal className="sq-preview" delay={120}>
-        <div className="sq-lab">The question</div>
-        <p className="sq-said">“{clause.question}”</p>
-        <div className="sq-lab">The query</div>
-        <div className="sq-out"><Sql text={clause.sql} /></div>
+    <div className="sq-panel sq-clauses">
+      <div className="sq-lab">Pick a clause</div>
+      <div className="sq-pills">
+        {CLAUSES.map((c, i) => (
+          <button key={c.name} className="sq-pill" aria-pressed={picked === i} onClick={() => setPicked(i)}>{c.name}</button>
+        ))}
+      </div>
+      <div className="sq-sheet">
+        <Tape color="purple" />
+        <header><h3>{clause.name}</h3><span>{clause.hint}</span></header>
+        <p className="sq-said">{clause.question}</p>
+        <div className="sq-sql"><Sql text={clause.sql} /></div>
         <div className="sq-acts">
-          <button className="sq-btn sq-btn-dark" onClick={() => onPractice(clause.questionId)}>Practice {clause.name}</button>
-          <button className="sq-btn sq-btn-line" onClick={() => setPicked((picked + 1) % CLAUSES.length)}>Next clause</button>
+          <button className="sq-btn sq-btn-white sq-btn-sm" onClick={() => onPractice(clause.questionId)}>Practice {clause.name}</button>
+          <button className="sq-btn sq-btn-neutral sq-btn-sm" onClick={() => setPicked((picked + 1) % CLAUSES.length)}>Next clause</button>
         </div>
-      </Reveal>
+      </div>
     </div>
   );
 };
 
 /* --------------------------------- Page --------------------------------- */
 
-const Heading: React.FC<{ kicker: string; children: React.ReactNode; lede?: string }> = ({ kicker, children, lede }) => (
-  <div className="sq-center">
-    <Reveal className="sq-kicker">{kicker}</Reveal>
-    <Reveal delay={80}><h2 className="sq-title">{children}</h2></Reveal>
-    {lede && <Reveal delay={160}><p className="sq-lede">{lede}</p></Reveal>}
-  </div>
+const SectionHead: React.FC<{ title: string; note: string; big?: boolean }> = ({ title, note, big }) => (
+  <Reveal className={`sq-sechead ${big ? 'big' : ''}`}>
+    <h2>{title}</h2>
+    <p>{note}</p>
+  </Reveal>
 );
+
+const Tick = () => <Check size={16} className="ok" aria-label="passed" />;
 
 export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
   const problem = (id: number) => onNavigate('questions', id);
   const openTrack = (id: string) => (id ? onNavigate('resources', undefined, id) : onNavigate('questions'));
-  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView();
 
   return (
-    <div className="sq-home">
+    <div>
       {/* Hero */}
       <section className="sq-hero">
-        <div className="sq-poster">
-          <Plane />
-          <div className="sq-sticker sq-s1" aria-hidden="true"><span className="frame" /><TableSticker /></div>
-          <Arrow className="sq-arrow sq-a1" />
-          <div className="sq-sticker sq-s2" aria-hidden="true"><span className="frame" /><PassSticker /></div>
-          <Arrow className="sq-arrow sq-a2" flip />
-
-          <div className="sq-meet">MEET</div>
-          <h1 className="sq-word-box" aria-label="SquidQL">
-            <span className="sq-guides" aria-hidden="true">
-              <i className="h" style={{ top: '13%' }} /><i className="h" style={{ bottom: '13%' }} />
-              <i className="v" style={{ left: '6%' }} /><i className="v" style={{ left: '30%' }} />
-              <i className="v" style={{ left: '66%' }} /><i className="v" style={{ left: '94%' }} />
-              <i className="slash" />
-            </span>
-            <span className="sq-word" aria-hidden="true">
-              <span className="sq-ch" style={{ animationDelay: '.15s' }}>S</span>
-              <span className="sq-ring"><img src="/squidql-ink.png" alt="" /></span>
-              {[...'UIDQL'].map((c, i) => (
-                <span key={i} className="sq-ch" style={{ animationDelay: `${0.29 + i * 0.07}s` }}>{c}</span>
-              ))}
-            </span>
-          </h1>
-          <br />
-          <p className="sq-tag">Stop reading. <span className="sq-em">Start querying.</span></p>
+        <div className="sq-wrap">
+          <h1>From SELECT to window functions<br /><span className="sq-script">everything</span> you need, all in one place.</h1>
+          <p>Read a real task, write the query and run it in your browser. Nothing to install, no account needed.</p>
           <div className="sq-cta">
-            <button className="sq-btn sq-btn-dark" onClick={() => problem(1)}><Play size={15} fill="currentColor" /> Start solving free</button>
-            <button className="sq-btn sq-btn-line" onClick={() => onNavigate('questions')}><Table2 size={16} /> Problems</button>
-            <button className="sq-btn sq-btn-line" onClick={() => onNavigate('resources')}><FolderTree size={16} /> Tracks</button>
-            <button className="sq-ulink" onClick={() => scrollTo('how')}>See how it works</button>
+            <button className="sq-btn sq-btn-brand" onClick={() => problem(1)}>Start solving <ArrowRight className="go" size={20} strokeWidth={1.5} /></button>
+            <button className="sq-btn sq-btn-line" onClick={() => onNavigate('resources')}>Explore tracks</button>
           </div>
-          <p className="sq-note">{TOTAL} SQL problems with real test cases. Nothing to install, no account needed.</p>
-        </div>
+          <div className="sq-stats">
+            <span><b>{TOTAL}</b>SQL problems</span>
+            <span><b>{TRACKS.length}</b>practice tracks</span>
+            <span><b>Up to 10</b>test cases per problem</span>
+          </div>
 
-        <div className="sq-stage">
-          <div className="sq-horizon" />
-          {TOPICS.map((t, i) => (
-            <button
-              key={t.label}
-              className="sq-topic"
-              aria-label={t.label}
-              onClick={() => problem(t.questionId)}
-              style={{ '--x': `${t.x}px`, '--y': `${t.y}px`, '--r': `${t.r}deg`, animationDelay: `${0.05 + i * 0.07}s` } as React.CSSProperties}
-            >
-              <svg viewBox="0 0 76 76" aria-hidden="true">{t.art}</svg>
-              <span className="tip">{t.label}</span>
-            </button>
-          ))}
-          <button className="sq-key" onClick={() => scrollTo('playground')} aria-label="Run a live query">
-            <span className="shell"><span className="cap"><b>Run</b><em>any query</em></span></span>
-          </button>
+          <div className="sq-papers" id="how">
+            <article className="sq-paper">
+              <Tape color="green" />
+              <h2>Read the task</h2>
+              <p>Which employees earn more than the company average?</p>
+              <dl>
+                <div><dt>id</dt><dd>INTEGER</dd></div>
+                <div><dt>name</dt><dd>TEXT</dd></div>
+                <div><dt>team</dt><dd>TEXT</dd></div>
+                <div><dt>salary</dt><dd>INTEGER</dd></div>
+              </dl>
+            </article>
+            <article className="sq-paper">
+              <Tape color="orange" />
+              <h2>Write your query</h2>
+              <p>A full SQL editor. Drafts save as you type.</p>
+              <pre>{'SELECT name, salary\nFROM employees\nWHERE salary > (\n  SELECT AVG(salary)\n  FROM employees\n);'}</pre>
+            </article>
+            <article className="sq-paper">
+              <Tape color="purple" />
+              <h2>Run it</h2>
+              <p>On the sample data, as often as you like.</p>
+              <dl>
+                <div><dt>Priya</dt><dd>138000</dd></div>
+                <div><dt>Alex</dt><dd>145000</dd></div>
+                <div><dt>Elena</dt><dd>130000</dd></div>
+              </dl>
+            </article>
+            <article className="sq-paper">
+              <Tape color="teal" />
+              <h2>Submit</h2>
+              <p>Checked against up to 10 datasets.</p>
+              <dl>
+                <div><dt>Sample data</dt><dd><Tick /></dd></div>
+                <div><dt>Empty table</dt><dd><Tick /></dd></div>
+                <div><dt>NULL values</dt><dd><Tick /></dd></div>
+                <div><dt>Tied rows</dt><dd><Tick /></dd></div>
+              </dl>
+              <span className="sq-hand">Accepted!</span>
+            </article>
+          </div>
         </div>
       </section>
 
       {/* Live query */}
-      <section className="sq-sec sq-night" id="playground">
+      <section className="sq-sec" id="playground">
         <div className="sq-wrap">
-          <Heading kicker="Runs in your browser" lede="SquidQL runs SQLite inside your browser. Pick a question and watch the query run for real.">
-            A real database, <span className="sq-em">in one tab.</span>
-          </Heading>
-          <LiveQuery />
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="sq-sec" id="how">
-        <div className="sq-wrap">
-          <Heading kicker="How SquidQL works">Four steps. <span className="sq-em">One query.</span></Heading>
-          <Dial onTry={() => problem(1)} />
+          <SectionHead big title="Name the question. Watch the query run" note="Pick one and see it run for real, right on this page." />
+          <LiveQuery onOpen={() => problem(1)} />
         </div>
       </section>
 
       {/* Clauses */}
-      <section className="sq-sec sq-sec-cream" id="clauses">
+      <section className="sq-sec" id="clauses">
         <div className="sq-wrap">
-          <Heading kicker="Building blocks" lede="Every query is a few clauses put together. Tap a tile to see what each one answers.">
-            Your question. <span className="sq-em">Your clause.</span> Your answer.
-          </Heading>
+          <SectionHead title="Practice one clause at a time." note="Every query is a few clauses put together." />
           <Clauses onPractice={problem} />
         </div>
       </section>
@@ -382,116 +258,109 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
       {/* Tracks */}
       <section className="sq-sec" id="tracks">
         <div className="sq-wrap">
-          <Heading kicker="Pick your own path" lede="Start with SQL 50, or practice in the style of the sites you already know. Your progress counts everywhere.">
-            {TRACK_TOTAL} tracks. <span className="sq-em">Switch anytime.</span>
-          </Heading>
-          <Reveal className="sq-wall" delay={120}>
+          <SectionHead title={`${TRACKS.length} tracks. Switch anytime.`} note="Your progress counts everywhere." />
+          <div className="sq-panel sq-grid">
             {TRACKS.map((t) => (
-              <button key={t.name} className={`sq-card sq-c-${t.tone}`} style={{ gridColumn: `span ${t.cols}`, gridRow: t.tall ? 'span 2' : undefined }} onClick={() => openTrack(t.id)}>
-                <small className="up">{t.kind} · {t.count} problems</small>
-                <b>{t.name}</b>
-                {t.note && <small>{t.note}</small>}
+              <button key={t.name} className="sq-card" onClick={() => openTrack(t.id)}>
+                <span>
+                  <b>{t.name}{!t.id && <span className="hot">Start here</span>}</b>
+                  <small>{t.count} problems{t.note ? ` · ${t.note}` : ''}</small>
+                </span>
+                <span className="open">Explore <ArrowRight size={14} aria-hidden="true" /></span>
               </button>
             ))}
-            <button className="sq-card sq-c-ink" style={{ gridColumn: 'span 8' }} onClick={() => onNavigate('resources')}>
-              <small className="up">All together · {TOTAL} problems</small>
-              <b>Browse every track</b>
+            <button className="sq-card" onClick={() => onNavigate('resources')}>
+              <span><b>Browse every track</b><small>{TOTAL} problems all together</small></span>
+              <span className="open">Open <ArrowUpRight size={14} aria-hidden="true" /></span>
             </button>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       {/* No setup */}
-      <section className="sq-sec sq-sec-tight" id="private">
+      <section className="sq-sec" id="private">
         <div className="sq-wrap">
-          <Heading kicker="No setup" lede="Queries run on your own machine, not on a shared server. There is no queue and no run limit.">
-            Your queries. Your browser. <span className="sq-em">Your pace.</span>
-          </Heading>
-          <div className="sq-priv">
+          <SectionHead title="Free to learn. Nothing to set up." note="Queries run on your own machine." />
+          <div className="sq-panel sq-grid">
             {[
               ['No account', 'Open a problem and type. No sign-up, no email.'],
               ['Nothing to install', 'SQLite is built into the page. No server, no connection string.'],
               ['Sync if you want', 'Sign in with Google to keep your streak on every device.'],
-            ].map(([title, body], i) => (
-              <Reveal key={title} delay={i * 80}>
-                <article><span>0{i + 1}</span><h3>{title}</h3><p>{body}</p></article>
-              </Reveal>
+            ].map(([title, body]) => (
+              <article key={title} className="sq-card"><span><b>{title}</b><small>{body}</small></span></article>
             ))}
           </div>
         </div>
       </section>
 
       {/* FAQ */}
-      <section className="sq-sec sq-sec-tight" id="faq">
+      <section className="sq-sec" id="faq">
         <div className="sq-wrap">
-          <Heading kicker="FAQ">Questions, answered.</Heading>
-          <Reveal className="sq-faq" delay={120}>
+          <SectionHead title="FAQs" note="Questions, answered." />
+          <div className="sq-panel sq-faq">
             {FAQS.map(([q, a]) => (
-              <details key={q}><summary>{q}<span className="plus" /></summary><p>{a}</p></details>
+              <details key={q}><summary>{q}<ChevronRight size={16} aria-hidden="true" /></summary><p>{a}</p></details>
             ))}
-          </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* Banner */}
-      <Reveal className="sq-wrap">
-        <div className="sq-banner">
-          <Mark />
-          <h2 className="sq-title">Stop reading about SQL.<br />Start writing it.</h2>
-          <p className="sq-lede">Open the first problem and have a query running in under a minute.</p>
-          <button className="sq-btn sq-btn-paper" onClick={() => problem(1)}>Open the editor. It's free.</button>
+      {/* Closing panel */}
+      <div className="sq-wrap">
+        <div className="sq-panel sq-end">
+          <h2>Stop reading about SQL. Start writing it.</h2>
+          <p>Open the first problem and have a query running in under a minute.</p>
+          <div className="sq-acts">
+            <button className="sq-btn sq-btn-white sq-btn-sm" onClick={() => problem(1)}>Open the editor</button>
+            <button className="sq-btn sq-btn-neutral sq-btn-sm" onClick={() => onNavigate('resources')}>Explore tracks</button>
+          </div>
         </div>
-      </Reveal>
+      </div>
 
       {/* Footer */}
       <footer className="sq-foot">
-        <div className="sq-wrap">
-          <div className="sq-fgrid">
-            <div>
-              <span className="sq-logo"><Mark /><span>squid<b>ql</b></span></span>
-              <p>Free SQL practice in your browser. Write it. Run it. Prove it.</p>
-            </div>
-            <div>
-              <h2>Product</h2>
-              <ul>
-                <li><a href="#playground">Live query</a></li>
-                <li><a href="#how">How it works</a></li>
-                <li><a href="#clauses">Clauses</a></li>
-                <li><a href="#faq">FAQ</a></li>
-              </ul>
-            </div>
-            <div>
-              <h2>SQL 50</h2>
-              <ul>
-                <li><button onClick={() => problem(1)}>Foundations</button></li>
-                <li><button onClick={() => problem(11)}>Joins</button></li>
-                <li><button onClick={() => problem(53)}>Subqueries</button></li>
-                <li><button onClick={() => problem(41)}>Interview arena</button></li>
-              </ul>
-            </div>
-            <div>
-              <h2>Tracks</h2>
-              <ul>
-                {['leetcode-50', 'hackerrank-sql', 'datalemur-sql'].map((id) => (
-                  <li key={id}><button onClick={() => openTrack(id)}>{TRACKS.find((t) => t.id === id)!.name}</button></li>
-                ))}
-                <li><button onClick={() => onNavigate('resources')}>All tracks</button></li>
-              </ul>
-            </div>
-            <div>
-              <h2>Account</h2>
-              <ul>
-                <li><button onClick={() => onNavigate('profile')}>Your progress</button></li>
-                <li><button onClick={() => onNavigate('login')}>Sign in</button></li>
-              </ul>
-            </div>
+        <div className="sq-wrap sq-fgrid">
+          <div>
+            <h2>Learn</h2>
+            <ul>
+              <li><a href="#how">How it works</a></li>
+              <li><a href="#playground">Live query</a></li>
+              <li><a href="#clauses">Clauses</a></li>
+              <li><a href="#faq">FAQs</a></li>
+            </ul>
           </div>
-          <div className="sq-flegal">
-            <span>© {new Date().getFullYear()} SquidQL</span>
-            <span>Made for people who learn by running it.</span>
+          <div>
+            <h2>SQL 50</h2>
+            <ul>
+              <li><button onClick={() => problem(1)}>Foundations</button></li>
+              <li><button onClick={() => problem(11)}>Joins</button></li>
+              <li><button onClick={() => problem(53)}>Subqueries</button></li>
+              <li><button onClick={() => problem(41)}>Interview arena</button></li>
+            </ul>
           </div>
-          <div className="sq-giant" aria-hidden="true">squidql</div>
+          <div>
+            <h2>Tracks</h2>
+            <ul>
+              {['leetcode-50', 'hackerrank-sql', 'datalemur-sql'].map((id) => (
+                <li key={id}><button onClick={() => openTrack(id)}>{TRACKS.find((t) => t.id === id)!.name}</button></li>
+              ))}
+              <li><button onClick={() => onNavigate('resources')}>All tracks</button></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Account</h2>
+            <ul>
+              <li><button onClick={() => onNavigate('profile')}>Dashboard</button></li>
+              <li><button onClick={() => onNavigate('login')}>Sign in</button></li>
+            </ul>
+          </div>
+          <div>
+            <span className="tn-logo"><img src="/squidql.png" alt="" /><span>squid<b>QL</b></span></span>
+            <p>Free SQL practice in your browser. Write it. Run it. Prove it.</p>
+            <p>Copyright © {new Date().getFullYear()} SquidQL</p>
+          </div>
         </div>
+        <div className="sq-giant" aria-hidden="true">squidQL</div>
       </footer>
     </div>
   );
