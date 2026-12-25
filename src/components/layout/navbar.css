@@ -96,17 +96,6 @@
 .tn-link[aria-current='page'] { background: var(--color-card-3); }
 
 .tn-trailing { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
-.tn-trailing .tn-link { margin-right: 18px; letter-spacing: 0; }
-.tn-new {
-  margin-left: 2px;
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
-  background: var(--color-brand-tint);
-  color: var(--color-brand-primary);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-}
 .tn-cta {
   display: inline-flex;
   align-items: center;
@@ -158,12 +147,10 @@
 @media (max-width: 1023px) {
   .tn-inner { grid-template-columns: auto minmax(0, 1fr) auto; }
   .tn-links { gap: 12px; }
-  .tn-new { display: none; }
-  .tn-trailing .tn-link { margin-right: 0; }
 }
 @media (max-width: 767px) {
   .tn-bar { gap: 12px; padding-inline: 16px; font-size: 12px; line-height: 16px; }
-  .tn-links, .tn-trailing .tn-link { display: none; }
+  .tn-links { display: none; }
   .tn-burger { display: grid; }
   .tn-inner { grid-template-columns: auto 1fr; padding-inline: 12px 8px; }
   .tn-menu { left: 0; width: auto; }

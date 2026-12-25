@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { UserProfile } from '../../types';
 import { DoodleAvatar } from '../common/DoodleAvatar';
-import { ArrowRight, Award, BookOpen, Database, LayoutDashboard, LogOut, Menu, User as UserIcon, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Database, LayoutDashboard, LogOut, Menu, User as UserIcon, X } from 'lucide-react';
 import './navbar.css';
 
 export type NavPage = 'home' | 'questions' | 'resources' | 'profile' | 'login';
@@ -78,11 +78,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile
           <nav className="tn-links" aria-label="Primary">{links}</nav>
 
           <div className="tn-trailing">
-            <a href="/questions" onClick={(e) => go(e, 'questions', 1)} className="tn-link">
-              <Award size={16} strokeWidth={1.5} aria-hidden="true" />
-              First problem
-              <span className="tn-new">Free</span>
-            </a>
             {profile.isGuest ? (
               <a href="/login" onClick={(e) => go(e, 'login')} className="tn-cta">
                 Get started <ArrowRight strokeWidth={1.5} aria-hidden="true" />
