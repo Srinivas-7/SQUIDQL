@@ -1,12 +1,11 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { ArrowRight, ArrowUpRight, Check, ChevronRight } from 'lucide-react';
 import type { NavPage } from '../layout/Navbar';
-import type { QueryResult } from '../../types';
 import { ALL_CHALLENGES } from '../../data/challenges';
-import { executeQuery } from '../../services/sqlEngine';
 import { Reveal } from '../common/Reveal';
-import { ResultTable } from '../ide/WorkspaceParts';
-import { CLAUSES, DEMOS, DEMO_TABLES, FAQS, TRACKS } from './homeContent';
+import { CLAUSES, FAQS, TRACKS } from './homeContent';
+import { FeatureTour } from './FeatureTour';
+import { Sql } from './Sql';
 import './home.css';
 
 interface HomeViewProps {
@@ -15,126 +14,9 @@ interface HomeViewProps {
 
 const TOTAL = ALL_CHALLENGES.length;
 
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-const KEYWORDS = /\b(SELECT|DISTINCT|FROM|WHERE|GROUP BY|ORDER BY|PARTITION BY|LEFT JOIN|JOIN|ON|HAVING|AS|OVER|DESC|LIMIT|OFFSET|BETWEEN|AND|IS NULL|EXISTS|COUNT|SUM|AVG|RANK)\b/;
-
-const Sql: React.FC<{ text: string }> = ({ text }) => (
-  <>
-    {text.split(KEYWORDS).map((part, i) => (i % 2 ? <span key={i} className="kw">{part}</span> : part))}
-  </>
-);
-
 const Tape: React.FC<{ color: 'green' | 'orange' | 'purple' | 'teal' }> = ({ color }) => (
   <span className="sq-tape" aria-hidden="true" style={{ '--tape': `var(--tape-${color})` } as React.CSSProperties} />
 );
-
-/** Calls back once, the first time the element is on screen. */
-function useOnSeen(onSeen: () => void) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const cb = useRef(onSeen);
-  cb.current = onSeen;
-  useEffect(() => {
-    if (!ref.current) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          io.disconnect();
-          cb.current();
-        }
-      },
-      { threshold: 0.2 }
-    );
-    io.observe(ref.current);
-    return () => io.disconnect();
-  }, []);
-  return ref;
-}
-
-/* ------------------------------ Live query ------------------------------ */
-
-const LiveQuery: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
-  const [active, setActive] = useState(0);
-  const [typed, setTyped] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<QueryResult | null>(null);
-  const runId = useRef(0);
-  const demo = DEMOS[active];
-  const tables = DEMO_TABLES.filter((t) => demo.sql.includes(t.name));
-
-  // Types the query into the editor, then runs it on the real SQLite engine.
-  const play = useCallback(async (index: number) => {
-    const id = ++runId.current;
-    const { sql } = DEMOS[index];
-    setActive(index);
-    setResult(null);
-    setBusy(true);
-    if (!reducedMotion()) {
-      for (let n = 0; n < sql.length; n += 3) {
-        setTyped(sql.slice(0, n));
-        await new Promise((r) => setTimeout(r, 22));
-        if (runId.current !== id) return;
-      }
-    }
-    setTyped(sql);
-    const res = await executeQuery(sql, DEMO_TABLES);
-    if (runId.current !== id) return;
-    setResult(res);
-    setBusy(false);
-  }, []);
-
-  useEffect(() => () => { runId.current++; }, []);
-  const ref = useOnSeen(() => void play(0));
-
-  return (
-    <div className="sq-rounds" ref={ref}>
-      <div className="sq-roundlist">
-        {DEMOS.map((d, i) => (
-          <button key={d.label} className="sq-round" aria-pressed={active === i} onClick={() => void play(i)}>
-            <span>{d.label}{active === i && <ArrowRight size={16} aria-hidden="true" />}</span>
-            <small>{d.task}</small>
-          </button>
-        ))}
-      </div>
-
-      <div className="sq-panel sq-live">
-        <div className="sq-live-top">
-          <div className="sq-task">
-            <small>Live query · Problem {active + 1}</small>
-            <h3>{demo.label}</h3>
-            <p>{demo.task}</p>
-            <h4>Tables</h4>
-            {tables.map((t) => (
-              <p key={t.name}>{t.name}: {t.columns.map((c) => c.name).join(', ')}</p>
-            ))}
-            <div aria-live="polite">
-              {result && (
-                <>
-                  <h4>Result · {result.rowCount} {result.rowCount === 1 ? 'row' : 'rows'} in {Math.max(1, Math.round(result.executionTimeMs))}ms</h4>
-                  {result.error ? <p>{result.error}</p> : <div className="sq-res"><ResultTable result={result} /></div>}
-                </>
-              )}
-            </div>
-          </div>
-          <div className="sq-code">
-            <div className="sq-code-bar">
-              <span>SQLite</span>
-              <button className="sq-btn sq-btn-white sq-btn-sm" disabled={busy} onClick={() => void play(active)}>{busy ? 'Running' : 'Run'}</button>
-            </div>
-            <div className="sq-sql"><Sql text={typed} />{busy && <span className="sq-caret" />}</div>
-          </div>
-        </div>
-        <div className="sq-live-foot">
-          <div>
-            <h3>A real database, in one tab</h3>
-            <p>SQLite runs inside your browser, so every query here is real.</p>
-          </div>
-          <button className="sq-btn sq-btn-neutral sq-btn-sm" onClick={onOpen}>Open the editor</button>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 /* ------------------------------- Clauses -------------------------------- */
 
@@ -165,8 +47,8 @@ const Clauses: React.FC<{ onPractice: (id: number) => void }> = ({ onPractice })
 
 /* --------------------------------- Page --------------------------------- */
 
-const SectionHead: React.FC<{ title: string; note: string; big?: boolean }> = ({ title, note, big }) => (
-  <Reveal className={`sq-sechead ${big ? 'big' : ''}`}>
+const SectionHead: React.FC<{ title: string; note: string }> = ({ title, note }) => (
+  <Reveal className="sq-sechead">
     <h2>{title}</h2>
     <p>{note}</p>
   </Reveal>
@@ -229,9 +111,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
               <p>Checked against up to 10 datasets.</p>
               <dl>
                 <div><dt>Sample data</dt><dd><Tick /></dd></div>
-                <div><dt>Empty table</dt><dd><Tick /></dd></div>
+                <div><dt>Larger dataset</dt><dd><Tick /></dd></div>
                 <div><dt>NULL values</dt><dd><Tick /></dd></div>
-                <div><dt>Tied rows</dt><dd><Tick /></dd></div>
+                <div><dt>Shuffled rows</dt><dd><Tick /></dd></div>
               </dl>
               <span className="sq-hand">Accepted!</span>
             </article>
@@ -239,13 +121,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* Live query */}
-      <section className="sq-sec" id="playground">
-        <div className="sq-wrap">
-          <SectionHead big title="Name the question. Watch the query run" note="Pick one and see it run for real, right on this page." />
-          <LiveQuery onOpen={() => problem(1)} />
-        </div>
-      </section>
+      <FeatureTour onNavigate={onNavigate} />
 
       {/* Clauses */}
       <section className="sq-sec" id="clauses">
@@ -324,7 +200,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
             <h2>Learn</h2>
             <ul>
               <li><a href="#how">How it works</a></li>
-              <li><a href="#playground">Live query</a></li>
+              <li><a href="#features">Features</a></li>
               <li><a href="#clauses">Clauses</a></li>
               <li><a href="#faq">FAQs</a></li>
             </ul>

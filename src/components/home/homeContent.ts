@@ -9,7 +9,7 @@ import {
   W3SCHOOLS_SQL_CHALLENGES,
 } from '../../data/challenges';
 
-/** Small tables behind the live demo. Queries below really run against them. */
+/** Small table behind the live demo. The query below really runs against it. */
 export const DEMO_TABLES: TableSchema[] = [
   {
     name: 'employees',
@@ -28,96 +28,18 @@ export const DEMO_TABLES: TableSchema[] = [
       { id: 6, name: 'Tom', team: 'Product', salary: 98000 },
     ],
   },
-  {
-    name: 'customers',
-    columns: [
-      { name: 'id', type: 'INTEGER', primaryKey: true },
-      { name: 'name', type: 'TEXT' },
-    ],
-    seedData: [
-      { id: 1, name: 'Asha' },
-      { id: 2, name: 'Ben' },
-      { id: 3, name: 'Chen' },
-      { id: 4, name: 'Dora' },
-    ],
-  },
-  {
-    name: 'orders',
-    columns: [
-      { name: 'id', type: 'INTEGER', primaryKey: true },
-      { name: 'customer_id', type: 'INTEGER' },
-      { name: 'category', type: 'TEXT' },
-      { name: 'amount', type: 'INTEGER' },
-      { name: 'day', type: 'TEXT' },
-    ],
-    seedData: [
-      { id: 1, customer_id: 1, category: 'Books', amount: 40, day: '2026-01-04' },
-      { id: 2, customer_id: 1, category: 'Tools', amount: 220, day: '2026-01-19' },
-      { id: 3, customer_id: 3, category: 'Tools', amount: 180, day: '2026-02-02' },
-      { id: 4, customer_id: 3, category: 'Books', amount: 25, day: '2026-02-11' },
-      { id: 5, customer_id: 1, category: 'Games', amount: 60, day: '2026-03-08' },
-    ],
-  },
 ];
 
-export interface Demo {
-  label: string;
-  task: string;
-  sql: string;
-}
-
-export const DEMOS: Demo[] = [
-  {
-    label: 'Top earner per team',
-    task: 'Who is the highest-paid person on each team?',
-    sql: `SELECT team, name, salary FROM (
+export const DEMO = {
+  label: 'Top earner per team',
+  task: 'Who is the highest-paid person on each team?',
+  sql: `SELECT team, name, salary FROM (
   SELECT *, RANK() OVER (
-    PARTITION BY team ORDER BY salary DESC
+    PARTITION BY team
+    ORDER BY salary DESC
   ) AS r FROM employees
 ) WHERE r = 1;`,
-  },
-  {
-    label: 'Revenue by category',
-    task: 'Which categories bring in the most money?',
-    sql: `SELECT category, SUM(amount) AS revenue
-FROM orders
-GROUP BY category
-ORDER BY revenue DESC;`,
-  },
-  {
-    label: 'Who never ordered?',
-    task: 'Find every customer without a single order.',
-    sql: `SELECT c.name
-FROM customers c
-LEFT JOIN orders o ON o.customer_id = c.id
-WHERE o.id IS NULL;`,
-  },
-  {
-    label: 'Above-average salaries',
-    task: 'Who earns more than the company average?',
-    sql: `SELECT name, salary
-FROM employees
-WHERE salary > (
-  SELECT AVG(salary) FROM employees
-);`,
-  },
-  {
-    label: 'Orders by month',
-    task: 'How many orders came in each month?',
-    sql: `SELECT strftime('%Y-%m', day) AS month,
-  COUNT(*) AS orders
-FROM orders
-GROUP BY month;`,
-  },
-  {
-    label: 'Second-highest salary',
-    task: 'What is the second-highest salary?',
-    sql: `SELECT DISTINCT salary
-FROM employees
-ORDER BY salary DESC
-LIMIT 1 OFFSET 1;`,
-  },
-];
+};
 
 export interface Clause {
   name: string;
