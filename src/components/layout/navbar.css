@@ -84,6 +84,26 @@
 .tn-cta svg { width: 16px; height: 16px; transition: transform 0.2s var(--ease); }
 .tn-cta:hover svg { transform: translateX(2px); }
 
+/* Paper ticket: a notch in each short side and a dashed tear line */
+.tn-ticket {
+  flex: none;
+  margin-right: 6px;
+  padding: 4px 14px 4px 8px;
+  background: var(--color-yellow-soft);
+  color: #1c1c1c;
+  font-family: var(--font-hand);
+  font-size: 18px;
+  line-height: 24px;
+  white-space: nowrap;
+  transform: rotate(-5deg);
+  transition: transform 0.2s var(--ease);
+  mask: radial-gradient(circle at 0 50%, transparent 5px, #000 5.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 5px, #000 5.5px) right / 51% 100% no-repeat;
+}
+.tn-ticket span { display: block; padding-left: 10px; margin-left: 6px; border-left: 1.5px dashed rgba(28, 28, 28, 0.45); }
+.tn-ticket:hover { transform: rotate(0deg) scale(1.05); }
+.tn-ticket:focus-visible { outline: none; background: #ffffff; }
+
 .tn-pop {
   position: absolute;
   right: 0;
@@ -115,11 +135,18 @@
 }
 @media (max-width: 1023px) {
   .tn-inner { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .tn-links { gap: 12px; }
+  .tn-links { gap: 4px; }
 }
 @media (max-width: 767px) {
   .tn-links { display: none; }
   .tn-burger { display: grid; }
   .tn-inner { grid-template-columns: auto 1fr; padding-inline: 12px 8px; }
   .tn-menu { left: 0; width: auto; }
+}
+@media (max-width: 479px) {
+  /* No room beside "Get started": the menu has the link */
+  .tn-ticket.is-guest { display: none; }
+}
+@media (min-width: 768px) and (max-width: 899px) {
+  .tn-link svg { display: none; }
 }

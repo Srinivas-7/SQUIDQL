@@ -183,6 +183,14 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleDailyTask = () => {
+    handleNavigate('home');
+    // Two frames, so the home page is on screen before scrolling to it.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => document.getElementById('mix')?.scrollIntoView({ behavior: 'smooth' }))
+    );
+  };
+
   const handleSignOut = async () => {
     await signOutUser();
     const guest: UserProfile = {
@@ -209,6 +217,7 @@ export function App() {
         onNavigate={handleNavigate}
         profile={userProfile}
         onSignOut={handleSignOut}
+        onDailyTask={handleDailyTask}
       />
 
       {!userProfile.isGuest && <SyncBanner state={syncState} onRetry={pushToCloud} />}
