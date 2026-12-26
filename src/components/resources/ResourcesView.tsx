@@ -13,12 +13,12 @@ import {
   Copy,
   Play,
   ArrowLeft,
-  ArrowRight,
   Database,
   Sparkles,
   BookOpen,
 } from 'lucide-react';
 import type { NavPage } from '../layout/Navbar';
+import { PlanCard } from '../common/PlanCard';
 import { SqlTabs } from '../layout/SqlTabs';
 
 interface ResourcesViewProps {
@@ -273,47 +273,20 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({ initialResourceId 
           {SQL_RESOURCES.map((resource) => {
             const problems = getProblemsForResource(resource.id);
             const solved = problems.filter((p) => !!userProgress.completedChallenges[p.id]).length;
-            const pct = problems.length ? Math.round((solved / problems.length) * 100) : 0;
             const Icon = resource.id === 'leetcode-50' ? Sparkles : resource.id === 'hackerrank-sql' ? Database : BookOpen;
-            const featured = resource.id === 'leetcode-50';
-
             return (
-              <button
+              <PlanCard
                 key={resource.id}
-                onClick={() => setSelectedResourceId(resource.id)}
-                className={`nb-card nb-card-hover text-left flex flex-col overflow-hidden ${featured ? '' : ''}`}
-              >
-                <div className="nb-head">
-                  <span className="truncate">{resource.category}</span>
-                  <span className="text-xs">{problems.length} Qs</span>
-                </div>
-                <div className="p-6 flex-1 flex flex-col gap-4">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className="w-10 h-10 flex items-center justify-center"
-                      style={{ background: 'var(--color-card-3)', borderRadius: 'var(--radius-md)' }}
-                    >
-                      <Icon className="w-5 h-5 nb-accent" />
-                    </span>
-                    {resource.tagline && <span className="nb-tag">{resource.tagline}</span>}
-                  </div>
-                  <h2 className="font-display text-xl leading-tight nb-text">{resource.title}</h2>
-                  <p className="text-sm font-medium line-clamp-3 leading-relaxed nb-muted">{resource.description}</p>
-                  <div className="mt-auto space-y-3 pt-2">
-                    <div className="nb-progress !h-3">
-                      <span style={{ width: `${pct}%` }} />
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium nb-muted">
-                        {resource.level} · {solved}/{problems.length}
-                      </span>
-                      <span className="nb-btn nb-btn-primary nb-btn-sm">
-                        Open <ArrowRight className="w-3 h-3" />
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </button>
+                label={resource.category}
+                title={resource.title}
+                description={resource.description}
+                icon={Icon}
+                tag={resource.tagline}
+                level={resource.level}
+                solved={solved}
+                total={problems.length}
+                onOpen={() => setSelectedResourceId(resource.id)}
+              />
             );
           })}
         </div>

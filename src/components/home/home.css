@@ -285,7 +285,7 @@ button.sq-card:active { background: var(--color-card-3); }
   .sq-tour .sq-statgrid svg { display: none; }
   .sq-tour .sq-statgrid b { margin-top: 0; }
   .sq-tour .sq-sql { line-height: 18px; padding-block: 8px; }
-  .sq-tour .sq-roundlist { margin-top: 0; }
+  .sq-tour .sq-roundlist { margin-top: 0; gap: 8px; }
 }
 @media (max-height: 740px) and (max-width: 767px) {
   .sq-tour .sq-live-foot p { display: none; }

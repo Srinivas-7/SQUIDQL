@@ -3,7 +3,8 @@ import { ArrowRight, ArrowUpRight, Check, ChevronRight } from 'lucide-react';
 import type { NavPage } from '../layout/Navbar';
 import { ALL_CHALLENGES } from '../../data/challenges';
 import { Reveal } from '../common/Reveal';
-import { CLAUSES, FAQS, TRACKS } from './homeContent';
+import { DSA_SLUGS } from '../../data/dsa';
+import { AREAS, CLAUSES, FAQS, TRACKS } from './homeContent';
 import { FeatureTour } from './FeatureTour';
 import { Sql } from './Sql';
 import './home.css';
@@ -65,16 +66,16 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
       {/* Hero */}
       <section className="sq-hero">
         <div className="sq-wrap">
-          <h1>From SELECT to window functions<br /><span className="sq-script">everything</span> you need, all in one place.</h1>
-          <p>Read a real task, write the query and run it in your browser. Nothing to install, no account needed.</p>
+          <h1>SQL, DSA and core subjects<br /><span className="sq-script">everything</span> you need, all in one place.</h1>
+          <p>Write real queries, solve coding problems and revise for interviews in your browser. Nothing to install, no account needed.</p>
           <div className="sq-cta">
             <button className="sq-btn sq-btn-brand" onClick={() => problem(1)}>Start solving <ArrowRight className="go" size={20} strokeWidth={1.5} /></button>
-            <button className="sq-btn sq-btn-line" onClick={() => onNavigate('resources')}>Explore tracks</button>
+            <button className="sq-btn sq-btn-line" onClick={() => onNavigate('dsa')}>Open the DSA sheet</button>
           </div>
           <div className="sq-stats">
             <span><b>{TOTAL}</b>SQL problems</span>
-            <span><b>{TRACKS.length}</b>practice tracks</span>
-            <span><b>Up to 10</b>test cases per problem</span>
+            <span><b>{DSA_SLUGS.length}</b>DSA problems</span>
+            <span><b>4</b>core subjects</span>
           </div>
 
           <div className="sq-papers" id="how">
@@ -123,10 +124,25 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
 
       <FeatureTour onNavigate={onNavigate} />
 
+      {/* The three parts of the site */}
+      <section className="sq-sec" id="areas">
+        <div className="sq-wrap">
+          <SectionHead title="Three parts. One place to prepare." note="Practice first, then revise the theory." />
+          <div className="sq-panel sq-grid">
+            {AREAS.map((a) => (
+              <button key={a.page} className="sq-card" onClick={() => onNavigate(a.page)}>
+                <span><b>{a.name}</b><small>{a.note}</small></span>
+                <span className="open">Open <ArrowRight size={14} aria-hidden="true" /></span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Clauses */}
       <section className="sq-sec" id="clauses">
         <div className="sq-wrap">
-          <SectionHead title="Practice one clause at a time." note="Every query is a few clauses put together." />
+          <SectionHead title="Practice SQL one clause at a time." note="Every query is a few clauses put together." />
           <Clauses onPractice={problem} />
         </div>
       </section>
@@ -134,7 +150,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
       {/* Tracks */}
       <section className="sq-sec" id="tracks">
         <div className="sq-wrap">
-          <SectionHead title={`${TRACKS.length} tracks. Switch anytime.`} note="Your progress counts everywhere." />
+          <SectionHead title={`${TRACKS.length} SQL tracks. Switch anytime.`} note="Your progress counts everywhere." />
           <div className="sq-panel sq-grid">
             {TRACKS.map((t) => (
               <button key={t.name} className="sq-card" onClick={() => openTrack(t.id)}>
@@ -156,12 +172,12 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
       {/* No setup */}
       <section className="sq-sec" id="private">
         <div className="sq-wrap">
-          <SectionHead title="Free to learn. Nothing to set up." note="Queries run on your own machine." />
+          <SectionHead title="Free to learn. Nothing to set up." note="Queries and code run on your own machine." />
           <div className="sq-panel sq-grid">
             {[
               ['No account', 'Open a problem and type. No sign-up, no email.'],
-              ['Nothing to install', 'SQLite is built into the page. No server, no connection string.'],
-              ['Sync if you want', 'Sign in with Google to keep your streak on every device.'],
+              ['Nothing to install', 'SQLite and Python both run inside the page. No server, no setup.'],
+              ['Sync if you want', 'Sign in with Google to keep your progress on every device.'],
             ].map(([title, body]) => (
               <article key={title} className="sq-card"><span><b>{title}</b><small>{body}</small></span></article>
             ))}
@@ -184,11 +200,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
       {/* Closing panel */}
       <div className="sq-wrap">
         <div className="sq-panel sq-end">
-          <h2>Stop reading about SQL. Start writing it.</h2>
-          <p>Open the first problem and have a query running in under a minute.</p>
+          <h2>Stop only reading. Start solving.</h2>
+          <p>Open a SQL or DSA problem and run your first answer in under a minute.</p>
           <div className="sq-acts">
-            <button className="sq-btn sq-btn-white sq-btn-sm" onClick={() => problem(1)}>Open the editor</button>
-            <button className="sq-btn sq-btn-neutral sq-btn-sm" onClick={() => onNavigate('resources')}>Explore tracks</button>
+            <button className="sq-btn sq-btn-white sq-btn-sm" onClick={() => problem(1)}>Start with SQL</button>
+            <button className="sq-btn sq-btn-neutral sq-btn-sm" onClick={() => onNavigate('dsa')}>Open the DSA sheet</button>
           </div>
         </div>
       </div>
@@ -201,7 +217,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
             <ul>
               <li><a href="#how">How it works</a></li>
               <li><a href="#features">Features</a></li>
-              <li><a href="#clauses">Clauses</a></li>
+              <li><button onClick={() => onNavigate('dsa')}>DSA Sheet</button></li>
+              <li><button onClick={() => onNavigate('core')}>Core Subjects</button></li>
               <li><a href="#faq">FAQs</a></li>
             </ul>
           </div>
@@ -215,7 +232,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
             </ul>
           </div>
           <div>
-            <h2>Tracks</h2>
+            <h2>SQL tracks</h2>
             <ul>
               {['leetcode-50', 'hackerrank-sql', 'datalemur-sql'].map((id) => (
                 <li key={id}><button onClick={() => openTrack(id)}>{TRACKS.find((t) => t.id === id)!.name}</button></li>
@@ -232,7 +249,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
           </div>
           <div>
             <span className="tn-logo"><img src="/squidql.png" alt="" /><span>Squid<b>QL</b></span></span>
-            <p>Free SQL practice in your browser. Write it. Run it. Prove it.</p>
+            <p>Free SQL, DSA and core subject practice in your browser. Write it. Run it. Prove it.</p>
             <p>Copyright © {new Date().getFullYear()} SquidQL</p>
           </div>
         </div>

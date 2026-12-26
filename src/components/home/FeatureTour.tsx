@@ -3,6 +3,7 @@ import { ArrowRight, Check, Flame, Lightbulb, Target, Trophy, X, Zap } from 'luc
 import type { NavPage } from '../layout/Navbar';
 import type { QueryResult } from '../../types';
 import { CHALLENGES } from '../../data/challenges';
+import { DSA_SLUGS } from '../../data/dsa';
 import { executeQuery } from '../../services/sqlEngine';
 import { ResultTable } from '../ide/WorkspaceParts';
 import { DEMO, DEMO_TABLES, TRACKS } from './homeContent';
@@ -180,6 +181,57 @@ const DashboardPreview: React.FC = () => (
   </>
 );
 
+const Kw: React.FC<{ children: string }> = ({ children }) => <span className="kw">{children}</span>;
+
+const DsaPreview: React.FC = () => (
+  <>
+    <div className="sq-task">
+      <small>Example problem · Easy</small>
+      <h3>Two Sum</h3>
+      <p>Return the positions of the two different items that add up to the target.</p>
+      <h4>Input</h4>
+      <p>nums = [2, 7, 11, 15], target = 9</p>
+      <h4>Output</h4>
+      <p>[0, 1]</p>
+    </div>
+    <div className="sq-code">
+      <div className="sq-code-bar"><span>Python</span><small>5 / 5 passed</small></div>
+      <div className="sq-sql">
+        <Kw>class</Kw>{' Solution:\n    '}<Kw>def</Kw>{' twoSum(self, nums, target):\n        seen = {}\n        '}<Kw>for</Kw>{' i, x '}<Kw>in</Kw>{' enumerate(nums):\n            '}
+        <Kw>if</Kw>{' target - x '}<Kw>in</Kw>{' seen:\n                '}<Kw>return</Kw>{' [seen[target - x], i]\n            seen[x] = i'}
+      </div>
+      <dl className="sq-lines">
+        <div><dt>All tests</dt><dd className="pass"><Check size={14} aria-hidden="true" />Passed</dd></div>
+      </dl>
+    </div>
+  </>
+);
+
+const CorePreview: React.FC = () => (
+  <>
+    <div className="sq-task">
+      <small>Core Subjects</small>
+      <h3>Four subjects interviews ask about</h3>
+      <p>Each one has short notes, interview questions and a quiz.</p>
+      <ul>
+        <li>Object-Oriented Programming</li>
+        <li>DBMS</li>
+        <li>Operating Systems</li>
+        <li>Computer Networks</li>
+      </ul>
+    </div>
+    <div className="sq-code">
+      <div className="sq-code-bar"><span>Interview questions</span></div>
+      <div className="sq-notes">
+        <p><b>OOP</b>How is overloading not overriding?</p>
+        <p><b>DBMS</b>Why can an index slow down writes?</p>
+        <p><b>OS</b>What must be true for a deadlock?</p>
+        <p><b>Networks</b>What happens when you open a site?</p>
+      </div>
+    </div>
+  </>
+);
+
 /* --------------------------------- Tour --------------------------------- */
 
 interface Feature {
@@ -195,7 +247,9 @@ interface Feature {
 
 const FEATURES: Feature[] = [
   { name: 'SQL code editor', hint: 'Write and run queries in your browser', title: 'A real database, in one tab', body: 'SQLite runs inside your browser, so every query is real.', cta: 'Open the editor', page: 'questions', questionId: 1, Preview: EditorPreview },
-  { name: 'Study plans', hint: `${TRACKS.length} tracks for every stage`, title: 'Study plans', body: 'Follow SQL 50, or practice in the style of the sites you know.', cta: 'Explore tracks', page: 'resources', Preview: PlansPreview },
+  { name: 'DSA code editor', hint: `${DSA_SLUGS.length} problems in Python or JavaScript`, title: 'Solve DSA problems here', body: 'Write code, run the tests, then open the same problem on LeetCode.', cta: 'Open the DSA sheet', page: 'dsa', Preview: DsaPreview },
+  { name: 'Core subjects', hint: 'OOP, DBMS, OS and Networks', title: 'Revise core subjects', body: 'Short notes with interview questions and a quiz for each subject.', cta: 'Open the notes', page: 'core', Preview: CorePreview },
+  { name: 'SQL study plans', hint: `${TRACKS.length} tracks for every stage`, title: 'SQL study plans', body: 'Follow SQL 50, or practice in the style of the sites you know.', cta: 'Explore tracks', page: 'resources', Preview: PlansPreview },
   { name: 'Test cases', hint: 'Up to 10 datasets per problem', title: 'Test cases that catch mistakes', body: 'See your output next to the expected one when a case fails.', cta: 'Try a problem', page: 'questions', questionId: 4, Preview: TestsPreview },
   { name: 'Hints', hint: 'A nudge when you get stuck', title: 'Hints and explanations', body: 'Open a hint when you need it, and see why the answer is right.', cta: 'Browse problems', page: 'questions', Preview: HintsPreview },
   { name: 'Progress dashboard', hint: 'Streaks, XP and solved problems', title: 'Progress dashboard', body: 'Track what you solved, your XP and your streak.', cta: 'Open dashboard', page: 'profile', Preview: DashboardPreview },
@@ -251,8 +305,8 @@ export const FeatureTour: React.FC<{ onNavigate: (page: NavPage, questionId?: nu
       <div className="sq-pin" ref={pin}>
         <div className="sq-wrap">
           <div className="sq-sechead big">
-            <h2>Everything you need to get good at SQL</h2>
-            <p>Read, write, run, submit and track it all in one place.</p>
+            <h2>Everything you need to get interview ready</h2>
+            <p>SQL, DSA and core subjects, all in one place.</p>
           </div>
           <div className="sq-rounds">
             <div className="sq-roundlist" ref={list}>

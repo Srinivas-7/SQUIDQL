@@ -6,6 +6,7 @@ import { executeQuery, submitChallengeQuery, getChallengeTestCases } from '../..
 import { ProblemStatement, SampleTable, ExpectedOutputCard, TestCasesPanel, ResultTable } from './WorkspaceParts';
 import { recordChallengeSolved, saveQueryDraft, getQueryDraft } from '../../services/storage';
 import { EDITOR_OPTIONS, defineEditorTheme, remeasureEditorFont } from './editorSetup';
+import { PlanCard } from '../common/PlanCard';
 import { SqlTabs } from '../layout/SqlTabs';
 import confetti from 'canvas-confetti';
 import {
@@ -23,7 +24,11 @@ import {
   Terminal,
   Database,
   Layers,
-  Sparkles
+  Sparkles,
+  Link2,
+  Trophy,
+  Wrench,
+  type LucideIcon
 } from 'lucide-react';
 
 interface SqlQuestionsViewProps {
@@ -36,6 +41,20 @@ interface SqlQuestionsViewProps {
   onOpenGoogleAuth?: () => void;
 }
 
+/** The five SQL 50 levels. `section` is the value used in the problem data. */
+const LEVELS: { section: string; title: string; description: string; icon: LucideIcon; tag?: string }[] = [
+  { section: 'LEVEL 1: Foundation Mode', title: 'Foundation Mode', description: 'Filter rows, group them and find totals, averages and the highest salary.', icon: Sparkles, tag: 'Recommended start' },
+  { section: 'LEVEL 2: JOIN Detective', title: 'JOIN Detective', description: 'Combine tables with inner, left and self joins, and find the rows that have no match.', icon: Link2 },
+  { section: 'LEVEL 3: Subquery Sense', title: 'Subquery Sense', description: 'Put one query inside another to compare rows with averages and check what exists.', icon: Layers },
+  { section: 'LEVEL 4: Query Builder', title: 'Query Builder', description: 'Mix joins, groups and subqueries to answer real sales and staff questions.', icon: Wrench },
+  { section: 'LEVEL 5: Interview Arena', title: 'Interview Arena', description: 'Harder questions in interview style: ranking, first and latest rows, and login streaks.', icon: Trophy, tag: 'Hardest' },
+];
+
+const difficultyRange = (questions: Challenge[]) => {
+  const found = (['Easy', 'Medium', 'Hard'] as const).filter((d) => questions.some((q) => q.difficulty === d));
+  return found.length > 1 ? `${found[0]} to ${found[found.length - 1]}` : found[0];
+};
+
 export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   initialQuestionId = null,
   initialTrackId: _initialTrackId = null,
@@ -46,6 +65,8 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
 }) => {
   // Active selected question ID: if null, shows the problem list!
   const [activeQuestionId, setActiveQuestionId] = useState<number | null>(initialQuestionId);
+  // Open level of SQL 50. Null shows the level cards.
+  const [openSection, setOpenSection] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDifficulty, setSelectedDifficulty] = useState<'All' | Difficulty>('All');
 
@@ -116,6 +137,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
     if (activeQuestion?.track && activeQuestion.track !== 'workout-50' && onNavigate) {
       onNavigate('resources', undefined, activeQuestion.track);
     } else {
+      setOpenSection(activeQuestion?.section ?? null);
       setActiveQuestionId(null);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -208,7 +230,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
       (c.section || '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesDifficulty =
       selectedDifficulty === 'All' || c.difficulty === selectedDifficulty;
-    return matchesSearch && matchesDifficulty;
+    return matchesSearch && matchesDifficulty && (!openSection || c.section === openSection);
   });
 
   // Group filtered questions by section
@@ -230,9 +252,18 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   // VIEW 1: PROBLEM LIST (When no problem is active)
   // -------------------------------------------------------------
   if (!activeQuestion) {
+    const level = LEVELS.find((l) => l.section === openSection);
+    const showCards = !level && searchQuery.trim() === '' && selectedDifficulty === 'All';
+    const solvedIn = (questions: Challenge[]) => questions.filter((q) => !!progress.completedChallenges[q.id]).length;
+    const changeLevel = (section: string | null) => {
+      setOpenSection(section);
+      setSearchQuery('');
+      setSelectedDifficulty('All');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
     return (
       <div className="flex-1 py-8 sm:py-12 nb-page">
-        <div className="max-w-4xl mx-auto px-5 sm:px-8 space-y-7">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-7">
           {onNavigate && <SqlTabs active="questions" onNavigate={onNavigate} />}
           {/* Header */}
           <section className="nb-card overflow-hidden">
@@ -263,6 +294,15 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
             </div>
           </section>
 
+          {level && (
+            <div className="flex flex-wrap items-center gap-4">
+              <button onClick={() => changeLevel(null)} className="nb-btn nb-btn-sm">
+                <ArrowLeft className="w-4 h-4 stroke-[3]" /> All levels
+              </button>
+              <p className="text-sm font-medium flex-1 min-w-60 nb-muted">{level.description}</p>
+            </div>
+          )}
+
           {/* Search & difficulty filter */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
             <div className="relative flex-1 max-w-sm">
@@ -271,7 +311,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={`Search ${totalCount} problems…`}
+                placeholder={level ? `Search ${level.title}…` : `Search ${totalCount} problems…`}
                 className="nb-input !pl-10"
                 aria-label="Search problems"
               />
@@ -285,7 +325,28 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
             </div>
           </div>
 
-          {/* Grouped problems */}
+          {/* Level cards, or the matching problems when a level or a filter is on */}
+          {showCards ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+              {LEVELS.map((l, i) => {
+                const questions = CHALLENGES.filter((c) => c.section === l.section);
+                return (
+                  <PlanCard
+                    key={l.section}
+                    label={`Level ${i + 1}`}
+                    title={l.title}
+                    description={l.description}
+                    icon={l.icon}
+                    tag={l.tag}
+                    level={difficultyRange(questions)}
+                    solved={solvedIn(questions)}
+                    total={questions.length}
+                    onOpen={() => changeLevel(l.section)}
+                  />
+                );
+              })}
+            </div>
+          ) : (
           <div className="space-y-7">
             {Object.keys(sectionsMap).length === 0 ? (
               <div className="nb-card p-8 text-center text-sm font-medium nb-muted">No problems match your search.</div>
@@ -295,7 +356,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
                   <div className="nb-head">
                     <span>{sectionTitle}</span>
                     <span className="text-xs nb-muted">
-                      {questions.filter((q) => !!progress.completedChallenges[q.id]).length} / {questions.length} solved
+                      {solvedIn(questions)} / {questions.length} solved
                     </span>
                   </div>
                   <div>
@@ -321,6 +382,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
               ))
             )}
           </div>
+          )}
         </div>
       </div>
     );
@@ -362,7 +424,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
       <div className="nb-surface px-4 sm:px-6 py-3 flex items-center justify-between gap-3" style={{ borderBottom: '1px solid var(--nb-ink)' }}>
         <button onClick={handleBackToList} className="nb-btn nb-btn-sm shrink-0">
           <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
-          <span className="hidden sm:inline">{activeQuestion.track && activeQuestion.track !== 'workout-50' ? 'Study plan' : 'All problems'}</span>
+          <span className="hidden sm:inline">{activeQuestion.track && activeQuestion.track !== 'workout-50' ? 'Study plan' : 'Problems'}</span>
         </button>
 
         <div className="flex items-center gap-2 min-w-0 max-w-md">

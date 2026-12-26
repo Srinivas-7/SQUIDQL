@@ -1,5 +1,8 @@
 import type { TableSchema } from '../../types';
+import type { NavPage } from '../layout/Navbar';
+import { DSA_PATTERNS, DSA_SLUGS } from '../../data/dsa';
 import {
+  ALL_CHALLENGES,
   CHALLENGES,
   DATALEMUR_SQL_CHALLENGES,
   HACKERRANK_SQL_CHALLENGES,
@@ -79,10 +82,19 @@ export const TRACKS: TrackCard[] = [
   { id: 'datalemur-sql', name: 'DataLemur SQL', count: DATALEMUR_SQL_CHALLENGES.length },
 ];
 
+/** The three parts of the site. */
+export const AREAS: { page: NavPage; name: string; note: string }[] = [
+  { page: 'dsa', name: 'DSA Sheet', note: `${DSA_SLUGS.length} problems in ${DSA_PATTERNS.length} patterns, with a code editor and LeetCode links` },
+  { page: 'resources', name: 'SQL Practice', note: `${ALL_CHALLENGES.length} problems in ${TRACKS.length} tracks, run on a real database` },
+  { page: 'core', name: 'Core Subjects', note: 'OOP, DBMS, OS and Networks: notes, interview questions and quizzes' },
+];
+
 export const FAQS: [string, string][] = [
-  ['Is SquidQL really free?', 'Yes. Every problem, every track and the editor are free to use.'],
+  ['Is SquidQL really free?', 'Yes. The DSA sheet, every SQL track, the core subject notes and both editors are free to use.'],
   ['Do I need an account?', 'No. Open a problem and start typing. Sign in with Google only if you want your solved problems and streak on another device.'],
+  ['Which languages can I use for DSA?', 'Python and JavaScript. Your code runs in your browser. Every problem also links to LeetCode, where you can use other languages.'],
   ['Which SQL does it use?', 'SQLite, compiled to WebAssembly and running in your browser. Standard SELECT queries, joins, subqueries, CTEs and window functions all work.'],
-  ['How are answers checked?', 'You see the exact output you need up front. When you submit, your query runs against up to 10 test datasets, and any mismatch is shown side by side with the expected result.'],
-  ['Where is my progress saved?', 'In this browser, including unfinished drafts. If you sign in, it also syncs to your account.'],
+  ['How are answers checked?', 'When you submit, your SQL query or your code runs against several test cases. If one fails, you see your output next to the expected one.'],
+  ['What is in Core Subjects?', 'Short notes on OOP, DBMS, operating systems and computer networks, with common interview questions and a quiz for each subject.'],
+  ['Where is my progress saved?', 'In this browser. If you sign in, solved problems, revised topics and SQL drafts also sync to your account. DSA code stays on the device you wrote it on.'],
 ];
