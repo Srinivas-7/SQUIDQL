@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { Navbar, type NavPage } from './components/layout/Navbar';
 import { HomeView } from './components/home/HomeView';
 import { SqlQuestionsView } from './components/ide/SqlQuestionsView';
@@ -10,7 +10,8 @@ import {
   saveUserProfile, 
   loadUserProgress, 
   saveUserProgress,
-  mergeProgress
+  mergeProgress,
+  toggleStudyMark
 } from './services/storage';
 import { 
   subscribeToAuthState, 
@@ -23,11 +24,16 @@ import { SyncBanner, type SyncState } from './components/common/SyncBanner';
 import { getSqlEngine } from './services/sqlEngine';
 import type { UserProfile, UserProgress } from './types';
 
+// Loaded on first visit, so the notes do not slow down the home page.
+const DsaView = lazy(() => import('./components/dsa/DsaView').then((m) => ({ default: m.DsaView })));
+const CoreView = lazy(() => import('./components/core/CoreView').then((m) => ({ default: m.CoreView })));
 
 export function App() {
   // Determine initial page from URL pathname
   const getInitialPage = (): NavPage => {
     const path = window.location.pathname.toLowerCase();
+    if (path.startsWith('/dsa')) return 'dsa';
+    if (path.startsWith('/core')) return 'core';
     if (path === '/questions' || path.startsWith('/questions')) return 'questions';
     if (path === '/resources' || path.startsWith('/resources')) return 'resources';
     if (path === '/profile' || path.startsWith('/profile')) return 'profile';
@@ -88,6 +94,11 @@ export function App() {
       void pushToCloud();
     },
     [pushToCloud]
+  );
+
+  const handleToggleStudy = useCallback(
+    (key: string) => persistProgress(toggleStudyMark(loadUserProgress(), key)),
+    [persistProgress]
   );
 
   // Retry a failed sync when the connection or the tab comes back.
@@ -155,7 +166,7 @@ export function App() {
     setCurrentPage(page);
     setVisit((v) => v + 1);
 
-    // Update browser URL without reload (keeps strictly to the 3 permitted routes)
+    // Update browser URL without reload
     const targetPath = page === 'home' ? '/' : `/${page}`;
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
@@ -202,6 +213,12 @@ export function App() {
             onNavigate={handleNavigate}
           />
         )}
+
+        {/* DSA patterns (/dsa) and core subject notes (/core) */}
+        <Suspense fallback={<p className="p-10 text-center nb-muted">Loading…</p>}>
+          {currentPage === 'dsa' && <DsaView key={visit} progress={userProgress} onToggle={handleToggleStudy} />}
+          {currentPage === 'core' && <CoreView key={visit} progress={userProgress} onToggle={handleToggleStudy} />}
+        </Suspense>
 
         {/* Page 2: SQL Questions (/questions) */}
         {currentPage === 'questions' && (

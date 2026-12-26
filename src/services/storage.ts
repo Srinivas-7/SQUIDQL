@@ -1,4 +1,4 @@
-import type { UserProgress, UserProfile, ConceptMastery } from '../types';
+import type { UserProgress, UserProfile, ConceptMastery, StudyMark } from '../types';
 import { CHALLENGES, ALL_CHALLENGES } from '../data/challenges';
 
 const PROGRESS_KEY = 'sqlquest_user_progress_v1';
@@ -39,6 +39,25 @@ export function saveUserProfile(profile: UserProfile): void {
   } catch (err) {
     console.error('Failed to save profile', err);
   }
+}
+
+type StudyMarks = Record<string, StudyMark>;
+
+/** Joins two sets of marks. The most recent change to each one wins, so unticking also carries over. */
+function mergeStudyMarks(a: StudyMarks = {}, b: StudyMarks = {}): StudyMarks {
+  const merged = { ...a };
+  for (const [key, mark] of Object.entries(b)) {
+    if (!merged[key] || mark.at > merged[key].at) merged[key] = mark;
+  }
+  return merged;
+}
+
+export const isStudied = (progress: UserProgress, key: string): boolean => !!progress.studyMarks?.[key]?.done;
+
+/** Returns a copy of the progress with one DSA problem or notes topic ticked or unticked. */
+export function toggleStudyMark(progress: UserProgress, key: string): UserProgress {
+  const mark: StudyMark = { done: !isStudied(progress, key), at: new Date().toISOString() };
+  return { ...progress, studyMarks: { ...progress.studyMarks, [key]: mark } };
 }
 
 /**
@@ -126,6 +145,7 @@ export function saveUserProgress(progress: UserProgress, _deprecatedIsGuest?: bo
     inProgressQueries: { ...(progress.inProgressQueries || {}), ...(stored.inProgressQueries || {}) },
     totalXp: Math.max(progress.totalXp || 0, stored.totalXp || 0),
     bestStreak: Math.max(progress.bestStreak || 0, stored.bestStreak || 0),
+    studyMarks: mergeStudyMarks(stored.studyMarks, progress.studyMarks),
   });
 }
 
@@ -168,6 +188,7 @@ export function mergeProgress(local: UserProgress, remote?: UserProgress | null)
     totalXp: Math.max(local.totalXp || 0, remote.totalXp || 0, xpFromSolved),
     lastActiveDate: remote.lastActiveDate || local.lastActiveDate || new Date().toISOString().split('T')[0],
     lastSolvedId: remote.lastSolvedId ?? local.lastSolvedId,
+    studyMarks: mergeStudyMarks(local.studyMarks, remote.studyMarks),
   };
 }
 

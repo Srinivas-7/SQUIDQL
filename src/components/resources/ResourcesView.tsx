@@ -19,6 +19,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import type { NavPage } from '../layout/Navbar';
+import { SqlTabs } from '../layout/SqlTabs';
 
 interface ResourcesViewProps {
   initialResourceId?: string | null;
@@ -252,6 +253,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({ initialResourceId 
   return (
     <div className="flex-1 py-10 sm:py-14 nb-page">
       <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-10">
+        {onNavigate && <SqlTabs active="resources" onNavigate={onNavigate} />}
         <div className="pb-6 space-y-3" style={{ borderBottom: '1px solid var(--nb-ink)' }}>
           <div className="flex items-center gap-3">
             <span

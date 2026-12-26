@@ -153,6 +153,7 @@ export async function syncProgressToFirebase(userId: string, progress: UserProgr
         totalXp: progress.totalXp ?? 0,
         lastActiveDate: progress.lastActiveDate,
         lastSolvedId: progress.lastSolvedId ?? null,
+        studyMarks: progress.studyMarks || {},
         updatedAt: new Date().toISOString(),
       }),
       { merge: true }
@@ -200,6 +201,7 @@ export async function loadProgressFromFirebase(
         totalXp: data.totalXp || 0,
         lastActiveDate: data.lastActiveDate || new Date().toISOString().split('T')[0],
         lastSolvedId: data.lastSolvedId ?? undefined,
+        studyMarks: data.studyMarks || {},
       },
       result: { ok: true },
     };

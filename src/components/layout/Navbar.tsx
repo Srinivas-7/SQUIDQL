@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { UserProfile } from '../../types';
 import { DoodleAvatar } from '../common/DoodleAvatar';
-import { ArrowRight, BookOpen, Database, LogOut, Menu, User as UserIcon, X } from 'lucide-react';
+import { ArrowRight, Binary, BookOpen, Database, LogOut, Menu, User as UserIcon, X } from 'lucide-react';
 import './navbar.css';
 
-export type NavPage = 'home' | 'questions' | 'resources' | 'profile' | 'login';
+export type NavPage = 'home' | 'dsa' | 'questions' | 'resources' | 'core' | 'profile' | 'login';
 
 interface NavbarProps {
   currentPage: NavPage;
@@ -14,8 +14,9 @@ interface NavbarProps {
 }
 
 const LINKS: { page: NavPage; label: string; icon: typeof BookOpen }[] = [
-  { page: 'resources', label: 'Tracks', icon: BookOpen },
-  { page: 'questions', label: 'Problems', icon: Database },
+  { page: 'dsa', label: 'DSA', icon: Binary },
+  { page: 'resources', label: 'SQL', icon: Database },
+  { page: 'core', label: 'Core Subjects', icon: BookOpen },
 ];
 
 /** Floating navigation bar, shown on every page. */
@@ -38,6 +39,9 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile
     };
   }, []);
 
+  // Tracks and Problems are two tabs of the SQL section.
+  const activeLink = currentPage === 'questions' ? 'resources' : currentPage;
+
   const go = (e: React.MouseEvent, page: NavPage) => {
     e.preventDefault();
     setOpen(null);
@@ -51,7 +55,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile
       href={`/${l.page}`}
       onClick={(e) => go(e, l.page)}
       className="tn-link"
-      aria-current={currentPage === l.page ? 'page' : undefined}
+      aria-current={activeLink === l.page ? 'page' : undefined}
     >
       <l.icon size={16} strokeWidth={1.5} aria-hidden="true" />
       {l.label}
@@ -98,7 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile
 
           {open === 'mobile' && <nav className="tn-pop tn-menu md:hidden" aria-label="Menu">
             {LINKS.map((l) => (
-              <a key={l.page} href={`/${l.page}`} onClick={(e) => go(e, l.page)} aria-current={currentPage === l.page ? 'page' : undefined}>
+              <a key={l.page} href={`/${l.page}`} onClick={(e) => go(e, l.page)} aria-current={activeLink === l.page ? 'page' : undefined}>
                 <l.icon size={16} strokeWidth={1.5} aria-hidden="true" /> {l.label}
               </a>
             ))}

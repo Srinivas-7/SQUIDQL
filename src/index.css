@@ -173,7 +173,7 @@ html, body { overflow-x: clip; }
   .nb-tab:hover { color: var(--color-text-primary); background: var(--color-card-2); }
   .nb-tab-pass { color: var(--color-green); background: var(--color-pass-bg); }
   .nb-tab-fail { color: #ffffff; background: var(--color-fail-bg); }
-  .nb-tab[aria-selected='true'] { background: var(--color-card-3); color: var(--color-text-primary); }
+  .nb-tab:is([aria-selected='true'], [aria-pressed='true']) { background: var(--color-card-3); color: var(--color-text-primary); }
   .nb-tab-pass[aria-selected='true'] { border-color: var(--color-pass-stroke); }
   .nb-tab-fail[aria-selected='true'] { border-color: var(--color-fail-stroke); }
 

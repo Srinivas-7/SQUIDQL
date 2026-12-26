@@ -1,0 +1,449 @@
+# Operating system basics
+An operating system sits between programs and hardware. It shares the CPU, memory and devices, and keeps programs from harming each other. Examples: Windows, Linux, macOS, Android.
+
+## Main jobs
+- Process management and CPU scheduling
+- Memory management
+- File system
+- Devices, through drivers
+- Security and protection
+
+## Types
+| Type | Idea |
+| Batch | Similar jobs run together with no user input, e.g. payroll |
+| Multiprogramming | Many programs in memory, so the CPU is not idle during I/O |
+| Multitasking / time-sharing | Fast switching, so programs seem to run together |
+| Real-time | Must answer before a deadline, e.g. airbags |
+| Distributed | Many computers that look like one |
+
+## Kernel
+The kernel is the core of the OS and talks directly to the hardware.
+
+| Structure | Idea | Example |
+| Monolithic | All services in the kernel: fast, but one bug can crash it | Linux |
+| Microkernel | Only the essentials in the kernel: safer, more messages | MINIX, Mach |
+| Layered | Each layer uses the one below | THE |
+| Modular | Parts load when needed | Linux kernel modules |
+
+! Linux is monolithic **and** modular. Saying only one of them invites a correction.
+
+Q: What is the difference between multiprogramming, multitasking and multiprocessing?
+A: Multiprogramming keeps many programs in memory to keep the CPU busy. Multitasking switches quickly so users can use several at once. Multiprocessing uses more than one CPU or core.
+Q: What does real-time mean? Is it the same as fast?
+A: It means predictable, not just fast. A hard real-time system fails if it misses a deadline; a soft one only gets worse.
+
+# User mode, kernel mode and system calls
+- **User mode**: apps run here with limited rights.
+- **Kernel mode**: the OS runs here with full access to hardware.
+
+A **system call** is how a program asks the kernel to do something it cannot do itself, such as reading a file.
+
+## What happens
+1. The program calls a library function, such as `read()`.
+2. A special instruction (a trap) switches the CPU to kernel mode.
+3. The kernel checks the request and does the work.
+4. The CPU returns to user mode with the result.
+
+| Kind | Linux | Windows |
+| Process | fork, execve, exit | CreateProcess, ExitProcess |
+| File | open, read, write | CreateFile, ReadFile |
+| Device | ioctl | SetConsoleMode |
+| Information | getpid, uname | GetSystemInfo |
+| Communication | pipe, shmget, socket | CreatePipe |
+
+! A mode switch is not a context switch. A system call changes the mode but often stays in the same process.
+
+Q: What do fork() and exec() do?
+A: `fork` makes a copy of the current process. It returns 0 in the child and the child's id in the parent. `exec` replaces the program in the current process with a new one. A shell uses both to run a command.
+Q: How many processes exist after calling fork() three times in a row?
+A: Eight: each call doubles the count, so 2³, which is 7 new ones plus the original.
+
+# Processes
+A **program** is a file on disk. A **process** is that program running, with its own memory and state. One program can have many processes.
+
+## In memory
+- **Text**: the code
+- **Data**: global variables
+- **Heap**: memory you ask for while running
+- **Stack**: function calls and local variables
+
+## Process control block (PCB)
+The kernel keeps one per process: id, state, program counter, registers, memory limits and open files. The process table lists them all.
+
+## States
+New → Ready → Running → Terminated. A running process goes to **Waiting** for I/O, then back to **Ready** (not straight to Running). It also goes back to Ready when its time is up. A process can be **suspended** to disk to free memory.
+
+## Context switch
+The kernel saves the registers of one process in its PCB and loads another's. It is pure overhead: no user work is done, and caches must warm up again.
+
+! Two extra terms often asked: a **zombie** has finished but its parent has not read its exit status; an **orphan** is still running but its parent has ended, so init adopts it.
+
+Q: Why is a context switch expensive?
+A: Saving registers is the small part. Changing the address space makes the TLB and CPU caches less useful, so the next process runs slowly at first.
+Q: What is the difference between a CPU-bound and an I/O-bound process?
+A: CPU-bound work computes most of the time, like video encoding. I/O-bound work mostly waits, like a web server. Schedulers favour I/O-bound work to stay responsive.
+
+# Threads
+A thread is the smallest unit that runs on a CPU. Threads of one process share its memory.
+
+| Shared | Own |
+| Code | Stack |
+| Global data and heap | Registers |
+| Open files | Program counter and thread id |
+
+| | Process | Thread |
+| Memory | Separate | Shared |
+| Create and switch | Slower | Faster |
+| Communicate | Needs IPC | Directly, but needs locks |
+| One crashes | Others usually fine | Can end the whole process |
+
+## User and kernel threads
+| | User-level | Kernel-level |
+| Managed by | A library | The OS |
+| Switching | Very fast | Slower |
+| One blocks | Can block all of them | Only that one waits |
+| Many cores | No, on their own | Yes |
+
+Mapping models: many-to-one, one-to-one (Linux and Windows) and many-to-many.
+
+! **Concurrency** is dealing with many things at once, possible on one core. **Parallelism** is doing them at the same instant, which needs more cores.
+
+Q: When would you choose processes over threads?
+A: When isolation matters more than speed. Chrome runs sites in separate processes so one crash or attack does not reach the rest.
+Q: Why use a thread pool?
+A: Creating threads costs time and memory. A pool reuses a fixed number and stops the system from being flooded.
+
+# CPU scheduling
+The scheduler picks which ready process runs next. Aims: keep the CPU busy, finish more work, and cut waiting and response time.
+
+- **Non-preemptive**: a process keeps the CPU until it ends or waits.
+- **Preemptive**: the OS can take the CPU back.
+
+## Three schedulers
+| Scheduler | Job |
+| Long-term | Chooses which jobs enter memory |
+| Medium-term | Swaps processes out and in |
+| Short-term | Chooses who gets the CPU, very often |
+
+The **dispatcher** then does the switch to the chosen process.
+
+## Formulas
+- Turnaround time = completion time - arrival time
+- Waiting time = turnaround time - burst time
+- Response time = first time on the CPU - arrival time
+
+## Algorithms
+| Algorithm | Good | Bad |
+| FCFS | Simple | Convoy effect: short jobs wait behind a long one |
+| SJF | Lowest average waiting time | Needs burst times; long jobs can starve |
+| SRTF | Preemptive SJF, even lower waiting | More switches; starvation |
+| Round robin | Fair, good response | Depends on the time slice |
+| Priority | Important work first | Low priority can starve; fix with aging |
+| Multilevel queue | Separate queues per type | Processes cannot change queue |
+| Multilevel feedback | Processes move between queues | Hard to tune |
+
+! Round robin slice: too small wastes time on switching, too large turns it into FCFS.
+
+Q: What is the convoy effect?
+A: In FCFS, one long CPU job holds up many short ones, so average waiting time rises and devices sit idle.
+Q: What is starvation and how do you fix it?
+A: A process never gets its turn because others keep going first. Aging fixes it by raising priority the longer a process waits.
+Q: What does Linux use?
+A: A fair scheduler: CFS for many years, replaced by EEVDF from kernel 6.6. Both share CPU time fairly by weight.
+
+# Scheduling worked example
+Four processes, run through each algorithm. Work them out on paper first, then compare.
+
+| Process | Arrival | Burst |
+| P1 | 0 | 8 |
+| P2 | 1 | 4 |
+| P3 | 2 | 2 |
+| P4 | 3 | 1 |
+
+## FCFS
+`P1 0-8 | P2 8-12 | P3 12-14 | P4 14-15`
+| Process | Completion | Turnaround | Waiting | Response |
+| P1 | 8 | 8 | 0 | 0 |
+| P2 | 12 | 11 | 7 | 7 |
+| P3 | 14 | 12 | 10 | 10 |
+| P4 | 15 | 12 | 11 | 11 |
+| Average | 12.25 | 10.75 | 7 | 7 |
+
+## SJF (non-preemptive)
+`P1 0-8 | P4 8-9 | P3 9-11 | P2 11-15`
+| Process | Completion | Turnaround | Waiting | Response |
+| P1 | 8 | 8 | 0 | 0 |
+| P2 | 15 | 14 | 10 | 10 |
+| P3 | 11 | 9 | 7 | 7 |
+| P4 | 9 | 6 | 5 | 5 |
+| Average | 10.75 | 9.25 | 5.5 | 5.5 |
+
+## SRTF
+`P1 0-1 | P2 1-2 | P3 2-4 | P4 4-5 | P2 5-8 | P1 8-15`
+| Process | Completion | Turnaround | Waiting | Response |
+| P1 | 15 | 15 | 7 | 0 |
+| P2 | 8 | 7 | 3 | 0 |
+| P3 | 4 | 2 | 0 | 0 |
+| P4 | 5 | 2 | 1 | 1 |
+| Average | 8 | 6.5 | 2.75 | 0.25 |
+
+## Round robin, time slice 2
+`P1 0-2 | P2 2-4 | P3 4-6 | P1 6-8 | P4 8-9 | P2 9-11 | P1 11-15`
+| Process | Completion | Turnaround | Waiting | Response |
+| P1 | 15 | 15 | 7 | 0 |
+| P2 | 11 | 10 | 6 | 1 |
+| P3 | 6 | 4 | 2 | 2 |
+| P4 | 9 | 6 | 5 | 5 |
+| Average | 10.25 | 8.75 | 5 | 2 |
+
+! In non-preemptive algorithms, response time always equals waiting time. Use it to check your table. For round robin, state your rule for ties: here a new arrival joins the queue before the process whose slice just ended.
+
+# Synchronisation
+When processes or threads share data, the result can depend on who runs first. That is a **race condition**. The code that touches the shared data is the **critical section**.
+
+## A correct solution needs
+- **Mutual exclusion**: only one inside at a time.
+- **Progress**: if nobody is inside, someone who wants in gets in.
+- **Bounded waiting**: nobody waits forever.
+
+## Tools
+| Tool | Idea |
+| Peterson's algorithm | Software only, for two processes (flag + turn) |
+| Bakery algorithm | Take a number; the lowest goes first |
+| Test-and-set, compare-and-swap | Atomic CPU instructions |
+| Spinlock | Keep checking; good for very short waits on many cores |
+| Mutex | A lock with an owner; others sleep |
+| Semaphore | A counter with wait and signal |
+| Monitor | A class whose methods run one at a time, with condition variables |
+
+## Semaphore
+- `wait()` lowers the counter, and blocks if nothing is available.
+- `signal()` raises it and wakes one waiter.
+- **Binary** has values 0 and 1. **Counting** fits N equal resources, such as 5 printers.
+
+! Always wait on a condition variable inside a `while` loop, not an `if`. A thread can wake up when the condition is not true.
+
+Q: What is the difference between a mutex and a binary semaphore?
+A: A mutex has an owner: only the thread that locked it may unlock it. A semaphore has no owner, so one thread can signal another. Use a mutex to protect data and a semaphore to signal or count.
+Q: Why is count++ not safe with two threads?
+A: It is three steps: read, add, write. Two threads can read the same value, and one update is lost. Use a lock or an atomic type.
+Q: What is priority inversion?
+A: A low-priority task holds a lock a high-priority task needs, while a medium task keeps the low one from running. Priority inheritance fixes it by raising the lock holder's priority.
+
+# Classic synchronisation problems
+## Producer and consumer
+A producer fills a buffer of size N and a consumer empties it. Use `mutex = 1`, `empty = N`, `full = 0`.
+
+```text
+Producer                 Consumer
+wait(empty)              wait(full)
+wait(mutex)              wait(mutex)
+  add item                 take item
+signal(mutex)            signal(mutex)
+signal(full)             signal(empty)
+```
+
+If you swap the two waits, a producer can hold the mutex while the buffer is full, and nobody can continue.
+
+## Dining philosophers
+Five people share five forks, and each needs two. If all pick up the left fork first, everyone waits forever. Fixes:
+- One person picks up the right fork first, which breaks the circle.
+- Allow at most four at the table.
+- Pick up both forks only if both are free.
+
+## Readers and writers
+Many can read together, but a writer needs to be alone. The first reader locks out writers and the last reader lets them in. Reader priority can starve writers; a fair queue avoids that.
+
+! Interviewers may ask you to code producer and consumer. In Java, mention `BlockingQueue` first, then show the version with `wait` and `notifyAll`.
+
+Q: Where does producer-consumer appear in real systems?
+A: Message queues such as Kafka, print spoolers, logging and thread pools.
+
+# Deadlock
+Each process holds something another one needs, so all of them wait forever.
+
+## Four conditions, all needed
+1. **Mutual exclusion**: the resource cannot be shared.
+2. **Hold and wait**: holding one while waiting for another.
+3. **No preemption**: it cannot be taken away.
+4. **Circular wait**: a closed chain of waiting.
+
+## Resource allocation graph
+P → R means a request; R → P means it is assigned. With one instance per resource, a cycle means deadlock. With several instances, a cycle only means it is possible.
+
+## Four ways to handle it
+| Way | How | Cost |
+| Prevention | Break one condition, e.g. always lock in the same order | Lower use of resources |
+| Avoidance | Banker's algorithm; stay in a safe state | Must know maximum needs |
+| Detection and recovery | Find it, then kill or roll back | Work is lost |
+| Ignore (ostrich) | Reboot if it happens | Fine when very rare |
+
+## Banker's algorithm
+`Need = Max - Allocation`
+1. Set Work = Available and mark every process unfinished.
+2. Find an unfinished process whose Need ≤ Work.
+3. Let it finish: Work = Work + its Allocation.
+4. Repeat. If all can finish, the state is **safe**.
+
+For a new request, pretend to grant it and run this check. If the result is unsafe, make the process wait.
+
+! An unsafe state is not a deadlock. It means a deadlock could happen.
+
+Q: How do you avoid deadlock in your own code?
+A: Take locks in one fixed order everywhere, hold them briefly, use a timeout such as `tryLock`, and avoid calling unknown code while holding a lock.
+Q: What is the difference between deadlock, livelock and starvation?
+A: Deadlock: everyone is blocked. Livelock: they keep reacting to each other but make no progress. Starvation: the system works, but one process never gets its turn.
+
+# Inter-process communication
+Processes have separate memory, so they need a way to exchange data.
+
+| Method | Idea | Use |
+| Shared memory | Both map the same memory; fastest, needs locks | Video, large data |
+| Message passing | Send and receive through the kernel | Safer, works across machines |
+| Pipe | One-way, usually parent and child | `ls | grep txt` in a shell |
+| Named pipe (FIFO) | A pipe with a name, for unrelated processes | Local tools |
+| Message queue | Messages wait in a queue | Task queues |
+| Socket | Two-way, also over a network | Web servers, chat |
+| Signal | A small notice such as "please stop" | SIGTERM, Ctrl+C |
+
+! SIGTERM asks a process to stop and can be handled. **SIGKILL** and **SIGSTOP** cannot be caught or ignored.
+
+Q: Why is shared memory faster than message passing?
+A: After setup, data is read and written directly. Message passing copies data into the kernel and out again, with system calls each time.
+
+# Memory management
+The OS gives memory to processes, takes it back, and keeps them apart.
+
+Hierarchy, fastest to slowest: registers → cache → RAM → SSD or disk. Faster memory is smaller and costs more.
+
+## Logical and physical address
+A program uses **logical** (virtual) addresses. The **MMU**, a piece of hardware, turns them into **physical** addresses in RAM and blocks access outside the process.
+
+## Fragmentation
+| | Internal | External |
+| Where | Inside a block | Between blocks |
+| Example | 8 KB given, 6 KB used | 100 MB free in small pieces |
+| Fix | Smaller or variable blocks | Paging or compaction |
+
+## Contiguous allocation
+- **Fixed partitions** cause internal fragmentation.
+- **Variable partitions** cause external fragmentation.
+
+| Method | Picks |
+| First fit | The first hole that is big enough |
+| Next fit | Like first fit, from the last position |
+| Best fit | The smallest hole that fits |
+| Worst fit | The largest hole |
+
+**Compaction** moves blocks together to make one large hole. It is slow.
+
+Q: Does paging remove all fragmentation?
+A: No. It removes external fragmentation, but the last page of a process is often partly empty, which is internal fragmentation. Many notes say paging removes both, so be careful.
+
+# Paging, segmentation and TLB
+## Paging
+Memory is cut into fixed **frames** and a process into **pages** of the same size. The **page table** says which frame holds each page. An address is a page number plus an offset.
+
+| Kind | Idea | Cost |
+| Multilevel | A page table of page tables; saves memory | More lookups |
+| Inverted | One table for all of RAM | Slower search |
+
+## Segmentation
+The process is cut by meaning: code, stack, heap, data. Each has a base and a limit. It fits how programs are built and is easy to share, but causes external fragmentation. Segmented paging splits each segment into pages.
+
+## TLB
+A page table lookup costs an extra memory access. The **TLB** is a small, very fast cache of recent translations.
+- **Hit**: the address is known at once.
+- **Miss**: read the page table, then store the entry in the TLB.
+
+! Know this formula with one page-table level: average time = hit rate × (TLB + memory) + miss rate × (TLB + 2 × memory).
+
+Q: What is the average access time with TLB 10 ns, memory 100 ns and an 80% hit rate?
+A: 0.8 × 110 + 0.2 × 210 = 88 + 42 = 130 ns.
+Q: Page size is 4 KB. How many offset bits?
+A: 12, because 2¹² = 4096. With 32-bit addresses, the other 20 bits are the page number.
+
+# Virtual memory and page replacement
+Virtual memory lets a program use more memory than there is RAM. Only the needed pages stay in RAM; the rest wait on disk.
+
+## Demand paging and page faults
+1. The process touches a page that is not in RAM.
+2. The MMU raises a **page fault** and the OS takes over.
+3. The OS checks that the address is valid, or ends the process (segmentation fault).
+4. It finds a free frame, or evicts a page. A changed page is written to disk first.
+5. It loads the page, updates the page table and runs the instruction again.
+
+## Which page to remove
+| Algorithm | Removes | Notes |
+| FIFO | The oldest | Simple; can suffer Belady's anomaly |
+| LRU | Not used for the longest time | Good, but exact tracking is costly |
+| Optimal | Not needed for the longest time ahead | Impossible in practice; used to compare |
+| LIFO, random | The newest, or any | Rarely used |
+
+**Belady's anomaly**: with FIFO, adding frames can cause *more* page faults. LRU and optimal never do this.
+
+## Thrashing
+Too many processes with too little RAM spend their time moving pages. **CPU use drops**, and the OS may add even more processes and make it worse. Fixes: run fewer processes, give each its working set, or add RAM.
+
+! Some notes say CPU use is high during thrashing. The right answer is that it **falls**, because processes are waiting for the disk.
+
+Q: How would you build an LRU cache?
+A: A hash map plus a doubly linked list, for O(1) get and put. It is also in the DSA tab. Real systems use cheaper approximations such as the clock algorithm.
+Q: What is copy-on-write?
+A: After `fork`, parent and child share the same pages, marked read-only. A page is copied only when one of them writes to it. That makes fork fast.
+
+# File systems
+A file system organises data on storage. Examples: NTFS, ext4, FAT32.
+
+## Terms
+- **Metadata**: size, times, owner, permissions.
+- **Inode** (Unix): holds a file's metadata and block pointers, but **not its name**. The name lives in the directory.
+- **File descriptor**: a number a process uses for an open file.
+- **Mounting**: attaching a file system to a folder.
+
+## Access and directories
+Access can be sequential (one after another), direct (jump to a block) or indexed. Directories can be single-level, two-level (one per user), a tree, or an acyclic graph that allows shared files.
+
+## How blocks are given to files
+| | Contiguous | Linked | Indexed |
+| Direct access | Fast | Slow | Fast |
+| External fragmentation | Yes | No | No |
+| Growing a file | Hard | Easy | Easy |
+| Extra space | None | A pointer per block | An index block |
+
+Free space is tracked with a **bitmap**, a linked free list, grouping or counting.
+
+Unix layout: boot block, superblock (facts about the file system), inode table, data blocks.
+
+! Hard link or soft link is a popular question. A hard link is another name for the same inode; a soft link is a small file that holds a path and breaks if the target is removed.
+
+Q: You delete a large file but disk space does not come back. Why?
+A: A process still has it open. The blocks are freed only when the link count is zero and no process holds it.
+
+# Disk scheduling
+A hard disk has platters, tracks, sectors and a moving head.
+
+`Access time = seek time + rotational delay + transfer time`
+
+Seek time, moving the head, is usually the largest part, so algorithms reduce head movement.
+
+## Example: head at 50, moving right, disk 0-199
+Requests: 82, 170, 43, 140, 24, 16, 190
+
+| Algorithm | Order | Total movement |
+| FCFS | 82, 170, 43, 140, 24, 16, 190 | 642 |
+| SSTF | 43, 24, 16, 82, 140, 170, 190 | 208 |
+| SCAN | 82, 140, 170, 190, (199), 43, 24, 16 | 332 |
+| C-SCAN | 82, 140, 170, 190, (199), (0), 16, 24, 43 | 391 |
+| LOOK | 82, 140, 170, 190, 43, 24, 16 | 314 |
+| C-LOOK | 82, 140, 170, 190, 16, 24, 43 | 341 |
+
+- **SSTF** goes to the nearest request; far ones can starve.
+- **SCAN** goes to the end of the disk, then turns back, like a lift.
+- **C-SCAN** serves one direction only, then jumps to the start. Waiting is more even.
+- **LOOK** and **C-LOOK** turn at the last request, not at the end of the disk.
+
+! SSDs have no moving head, so seek order hardly matters there. Say this to show you know current hardware.
+
+Q: What is the real difference between SCAN and LOOK?
+A: SCAN moves to the physical end of the disk even with no requests there. LOOK turns back at the last request.

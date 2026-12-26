@@ -1,0 +1,89 @@
+/* Core subject notes and quiz. */
+
+.nt-layout { display: grid; gap: 28px; }
+@media (min-width: 1024px) {
+  .nt-layout { grid-template-columns: 240px minmax(0, 46rem); gap: 48px; align-items: start; }
+}
+
+/* Topic list */
+.nt-toc { position: sticky; top: var(--nav-space); max-height: calc(100dvh - var(--nav-space) - 24px); overflow-y: auto; }
+.nt-toc button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-tertiary);
+  text-align: left;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+.nt-toc button:hover { background: var(--color-card-2); color: var(--color-text-primary); }
+.nt-toc button[aria-current] { background: var(--color-card-3); color: var(--color-text-primary); }
+.nt-toc svg { flex: none; color: var(--color-green); }
+
+/* Note text */
+.nt-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; color: var(--color-text-secondary); font-size: 15px; line-height: 1.65; }
+.nt-body h3 { margin-top: 14px; color: var(--color-text-primary); font-size: 17px; line-height: 1.4; }
+.nt-body :is(ul, ol) { display: grid; gap: 6px; padding-left: 20px; }
+.nt-body ul { list-style: disc; }
+.nt-body ol { list-style: decimal; }
+.nt-body li::marker { color: var(--color-text-quaternary); }
+.nt-body strong { color: var(--color-text-primary); font-weight: 600; }
+:is(.nt-body, .nt-qa) code { padding: 1px 5px; border-radius: 4px; background: var(--color-card-3); color: var(--color-text-primary); font-family: var(--font-code); font-size: 0.86em; overflow-wrap: anywhere; }
+.nt-body pre {
+  padding: 16px;
+  overflow-x: auto;
+  border: 1px solid var(--color-stroke-default);
+  border-radius: var(--radius-md);
+  background: var(--color-card-1);
+  color: var(--color-text-primary);
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 1.6;
+  tab-size: 4;
+}
+
+.nt-table { overflow-x: auto; border: 1px solid var(--color-stroke-default); border-radius: var(--radius-md); }
+.nt-table table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; text-align: left; }
+.nt-table :is(th, td) { min-width: 88px; padding: 9px 14px; vertical-align: top; }
+.nt-table th { background: var(--color-card-3); color: var(--color-text-primary); font-weight: 500; }
+.nt-table td { border-top: 1px solid var(--color-stroke-light); }
+.nt-table td:first-child { color: var(--color-text-primary); }
+
+.nt-tip { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--radius-md); background: var(--color-warn-bg); color: var(--color-yellow-soft); }
+.nt-tip svg { flex: none; margin-top: 4px; color: var(--color-warn-text); }
+.nt-tip b { display: block; color: var(--color-warn-text); font-size: 13px; font-weight: 500; }
+.nt-tip strong { color: #ffffff; }
+.nt-tip code { background: rgba(0, 0, 0, 0.3); }
+
+/* Questions */
+.nt-qa details + details { border-top: 1px solid var(--color-stroke-light); }
+.nt-qa summary { display: flex; align-items: flex-start; gap: 10px; padding: 14px 18px; cursor: pointer; list-style: none; font-size: 15px; line-height: 1.5; }
+.nt-qa summary::-webkit-details-marker { display: none; }
+.nt-qa summary:hover { background: var(--color-card-2); }
+.nt-qa summary svg { flex: none; margin-top: 3px; color: var(--color-text-tertiary); transition: transform 0.15s var(--ease); }
+.nt-qa details[open] summary svg { transform: rotate(90deg); }
+.nt-qa p { padding: 0 18px 16px 44px; color: var(--color-text-secondary); font-size: 15px; line-height: 1.65; }
+
+/* Quiz */
+.nt-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-stroke-default);
+  border-radius: var(--radius-md);
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.5;
+  transition: background-color 0.15s var(--ease);
+}
+.nt-option:hover:not(:disabled) { background: var(--color-card-3); }
+.nt-option svg { flex: none; }
+.nt-option.is-right { border-color: var(--color-pass-stroke); background: var(--color-pass-bg); }
+.nt-option.is-wrong { border-color: var(--color-fail-stroke); background: var(--color-fail-bg); }

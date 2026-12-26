@@ -1,0 +1,1289 @@
+[
+ {
+  "section": "Introduction",
+  "q": "What is the primary function of an Operating System?",
+  "options": [
+   "Store user data",
+   "Act as an interface between user and hardware",
+   "Perform calculations",
+   "Provide internet access"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Introduction",
+  "q": "Which of the following is a type of real-time system?",
+  "options": [
+   "Windows 10",
+   "MS-DOS",
+   "Airbag deployment system",
+   "Android"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Introduction",
+  "q": "In which mode does the OS have full access to hardware?",
+  "options": [
+   "User Mode",
+   "Safe Mode",
+   "Kernel Mode",
+   "BIOS Mode"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Introduction",
+  "q": "A batch processing OS is best suited for:",
+  "options": [
+   "Gaming",
+   "Real-time response",
+   "Processing payrolls",
+   "Video calling"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Introduction",
+  "q": "What is multiprogramming?",
+  "options": [
+   "Running programs in sequence",
+   "Running many programs with only one in memory",
+   "Keeping multiple programs in memory to utilize CPU efficiently",
+   "Running only one program at a time"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Introduction",
+  "q": "A single process OS can?",
+  "options": [
+   "Run multiple applications",
+   "Only run one program at a time",
+   "Schedule tasks concurrently",
+   "Support real-time applications"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Introduction",
+  "q": "Multitasking allows a user to?",
+  "options": [
+   "Switch between OSes",
+   "Run multiple programs at once",
+   "Use the OS without memory",
+   "Access admin features"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Introduction",
+  "q": "Which OS structure runs everything in a single large kernel?",
+  "options": [
+   "Microkernel",
+   "Modular",
+   "Monolithic",
+   "Layered"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Introduction",
+  "q": "Distributed systems are designed to?",
+  "options": [
+   "Operate on a single device",
+   "Manage databases",
+   "Coordinate multiple machines as one system",
+   "Replace cloud computing"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Introduction",
+  "q": "What does a microkernel do differently than a monolithic kernel?",
+  "options": [
+   "Runs everything in one block",
+   "Provides all services in kernel mode",
+   "Runs minimal services in kernel mode",
+   "Doesn’t use memory"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Introduction",
+  "q": "In which mode do applications typically run?",
+  "options": [
+   "Admin Mode",
+   "Kernel Mode",
+   "Safe Mode",
+   "User Mode"
+  ],
+  "answer": 3
+ },
+ {
+  "section": "Introduction",
+  "q": "Which OS type is best for controlling industrial robots?",
+  "options": [
+   "Batch OS",
+   "Time-sharing OS",
+   "Real-Time OS",
+   "Multiprogramming OS"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Introduction",
+  "q": "An operating system that switches rapidly between tasks is?",
+  "options": [
+   "Batch processing",
+   "Single user",
+   "Time-sharing",
+   "Real-time"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Introduction",
+  "q": "APIs in OS are used to?",
+  "options": [
+   "Store data",
+   "Develop UI",
+   "Access hardware directly",
+   "Allow programs to use OS services"
+  ],
+  "answer": 3
+ },
+ {
+  "section": "Process management",
+  "q": "What is the primary difference between a process and a program?",
+  "options": [
+   "A process is stored on disk, while a program runs in memory",
+   "A program is an active entity, while a process is a passive entity",
+   "A program is a passive entity, while a process is an active entity",
+   "Both are active entities"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Process management",
+  "q": "Which of the following best describes a process in an Operating System?",
+  "options": [
+   "A system call made by the OS",
+   "A static sequence of instructions",
+   "An executing instance of a program",
+   "A hardware-level operation"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Process management",
+  "q": "Which of the following is not a part of the Process Control Block (PCB)?",
+  "options": [
+   "CPU registers",
+   "Program counter",
+   "Stack pointer",
+   "Instruction Set Architecture (ISA)"
+  ],
+  "answer": 3
+ },
+ {
+  "section": "Process management",
+  "q": "When a context switch occurs, what happens to the PCB of the currently running process?",
+  "options": [
+   "It is deleted",
+   "It is updated and stored",
+   "It is moved to user space",
+   "It is flushed from memory"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Process management",
+  "q": "What is the correct sequence of process states in its lifecycle?",
+  "options": [
+   "Ready → Running → Terminated → Waiting",
+   "New → Ready → Running → Waiting → Terminated",
+   "Running → New → Waiting → Terminated",
+   "Ready → Waiting → Running → Terminated"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Process management",
+  "q": "A process is in the waiting state when:",
+  "options": [
+   "It is waiting to be assigned to the CPU",
+   "It is executing",
+   "It is waiting for I/O operation to complete",
+   "It is being terminated"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Process management",
+  "q": "Which component is unique to each thread and not shared?",
+  "options": [
+   "Code section",
+   "Data segment",
+   "Open files",
+   "Stack"
+  ],
+  "answer": 3
+ },
+ {
+  "section": "Process management",
+  "q": "Which of the following statements is true about threads vs processes?",
+  "options": [
+   "Context switching between threads is more expensive than between processes",
+   "Threads do not support parallelism",
+   "Threads are lighter and share the same memory space",
+   "Processes are preferred over threads for concurrent tasks"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Process management",
+  "q": "What is one advantage of user-level threads over kernel-level threads?",
+  "options": [
+   "Better CPU utilization",
+   "Kernel handles scheduling",
+   "Faster context switching",
+   "Direct access to hardware"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Process management",
+  "q": "In kernel-level threads, the thread management is done by:",
+  "options": [
+   "Application developer",
+   "Operating System",
+   "Compiler",
+   "Virtual machine"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Process management",
+  "q": "Which multithreading model maps many user threads to one kernel thread?",
+  "options": [
+   "One-to-One",
+   "Many-to-Many",
+   "Many-to-One",
+   "Two-Level Model"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Process management",
+  "q": "Which multithreading model allows the OS to create a sufficient number of kernel threads based on demand from user threads?",
+  "options": [
+   "Many-to-One",
+   "One-to-One",
+   "Many-to-Many",
+   "Two-to-One"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Process management",
+  "q": "Context switching is:",
+  "options": [
+   "Creating a new process",
+   "Saving and loading process state during a switch",
+   "Deleting an existing thread",
+   "Running two processes simultaneously"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Process management",
+  "q": "A CPU-bound process:",
+  "options": [
+   "Spends most of its time doing I/O operations",
+   "Requires minimal CPU and more I/O",
+   "Frequently yields the CPU",
+   "Spends most of its time performing computations"
+  ],
+  "answer": 3
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "Which of the following determines the next process to be executed on the CPU?",
+  "options": [
+   "Long-term scheduler",
+   "Short-term scheduler",
+   "Dispatcher",
+   "Medium-term scheduler"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "Which of the following is true about CPU-bound processes?",
+  "options": [
+   "Spend most of the time waiting for I/O",
+   "Always have higher priority",
+   "Perform most of their operations using the CPU",
+   "Require minimal CPU usage"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "Which component gives control of the CPU to the process selected by the scheduler?",
+  "options": [
+   "Long-term scheduler",
+   "Dispatcher",
+   "CPU controller",
+   "Ready queue"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "Which scheduling algorithm may lead to the convoy effect?",
+  "options": [
+   "First-Come, First-Served",
+   "Shortest Job First",
+   "Round Robin",
+   "Priority Scheduling"
+  ],
+  "answer": 0
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "Which algorithm gives the minimum average waiting time if all burst times are known?",
+  "options": [
+   "FCFS",
+   "Shortest Job First",
+   "Round Robin",
+   "Priority Scheduling"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "In Round Robin, if the time quantum is too small, it leads to:",
+  "options": [
+   "Convoy effect",
+   "Process starvation",
+   "High context switching overhead",
+   "Better performance"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "Which algorithm is preemptive and selects the process with the least remaining burst time?",
+  "options": [
+   "FCFS",
+   "SJF",
+   "Shortest Remaining Time First (SRTF)",
+   "Round Robin"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "Which scheduling algorithm may cause starvation for low-priority processes?",
+  "options": [
+   "FCFS",
+   "Round Robin",
+   "Priority Scheduling",
+   "SJF"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "The scheduler that decides which job to admit into the system is called:",
+  "options": [
+   "Long-term scheduler",
+   "Short-term scheduler",
+   "Medium-term scheduler",
+   "Dispatcher"
+  ],
+  "answer": 0
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "Which queue stores processes that are waiting to be assigned to the CPU?",
+  "options": [
+   "Job Queue",
+   "Ready Queue",
+   "Waiting Queue",
+   "Device Queue"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "Processes waiting for I/O are placed in the:",
+  "options": [
+   "Ready Queue",
+   "Waiting Queue",
+   "Swapped Queue",
+   "CPU Queue"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "Which scheduler may suspend and swap out processes to manage memory?",
+  "options": [
+   "Long-term",
+   "Medium-term",
+   "Short-term",
+   "I/O scheduler"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "In Multilevel Feedback Queue, processes can:",
+  "options": [
+   "Only run in one fixed queue",
+   "Not change priority",
+   "Move between queues based on behavior",
+   "Only run once"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "Which scheduling algorithm is best for time-sharing systems?",
+  "options": [
+   "FCFS",
+   "Round Robin",
+   "SJF",
+   "Priority Scheduling"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "A major disadvantage of SJF is:",
+  "options": [
+   "High overhead",
+   "Starvation of longer processes",
+   "Low CPU utilization",
+   "Low throughput"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "A Gantt chart is used to show:",
+  "options": [
+   "Memory allocation",
+   "I/O operations",
+   "Process execution order over time",
+   "Cache usage"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "Which of the following is NOT a CPU scheduling criterion?",
+  "options": [
+   "Turnaround time",
+   "CPU utilization",
+   "Throughput",
+   "Disk space"
+  ],
+  "answer": 3
+ },
+ {
+  "section": "CPU scheduling",
+  "q": "Aging in scheduling is used to:",
+  "options": [
+   "Refresh old processes",
+   "Prevent starvation",
+   "Increase time quantum",
+   "Remove finished jobs"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Process synchronization",
+  "q": "What is the main purpose of process synchronization in an operating system?",
+  "options": [
+   "To increase memory size",
+   "To avoid deadlocks",
+   "To ensure correct sequence of execution when processes share resources",
+   "To reduce context switch time"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Process synchronization",
+  "q": "Which of the following describes a race condition?",
+  "options": [
+   "Two processes access different resources simultaneously",
+   "A situation where concurrent access to shared data leads to unpredictable results depending on timing.",
+   "A deadlock due to two processes waiting for each other",
+   "A starvation scenario where one process never gets CPU time"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Process synchronization",
+  "q": "In process synchronization, the Critical Section is:",
+  "options": [
+   "The part of the OS code that handles system calls",
+   "The segment where shared resources are accessed",
+   "The waiting queue of the process",
+   "The code segment responsible for I/O operations"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Process synchronization",
+  "q": "Which of the following is not a condition for a solution to the Critical Section Problem?",
+  "options": [
+   "Mutual Exclusion",
+   "Deadlock Prevention",
+   "Progress",
+   "Bounded Waiting"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Process synchronization",
+  "q": "Peterson’s Solution works for how many processes?",
+  "options": [
+   "Only one",
+   "Two",
+   "Any number of processes",
+   "Exactly four"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Process synchronization",
+  "q": "The Bakery Algorithm is mainly designed to:",
+  "options": [
+   "Eliminate starvation in CPU scheduling",
+   "Implement non-preemptive scheduling",
+   "Ensure fair access to the critical section",
+   "Detect and recover from deadlock"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Process synchronization",
+  "q": "A binary semaphore can have how many possible values?",
+  "options": [
+   "Any non-negative integer",
+   "0 and 1",
+   "1 and 2",
+   "0 and -1"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Process synchronization",
+  "q": "What distinguishes a counting semaphore from a binary semaphore?",
+  "options": [
+   "Binary semaphore allows multiple processes; counting allows only one",
+   "Counting semaphore uses only 0 and 1",
+   "Counting semaphore allows multiple instances of a resource",
+   "Binary semaphore is implemented using mutex"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Process synchronization",
+  "q": "The Test-and-Set instruction is used to:",
+  "options": [
+   "Enable interrupt handling",
+   "Avoid deadlocks",
+   "Set a flag to true and return its old value",
+   "Schedule CPU for I/O bound processes"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Process synchronization",
+  "q": "In the Producer-Consumer problem, the shared buffer is used to:",
+  "options": [
+   "Store OS logs",
+   "Communicate between kernel and hardware",
+   "Synchronize output to printer",
+   "Pass data between two processes using shared memory"
+  ],
+  "answer": 3
+ },
+ {
+  "section": "Process synchronization",
+  "q": "What is the role of a mutex in synchronization?",
+  "options": [
+   "Used only for file protection",
+   "Ensures exclusive access to shared resources",
+   "Used to count waiting processes",
+   "Terminates processes after execution"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Process synchronization",
+  "q": "A spinlock is most suitable when:",
+  "options": [
+   "Processes wait for a very long time",
+   "Lock is expected to be held briefly",
+   "Context switch overhead is negligible",
+   "Multithreading is not supported"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Process synchronization",
+  "q": "A monitor in operating systems is:",
+  "options": [
+   "A physical device to watch processes",
+   "A low-level hardware synchronization tool",
+   "A high-level synchronization construct that provides mutual exclusion and condition synchronization",
+   "Used only in single-threaded environments"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Process synchronization",
+  "q": "What is the purpose of a condition variable inside a monitor?",
+  "options": [
+   "To lock critical sections",
+   "To keep track of CPU-bound processes",
+   "To block a process until a certain condition is true",
+   "To switch the process to kernel mode"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Deadlock",
+  "q": "Which of the following best defines a deadlock in an operating system?",
+  "options": [
+   "A condition where a process uses excessive CPU time",
+   "A set of processes are waiting for each other indefinitely for resources",
+   "When all system resources are used simultaneously",
+   "When a process completes execution without releasing resources"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Deadlock",
+  "q": "Which of the following is not one of the necessary conditions for deadlock to occur?",
+  "options": [
+   "Mutual Exclusion",
+   "Preemption",
+   "Hold and Wait",
+   "Circular Wait"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Deadlock",
+  "q": "In the Hold and Wait condition for deadlock, a process:",
+  "options": [
+   "Must request all resources at once",
+   "Is preempted from all held resources",
+   "Is holding at least one resource and waiting to acquire others",
+   "Cannot proceed unless all resources are released"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Deadlock",
+  "q": "Which of the following strategies ensures deadlock prevention by avoiding Hold and Wait?",
+  "options": [
+   "Request all resources at once before execution",
+   "Allow circular wait to form",
+   "Use a timer to preempt processes",
+   "Randomly assign resources to processes"
+  ],
+  "answer": 0
+ },
+ {
+  "section": "Deadlock",
+  "q": "Which approach involves periodically checking for deadlocks by analyzing the system state?",
+  "options": [
+   "Deadlock Avoidance",
+   "Deadlock Detection",
+   "Deadlock Prevention",
+   "Deadlock Ignorance"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Deadlock",
+  "q": "What data structure is used in deadlock detection when each instance of a resource type is single?",
+  "options": [
+   "Wait-for Graph",
+   "Linked List",
+   "Resource Matrix",
+   "Allocation Table"
+  ],
+  "answer": 0
+ },
+ {
+  "section": "Deadlock",
+  "q": "Which statement correctly describes the Banker’s Algorithm?",
+  "options": [
+   "It is used to detect circular wait conditions",
+   "It allocates resources to maximize CPU utilization",
+   "It ensures the system stays in a safe state before granting a request",
+   "It kills a process immediately if it causes a deadlock"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Deadlock",
+  "q": "A system is said to be in a safe state if:",
+  "options": [
+   "Deadlock is currently occurring",
+   "No process is executing",
+   "There exists a sequence to allocate resources such that all processes complete",
+   "At least one process has no allocated resource"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Deadlock",
+  "q": "In the context of deadlock recovery, what does resource preemption involve?",
+  "options": [
+   "Waiting for user input to release resources",
+   "Forcing a process to release its held resources",
+   "Avoiding the allocation of requested resources",
+   "Killing all blocked processes"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Deadlock",
+  "q": "Which of the following is true about Resource Allocation Graphs (RAGs)?",
+  "options": [
+   "Cycles always indicate a deadlock",
+   "A cycle in a RAG is a necessary but not sufficient condition for a deadlock if resources have multiple instances.",
+   "They help prevent race conditions",
+   "In RAGs, edges are only drawn from resources to processes"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Inter-process communication",
+  "q": "Which of the following is true about message passing in IPC?",
+  "options": [
+   "It allows processes to share the same memory space",
+   "It requires processes to be on the same machine",
+   "Communication occurs through sending and receiving messages",
+   "It is faster than shared memory communication in all cases"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Inter-process communication",
+  "q": "What is a key advantage of shared memory over message passing?",
+  "options": [
+   "It offers better synchronization control",
+   "It is more secure",
+   "It avoids the need for synchronization",
+   "It allows direct access to common data, leading to faster communication"
+  ],
+  "answer": 3
+ },
+ {
+  "section": "Inter-process communication",
+  "q": "Which IPC mechanism is unidirectional and used for parent-child communication?",
+  "options": [
+   "Socket",
+   "FIFO",
+   "Pipe",
+   "Signal"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Inter-process communication",
+  "q": "What distinguishes a FIFO (named pipe) from a regular pipe?",
+  "options": [
+   "FIFO can only be used within the same process",
+   "FIFO allows communication between unrelated processes",
+   "FIFO is bidirectional",
+   "FIFO doesn’t require any file system support"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Inter-process communication",
+  "q": "Signals are typically used for:",
+  "options": [
+   "High-volume data transfer between processes",
+   "Low-level process control and simple notifications",
+   "Creating shared memory",
+   "Managing sockets and FIFOs"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Memory management",
+  "q": "What is the main purpose of memory management in an operating system?",
+  "options": [
+   "To compress memory usage",
+   "To divide the CPU for multitasking",
+   "To allocate and protect memory for processes",
+   "To monitor hardware devices"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Memory management",
+  "q": "The Memory Management Unit (MMU) is responsible for:",
+  "options": [
+   "Handling cache replacement",
+   "Translating logical addresses to physical addresses",
+   "Managing disk fragmentation",
+   "Swapping files"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Memory management",
+  "q": "Swapping is a technique where:",
+  "options": [
+   "Pages are locked in memory permanently",
+   "The CPU is exchanged between processes",
+   "A process is temporarily moved out of memory",
+   "Memory is copied to the hard drive"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Memory management",
+  "q": "In internal fragmentation, memory is wasted:",
+  "options": [
+   "Between allocated and free blocks",
+   "Outside memory modules",
+   "Within allocated memory blocks",
+   "During disk I/O"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Memory management",
+  "q": "Which allocation strategy scans from the location of the last allocation?",
+  "options": [
+   "First Fit",
+   "Best Fit",
+   "Worst Fit",
+   "Next Fit"
+  ],
+  "answer": 3
+ },
+ {
+  "section": "Memory management",
+  "q": "In paging, a logical address is divided into:",
+  "options": [
+   "Page number and segment number",
+   "Frame number and offset",
+   "Page number and page offset",
+   "Segment and offset"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Memory management",
+  "q": "The page table stores:",
+  "options": [
+   "Physical memory addresses of processes",
+   "Mapping of logical pages to physical frames",
+   "Process execution time",
+   "File descriptors"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Memory management",
+  "q": "What is the main function of the Translation Lookaside Buffer (TLB)?",
+  "options": [
+   "Handling disk swapping",
+   "Reducing context switch time",
+   "Caching recent page table entries",
+   "Storing memory allocation algorithms"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Memory management",
+  "q": "Which paging scheme uses a page table where each entry points to another page table?",
+  "options": [
+   "Segmentation",
+   "Inverted Paging",
+   "Multilevel Paging",
+   "Direct Mapping"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Memory management",
+  "q": "In segmentation, a logical address consists of:",
+  "options": [
+   "Segment number and offset",
+   "Page number and frame",
+   "Block and byte",
+   "Page and segment"
+  ],
+  "answer": 0
+ },
+ {
+  "section": "Memory management",
+  "q": "Which of the following is true about segmented paging?",
+  "options": [
+   "Pages are divided into segments",
+   "Segments are divided into pages",
+   "It uses only virtual memory",
+   "No page table is used"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Memory management",
+  "q": "What does virtual memory enable a process to do?",
+  "options": [
+   "Run without CPU access",
+   "Access disk files directly",
+   "Use more memory than physically available",
+   "Disable swapping"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Memory management",
+  "q": "In demand paging, pages are:",
+  "options": [
+   "Pre-loaded into memory",
+   "Loaded only when needed",
+   "Locked into cache",
+   "Copied to a new address"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Memory management",
+  "q": "Which page replacement algorithm uses a queue and replaces the oldest page first?",
+  "options": [
+   "LRU",
+   "Optimal",
+   "FIFO",
+   "Random"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Memory management",
+  "q": "Which page replacement algorithm uses future knowledge to minimize faults?",
+  "options": [
+   "FIFO",
+   "Optimal",
+   "LRU",
+   "Random"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Memory management",
+  "q": "Thrashing occurs when:",
+  "options": [
+   "CPU overheats",
+   "Cache is full",
+   "The system spends most time swapping pages",
+   "The TLB is invalid"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Memory management",
+  "q": "What is the role of caching in memory management?",
+  "options": [
+   "It stores future predictions",
+   "It replaces the page table",
+   "It provides fast access to frequently used data",
+   "It handles segmentation"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Memory management",
+  "q": "What is the purpose of overlay in memory management?",
+  "options": [
+   "To implement page tables",
+   "To allow execution of large programs in small memory",
+   "To avoid fragmentation",
+   "To enhance CPU speed"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "File systems",
+  "q": "What is the primary purpose of a file system in an operating system?",
+  "options": [
+   "To compress data for storage",
+   "To allocate CPU time",
+   "To manage how data is stored and retrieved",
+   "To enhance security"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "File systems",
+  "q": "Which of the following is a major advantage of using a file system?",
+  "options": [
+   "Unlimited memory allocation",
+   "Direct hardware access",
+   "Organized data storage and access",
+   "Reduced execution time"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "File systems",
+  "q": "A key disadvantage of file systems is:",
+  "options": [
+   "Easy multi-user access",
+   "File corruption risks",
+   "Fixed file size",
+   "Automatic sorting of files"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "File systems",
+  "q": "The access time, modification time, and permissions of a file are all examples of:",
+  "options": [
+   "File structure",
+   "File attributes",
+   "File types",
+   "File extensions"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "File systems",
+  "q": "In sequential access file method:",
+  "options": [
+   "Records can be accessed in any order",
+   "Each record has a unique index",
+   "Records are accessed one by one, in order",
+   "Records can be accessed using offset."
+  ],
+  "answer": 2
+ },
+ {
+  "section": "File systems",
+  "q": "Indexed access is most efficient when:",
+  "options": [
+   "Accessing records randomly",
+   "Appending data continuously",
+   "Using fixed-length records",
+   "Accessing large directories"
+  ],
+  "answer": 0
+ },
+ {
+  "section": "File systems",
+  "q": "In the single-level directory structure:",
+  "options": [
+   "Each user has their own directory",
+   "Directories form a tree",
+   "All files are placed in one directory",
+   "Files can be nested"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "File systems",
+  "q": "Which directory structure allows efficient searching and shared subdirectories?",
+  "options": [
+   "Single-level",
+   "Two-level",
+   "Tree",
+   "DAG (Directed Acyclic Graph)"
+  ],
+  "answer": 3
+ },
+ {
+  "section": "File systems",
+  "q": "A special file in a file system refers to:",
+  "options": [
+   "A password-protected file",
+   "A file used for backups",
+   "Device files that represent hardware",
+   "Encrypted text files"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "File systems",
+  "q": "In contiguous allocation, a file:",
+  "options": [
+   "Is stored in separate disk sectors",
+   "Can be stored in any available block",
+   "Occupies a sequence of adjacent blocks",
+   "Is allocated using a hash table"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "File systems",
+  "q": "What is a major problem with linked allocation?",
+  "options": [
+   "It wastes memory",
+   "It requires large tables",
+   "Random access is inefficient/slow",
+   "Files cannot be modified"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "File systems",
+  "q": "In indexed allocation, each file has:",
+  "options": [
+   "A pointer to the first block",
+   "A linked list of blocks",
+   "An index block containing pointers to all data blocks",
+   "A tree of block numbers"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "File systems",
+  "q": "Which of the following is not a free space management technique?",
+  "options": [
+   "Bit vector",
+   "Grouping",
+   "Paging",
+   "Counting"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "File systems",
+  "q": "In Unix file systems, the mount operation is used to:",
+  "options": [
+   "Compress files",
+   "Rename a file",
+   "Make a file system accessible under a directory",
+   "Format the disk"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Disk management",
+  "q": "What is the primary purpose of disk management in an operating system?",
+  "options": [
+   "To manage RAM allocation",
+   "To control access to CPU registers",
+   "To manage storage devices and data organization",
+   "To schedule processes"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Disk management",
+  "q": "Which of the following is not a component of disk structure?",
+  "options": [
+   "Platter",
+   "Track",
+   "Sector",
+   "Register"
+  ],
+  "answer": 3
+ },
+ {
+  "section": "Disk management",
+  "q": "What does disk management do in an OS?",
+  "options": [
+   "Controls CPU frequency",
+   "Handles memory paging",
+   "Manages disk formatting, partitioning, and file system handling",
+   "Schedules I/O interrupts"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Disk management",
+  "q": "In the context of disk scheduling, seek time refers to:",
+  "options": [
+   "Time to transfer data from disk to memory",
+   "Time to locate the correct sector on a track",
+   "Time to rotate the disk under the read/write head",
+   "Time to move the read/write head to the correct track"
+  ],
+  "answer": 3
+ },
+ {
+  "section": "Disk management",
+  "q": "Which of the following is a disk scheduling algorithm that processes requests in the order they arrive?",
+  "options": [
+   "SSTF",
+   "SCAN",
+   "FCFS",
+   "C-LOOK"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Disk management",
+  "q": "Which algorithm selects the disk I/O request closest to the current head position?",
+  "options": [
+   "FCFS",
+   "SSTF",
+   "C-SCAN",
+   "LOOK"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Disk management",
+  "q": "Which disk scheduling algorithm moves the head in one direction, servicing requests, and then reverses direction?",
+  "options": [
+   "LOOK",
+   "SSTF",
+   "SCAN",
+   "C-LOOK"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Disk management",
+  "q": "The C-SCAN algorithm differs from SCAN in that:",
+  "options": [
+   "It services requests only in one direction and jumps to the start",
+   "It ignores all incoming I/O requests",
+   "It sorts requests in ascending order",
+   "It provides better seek time than SSTF in all cases"
+  ],
+  "answer": 0
+ },
+ {
+  "section": "Disk management",
+  "q": "In the LOOK algorithm, the disk arm:",
+  "options": [
+   "Goes to the end of the disk before reversing",
+   "Stops where there are no further requests in the current direction",
+   "Ignores the last track",
+   "Moves continuously without reversing"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Disk management",
+  "q": "Which of the following algorithms is designed to reduce starvation in disk scheduling?",
+  "options": [
+   "FCFS",
+   "SSTF",
+   "SCAN",
+   "Random"
+  ],
+  "answer": 2
+ }
+]

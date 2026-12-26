@@ -1,0 +1,509 @@
+[
+ {
+  "section": "Object-oriented programming",
+  "q": "Which of the following is not a feature of OOP?",
+  "options": [
+   "Encapsulation",
+   "Polymorphism",
+   "Compilation",
+   "Inheritance"
+  ],
+  "answer": 2,
+  "why": "Compilation is a programming concept, not an OOP principle. OOP is based on encapsulation, inheritance, and polymorphism."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which access modifier allows visibility within the same package only?",
+  "options": [
+   "private",
+   "protected",
+   "public",
+   "default"
+  ],
+  "answer": 3,
+  "why": "Default (package-private) gives access only within the same package."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which access specifier makes class members accessible to derived classes but not outside the class?",
+  "options": [
+   "private",
+   "protected",
+   "public",
+   "friend"
+  ],
+  "answer": 1,
+  "why": "Protected members are accessible in derived classes but not outside of the class hierarchy."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which of the following is true about 'protected' members?",
+  "options": [
+   "Only accessible within the same class",
+   "Accessible in same package and subclasses",
+   "Accessible everywhere",
+   "Accessible only in subclasses"
+  ],
+  "answer": 1,
+  "why": "Protected gives access within the same package and to subclasses in other packages."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which statement is true about constructors in C++?",
+  "options": [
+   "Constructor returns a value",
+   "Constructor can be virtual",
+   "Constructors can be overloaded",
+   "Constructors cannot take parameters"
+  ],
+  "answer": 2,
+  "why": "C++ supports constructor overloading with different parameter types."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which of the following is a correct way to overload constructors in Java?",
+  "options": [
+   "By changing access specifiers",
+   "By changing method name",
+   "By changing return type",
+   "By changing number/types of parameters"
+  ],
+  "answer": 3,
+  "why": "Constructor overloading in Java is done by varying parameter lists."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which inheritance is not supported in Java but is in C++?",
+  "options": [
+   "Single",
+   "Multilevel",
+   "Multiple",
+   "Hierarchical"
+  ],
+  "answer": 2,
+  "why": "Java does not support multiple inheritance using classes."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "What keyword does Java use to resolve method conflicts in multiple inheritance via interfaces?",
+  "options": [
+   "extends",
+   "override",
+   "implements",
+   "super"
+  ],
+  "answer": 3,
+  "why": "super is used to specify which interface’s method to call."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "In C++, what is the default visibility mode for class inheritance?",
+  "options": [
+   "public",
+   "private",
+   "protected",
+   "depends on access specifier"
+  ],
+  "answer": 1,
+  "why": "C++ classes default to private inheritance unless specified otherwise."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which problem does virtual inheritance solve in C++?",
+  "options": [
+   "Constructor overloading",
+   "Diamond problem",
+   "Ambiguous operator overloading",
+   "Memory leak"
+  ],
+  "answer": 1,
+  "why": "Virtual inheritance avoids multiple \"Base\" class copies in diamond structures."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Function overloading is resolved during which time?",
+  "options": [
+   "Runtime",
+   "Compile-time",
+   "Execution",
+   "Interpretation"
+  ],
+  "answer": 1,
+  "why": "Overloading is compile-time polymorphism."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Method overriding requires which condition in Java?",
+  "options": [
+   "Different method names",
+   "Same method signature in subclass",
+   "Same return type only",
+   "Final methods"
+  ],
+  "answer": 1,
+  "why": "Method overriding requires same name, signature, and return type."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "In C++, what happens if a virtual function is not overridden in a derived class?",
+  "options": [
+   "Compile-time error",
+   "Parent’s version gets called",
+   "Runtime error",
+   "Object slicing occurs"
+  ],
+  "answer": 1,
+  "why": "Base class version is called if not overridden."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which of the following is true about abstract classes in Java?",
+  "options": [
+   "Can be instantiated",
+   "Must contain abstract methods",
+   "Can contain constructors",
+   "Cannot have variables"
+  ],
+  "answer": 2,
+  "why": "Abstract classes can have constructors and variables."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which statement is false about interfaces in Java?",
+  "options": [
+   "All methods are public and abstract by default",
+   "Interfaces support multiple inheritance",
+   "Can contain constructors",
+   "Can contain static methods"
+  ],
+  "answer": 2,
+  "why": "Interfaces cannot have constructors."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "In C++, what makes a class abstract?",
+  "options": [
+   "A constructor",
+   "A destructor",
+   "At least one pure virtual function",
+   "No methods at all"
+  ],
+  "answer": 2,
+  "why": "A class becomes abstract with at least one pure virtual function."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which of the following best represents encapsulation?",
+  "options": [
+   "Hiding data behind methods",
+   "Using inheritance",
+   "Overriding methods",
+   "Global variables"
+  ],
+  "answer": 0,
+  "why": "Encapsulation hides internal state using access modifiers."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which of the following cannot be achieved using abstraction?",
+  "options": [
+   "Hiding internal logic",
+   "Code modularity",
+   "Tight coupling",
+   "Implementation hiding"
+  ],
+  "answer": 2,
+  "why": "Abstraction promotes loose coupling."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "In Java, what happens if a subclass overrides a method and calls super.method() inside it?",
+  "options": [
+   "Infinite recursion",
+   "Calls parent class’s method",
+   "Compile-time error",
+   "Method gets hidden"
+  ],
+  "answer": 1,
+  "why": "super.method() calls the overridden method in the parent class."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "In C++, what happens if you delete a derived class object using a base class pointer without a virtual destructor?",
+  "options": [
+   "Only base destructor called",
+   "Both destructors called",
+   "Segmentation fault",
+   "Compile-time error"
+  ],
+  "answer": 0,
+  "why": "Not using a virtual destructor causes undefined behavior; only base destructor is invoked."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which keyword is used in Java to prevent method overriding?",
+  "options": [
+   "final",
+   "static",
+   "abstract",
+   "protected"
+  ],
+  "answer": 0,
+  "why": "The final keyword prevents overriding."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "How much memory does a class occupy?",
+  "options": [
+   "Memory equal to all its members",
+   "Depends on number of member functions",
+   "Zero until object is created",
+   "Same as its parent class"
+  ],
+  "answer": 2,
+  "why": "In both Java and C++, a class does not occupy memory until an object is created. Memory is only allocated for instances, not for the class blueprint itself (except for static members, which are shared)."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Is it always necessary to create objects from a class?",
+  "options": [
+   "Yes, for every class",
+   "No, static members can be accessed without objects",
+   "Only in C++, not in Java",
+   "Only for abstract classes"
+  ],
+  "answer": 1,
+  "why": "It is not always required to create objects. You can access static members and use a class as a utility (like Math class in Java) without creating an instance."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which of the following is true about static methods in Java?",
+  "options": [
+   "Can access instance variables",
+   "Belong to the object",
+   "Cannot be called from another static method",
+   "Can be called without creating object"
+  ],
+  "answer": 3,
+  "why": "Static methods are class-level and can be called without an object."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "In C++, static members are shared across:",
+  "options": [
+   "Only base class",
+   "Only objects",
+   "All objects of the class",
+   "Inherited classes only"
+  ],
+  "answer": 2,
+  "why": "Static members are common to all instances of a class."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "What is the size of an empty class in C++?",
+  "options": [
+   "0",
+   "1",
+   "2",
+   "Depends on compiler"
+  ],
+  "answer": 1,
+  "why": "C++ allocates 1 byte to ensure unique addresses for objects."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "In Java, memory for objects is allocated using:",
+  "options": [
+   "malloc",
+   "new",
+   "calloc",
+   "constructor"
+  ],
+  "answer": 1,
+  "why": "Java uses the new keyword to allocate memory."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which C++ operator is used to deallocate memory?",
+  "options": [
+   "free",
+   "malloc",
+   "delete",
+   "clear"
+  ],
+  "answer": 2,
+  "why": "delete deallocates memory allocated using new."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Java manages memory automatically using:",
+  "options": [
+   "Smart pointers",
+   "new/delete",
+   "Garbage Collection",
+   "free()"
+  ],
+  "answer": 2,
+  "why": "Java’s JVM includes a garbage collector."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "In Java, ‘this’ keyword refers to:",
+  "options": [
+   "Parent object",
+   "Static reference",
+   "Current object",
+   "Superclass"
+  ],
+  "answer": 2,
+  "why": "This refers to the current object instance."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which of the following can’t be virtual in C++?",
+  "options": [
+   "Constructor",
+   "Member function",
+   "Destructor",
+   "Operator overload"
+  ],
+  "answer": 0,
+  "why": "Constructors cannot be virtual in C++."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which of the following cannot be inherited in Java?",
+  "options": [
+   "final class",
+   "abstract class",
+   "interface",
+   "protected class"
+  ],
+  "answer": 0,
+  "why": "Final classes cannot be extended."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "In C++, which constructor is invoked if no arguments are passed?",
+  "options": [
+   "Copy constructor",
+   "Parameterized constructor",
+   "Default constructor",
+   "None"
+  ],
+  "answer": 2,
+  "why": "Default constructor is used when no arguments are passed."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "In Java, what happens when we make an interface reference refer to a class object?",
+  "options": [
+   "Only methods of interface are accessible",
+   "All methods are accessible",
+   "Throws error",
+   "Calls constructor of interface"
+  ],
+  "answer": 0,
+  "why": "Only methods declared in the interface are accessible."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Can we create an object of abstract class in C++ using pointer?",
+  "options": [
+   "Yes, always",
+   "Yes, but only if not calling pure virtual methods",
+   "No",
+   "Yes, but can't instantiate it"
+  ],
+  "answer": 2,
+  "why": "Cannot instantiate abstract class, even via pointer."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Can an abstract class have a constructor in Java?",
+  "options": [
+   "No",
+   "Yes",
+   "Only if all methods are abstract",
+   "Only if it has no instance variables"
+  ],
+  "answer": 1,
+  "why": "Abstract classes can have constructors for initialization."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Why use abstract class over interface in Java?",
+  "options": [
+   "You need multiple inheritance",
+   "You want to define method contracts only",
+   "You want to share common code",
+   "You want to use default methods"
+  ],
+  "answer": 2,
+  "why": "Abstract classes allow sharing implementation logic."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "What is called automatically when an object goes out of scope in C++?",
+  "options": [
+   "Destructor",
+   "Garbage collector",
+   "free()",
+   "Finalize"
+  ],
+  "answer": 0,
+  "why": "Destructor is invoked automatically on scope end."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which of the following is true about finalize() in Java?",
+  "options": [
+   "It must be manually called",
+   "It is guaranteed to execute before object is garbage collected",
+   "It is deprecated in Java 9+",
+   "It is used in C++ for memory cleanup"
+  ],
+  "answer": 2,
+  "why": "finalize() is deprecated due to unpredictability and performance issues."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "What does this Java code print?",
+  "code": "Test t1 = new Test();\nTest t2 = t1;\nSystem.out.println(t1 == t2);",
+  "options": [
+   "true",
+   "false",
+   "Compile error",
+   "Runtime error"
+  ],
+  "answer": 0,
+  "why": "Both references point to the same object."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "What does this Java code print?",
+  "code": "class Parent { void show() { System.out.println(\"Parent\"); } }\nclass Child extends Parent { void show() { System.out.println(\"Child\"); } }\n\nParent p = new Child();\np.show();",
+  "options": [
+   "Compile error",
+   "Child",
+   "Parent",
+   "Runtime exception"
+  ],
+  "answer": 1,
+  "why": "The object is a Child, so its version runs. This is runtime polymorphism."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "What does this C++ code print?",
+  "code": "class Base { public: virtual void show() { cout << \"Base\"; } };\nclass Derived : public Base { public: void show() { cout << \"Derived\"; } };\n\nBase obj;\nDerived d;\nobj = d;\nobj.show();",
+  "options": [
+   "Base",
+   "Derived",
+   "Compile error",
+   "Undefined"
+  ],
+  "answer": 0,
+  "why": "Object slicing: only the Base part is copied. You need a pointer or reference for dynamic binding."
+ }
+]

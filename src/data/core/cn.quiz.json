@@ -1,0 +1,366 @@
+[
+ {
+  "section": "Computer networks",
+  "q": "Which protocol ensures reliable communication?",
+  "options": [
+   "UDP",
+   "IP",
+   "TCP",
+   "FTP"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Computer networks",
+  "q": "Which protocol is used to transfer files over a network?",
+  "options": [
+   "HTTP",
+   "FTP",
+   "DHCP",
+   "SNMP"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Computer networks",
+  "q": "Which network is used within a single room or device range?",
+  "options": [
+   "PAN",
+   "LAN",
+   "MAN",
+   "WAN"
+  ],
+  "answer": 0
+ },
+ {
+  "section": "Computer networks",
+  "q": "Campus-wide network is an example of:",
+  "options": [
+   "WAN",
+   "MAN",
+   "CAN",
+   "PAN"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Computer networks",
+  "q": "Which architecture offers centralized control and better security?",
+  "options": [
+   "Peer-to-peer",
+   "Client-server"
+  ],
+  "answer": 1,
+  "why": "One server controls access, so rules are applied in one place."
+ },
+ {
+  "section": "Computer networks",
+  "q": "In peer-to-peer networks, devices are both:",
+  "options": [
+   "Clients only",
+   "Servers only",
+   "Clients and Servers",
+   "None of the above"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Computer networks",
+  "q": "Which topology connects all nodes to a central device?",
+  "options": [
+   "Bus",
+   "Ring",
+   "Star",
+   "Mesh"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Computer networks",
+  "q": "Which topology provides full redundancy?",
+  "options": [
+   "Mesh",
+   "Star",
+   "Bus",
+   "Ring"
+  ],
+  "answer": 0
+ },
+ {
+  "section": "Computer networks",
+  "q": "Which device works at the Data Link Layer (Layer 2)?",
+  "options": [
+   "Router",
+   "Switch",
+   "Modem",
+   "Repeater"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Computer networks",
+  "q": "What does a router do?",
+  "options": [
+   "Broadcasts data",
+   "Forwards packets between networks",
+   "Encrypts data",
+   "Stores web pages"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Computer networks",
+  "q": "Switches are better than hubs because they:",
+  "options": [
+   "Use more power",
+   "Flood all ports",
+   "Forward data intelligently",
+   "Are cheaper"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Computer networks",
+  "q": "Which device connects two different networks?",
+  "options": [
+   "Switch",
+   "Repeater",
+   "Router",
+   "Hub"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Computer networks",
+  "q": "Routers operate on which OSI layer?",
+  "options": [
+   "Transport",
+   "Network",
+   "Session",
+   "Data Link"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Computer networks",
+  "q": "What is the primary function of a firewall?",
+  "options": [
+   "Speed up connection",
+   "Filter network traffic",
+   "Provide IP addresses",
+   "Store files"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Computer networks",
+  "q": "Firewalls can block:",
+  "options": [
+   "Outgoing only",
+   "Incoming only",
+   "Both incoming and outgoing",
+   "None"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Computer networks",
+  "q": "The first step in a TCP 3-way handshake is:",
+  "options": [
+   "SYN",
+   "ACK",
+   "SYN-ACK",
+   "FIN"
+  ],
+  "answer": 0
+ },
+ {
+  "section": "Computer networks",
+  "q": "Which delay is caused by the time to push data into the link?",
+  "options": [
+   "Propagation",
+   "Queuing",
+   "Transmission",
+   "Processing"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Computer networks",
+  "q": "Congestion mainly affects which type of delay?",
+  "options": [
+   "Processing",
+   "Propagation",
+   "Queuing",
+   "Transmission"
+  ],
+  "answer": 2,
+  "why": "Queues fill up when traffic is heavier than the link."
+ },
+ {
+  "section": "Computer networks",
+  "q": "IPv6 address size is:",
+  "options": [
+   "32-bit",
+   "64-bit",
+   "128-bit",
+   "256-bit"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Computer networks",
+  "q": "What is a benefit of using private IPs?",
+  "options": [
+   "Global accessibility",
+   "Cost saving",
+   "Easy routing",
+   "No need of NAT"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Computer networks",
+  "q": "Can a private IP access the Internet directly?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "why": "Private addresses are not routed on the internet. NAT swaps in a public one."
+ },
+ {
+  "section": "Computer networks",
+  "q": "What is the first thing that happens when we visit www.google.com?",
+  "options": [
+   "TCP connection",
+   "DNS resolution",
+   "HTTP request",
+   "IP assignment"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Computer networks",
+  "q": "Which is an example of one-to-many communication?",
+  "options": [
+   "Unicast",
+   "Multicast",
+   "Anycast",
+   "Broadcast"
+  ],
+  "answer": 1,
+  "why": "Multicast reaches a chosen group; broadcast reaches everyone."
+ },
+ {
+  "section": "Computer networks",
+  "q": "Which communication sends data to all nodes in the network?",
+  "options": [
+   "Unicast",
+   "Broadcast",
+   "Multicast",
+   "Anycast"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Computer networks",
+  "q": "A VPN provides:",
+  "options": [
+   "Physical security",
+   "Encrypted remote access",
+   "Faster internet",
+   "Static IP"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Computer networks",
+  "q": "Data at the Network layer is called:",
+  "options": [
+   "Frame",
+   "Segment",
+   "Packet",
+   "Bit"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Computer networks",
+  "q": "Subnetting is used to:",
+  "options": [
+   "Combine IPs",
+   "Allocate bandwidth",
+   "Divide IP space efficiently",
+   "Reduce security"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Computer networks",
+  "q": "DNS converts:",
+  "options": [
+   "IP to MAC",
+   "Domain to IP",
+   "Port to MAC",
+   "IP to Domain"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Computer networks",
+  "q": "Which DNS query type returns the full IP resolution to the client?",
+  "options": [
+   "Recursive",
+   "Iterative",
+   "Redundant",
+   "Cache-only"
+  ],
+  "answer": 0,
+  "why": "The resolver does all the work and returns the final answer."
+ },
+ {
+  "section": "Computer networks",
+  "q": "MAC address is unique to:",
+  "options": [
+   "IP",
+   "User",
+   "Device",
+   "Port"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "Computer networks",
+  "q": "IP address is used for:",
+  "options": [
+   "Local communication only",
+   "Internet routing",
+   "Encryption",
+   "Hardware control"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Computer networks",
+  "q": "Which protocol provide no flow control or error correction?",
+  "options": [
+   "TCP",
+   "UDP",
+   "FTP",
+   "ICMP"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "Computer networks",
+  "q": "Session layer is responsible for:",
+  "options": [
+   "Logical addressing",
+   "End-to-end delivery",
+   "Dialog control",
+   "Data encryption"
+  ],
+  "answer": 2
+ }
+]

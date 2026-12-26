@@ -5,6 +5,7 @@ import { CHALLENGES, ALL_CHALLENGES } from '../../data/challenges';
 import { executeQuery, submitChallengeQuery, getChallengeTestCases } from '../../services/sqlEngine';
 import { ProblemStatement, SampleTable, ExpectedOutputCard, TestCasesPanel, ResultTable } from './WorkspaceParts';
 import { recordChallengeSolved, saveQueryDraft, getQueryDraft } from '../../services/storage';
+import { SqlTabs } from '../layout/SqlTabs';
 import confetti from 'canvas-confetti';
 import {
   Play,
@@ -267,6 +268,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
     return (
       <div className="flex-1 py-8 sm:py-12 nb-page">
         <div className="max-w-4xl mx-auto px-5 sm:px-8 space-y-7">
+          {onNavigate && <SqlTabs active="questions" onNavigate={onNavigate} />}
           {/* Header */}
           <section className="nb-card overflow-hidden">
             <div className="nb-head">

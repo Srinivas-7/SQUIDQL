@@ -1,0 +1,394 @@
+[
+ {
+  "section": "DBMS",
+  "q": "Which benefit of a DBMS is illustrated when a fee clerk can view only the fee status, whereas the principal can also view marks?",
+  "options": [
+   "Growth (Scalability)",
+   "Security",
+   "Speed (Indexing)",
+   "No Extra Copies"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "DBMS",
+  "q": "Flipkart stores every customer’s shopping cart in a key-value database primarily because key-value systems offer what advantage?",
+  "options": [
+   "Table-level referential integrity",
+   "Ultra-fast look-ups via a simple key-value structure",
+   "Built-in ACID transactions for complex joins",
+   "Time-series data for analytics"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "DBMS",
+  "q": "The library's subject-based shelf organization mirrors how DBMS ______ accelerate searches by maintaining sorted references to data locations.",
+  "options": [
+   "Full-table scans",
+   "Clustered indexes (physically reorder data)",
+   "Non-clustered indexes (separate sorted references)",
+   "Transaction logs"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "DBMS",
+  "q": "In a three-tier DBMS architecture, which component issues SQL queries to the database server?",
+  "options": [
+   "Mobile client app",
+   "Application (middle) server",
+   "Web browser’s JavaScript runtime",
+   "Load balancer"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "DBMS",
+  "q": "A personal inventory system built entirely in Microsoft Access on a single laptop exemplifies which architectural style?",
+  "options": [
+   "Two-tier",
+   "Three-tier",
+   "One-tier",
+   "Distributed"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "DBMS",
+  "q": "According to the CAP-theorem examples, UPI wallet payments favor which two guarantees during a network partition?",
+  "options": [
+   "Availability + Consistency",
+   "Consistency + Partition Tolerance",
+   "Availability + Partition Tolerance",
+   "Durability + Consistency"
+  ],
+  "answer": 1,
+  "why": "During a partition you must give up C or A. Payments give up availability, so UPI is CP."
+ },
+ {
+  "section": "DBMS",
+  "q": "The hostel-warden portal, which displays only Roll No., Name, and Hostel Fee Status, operates at what level of abstraction?",
+  "options": [
+   "Physical level",
+   "Logical level",
+   "View level",
+   "File-system level"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "DBMS",
+  "q": "Which scenario best illustrates physical data independence?",
+  "options": [
+   "Splitting an Address column into Street, City, and Pin Code without updating the application code",
+   "Moving attendance files from HDDs to faster SSDs and adding a B-tree index, with no change to SQL queries",
+   "Creating a new Faculty table linked to Students by Roll No.",
+   "Granting the examination branch access to marks via an additional view"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "DBMS",
+  "q": "Altering the logical schema (e.g., breaking address into three columns) without rewriting other modules demonstrates:",
+  "options": [
+   "Physical independence",
+   "Logical independence",
+   "No independence",
+   "View-level caching"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "DBMS",
+  "q": "Which data model organises records strictly in a top-down parent-child tree where each child has exactly one parent?",
+  "options": [
+   "Object-Oriented Model",
+   "Hierarchical Model",
+   "Network Model",
+   "Entity–Relationship Model"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "DBMS",
+  "q": "A student belonging to several clubs, with each club linked back to many students, illustrates the need for a specific data model.",
+  "options": [
+   "Relational",
+   "Hierarchical",
+   "Network",
+   "Time-Series"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "DBMS",
+  "q": "During conceptual design, engineers draw entities like Student and Course connected by ENROLLED_IN. Which data model is being used?",
+  "options": [
+   "Entity–Relationship (ER)",
+   "Object-Oriented",
+   "Relational",
+   "Key-Value"
+  ],
+  "answer": 0
+ },
+ {
+  "section": "DBMS",
+  "q": "A weak entity in an ER model MUST have:",
+  "options": [
+   "A many-to-many relationship",
+   "Total participation in its identifying relationship",
+   "Double-lined relationship diamond",
+   "Both B and C"
+  ],
+  "answer": 3,
+  "why": "Without its owner a weak entity cannot be identified, so participation is total."
+ },
+ {
+  "section": "DBMS",
+  "q": "A relationship where one A relates to many B’s, and each B to exactly one A is classified as:",
+  "options": [
+   "M : N",
+   "1 : N",
+   "1 : 1",
+   "M : 1"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "DBMS",
+  "q": "Treating a relationship set and its participating entities as one higher-level unit so it can participate in another relationship is called:",
+  "options": [
+   "Specialization",
+   "Generalization",
+   "Aggregation",
+   "Composition"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "DBMS",
+  "q": "In the relational model, a single column whose values come from one domain is called a(n):",
+  "options": [
+   "Domain",
+   "Attribute",
+   "Tuple",
+   "Relation"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "DBMS",
+  "q": "Which statement correctly distinguishes a schema from an instance?",
+  "options": [
+   "Schema changes with every insert/delete; instance is fixed",
+   "Schema is the permanent structure; instance is the current rows",
+   "Schema lists current primary-key values; instance lists data types",
+   "Schema enforces referential integrity; instance enforces entity integrity"
+  ],
+  "answer": 1,
+  "why": "The schema is the fixed design; the instance is the rows at one moment."
+ },
+ {
+  "section": "DBMS",
+  "q": "The integrity rule that forbids NULL values in a primary-key column is called:",
+  "options": [
+   "Key Constraint",
+   "Referential Integrity",
+   "Entity Integrity",
+   "Domain Constraint"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "DBMS",
+  "q": "A candidate key is defined as:",
+  "options": [
+   "Any unique attribute set, even with extras",
+   "A minimal super key—remove one attribute, and uniqueness breaks",
+   "The chosen official identifier of the table",
+   "A foreign-key reference to another table"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "DBMS",
+  "q": "Which rule is mandatory for a primary-key column (or set)?",
+  "options": [
+   "Must reference another relation’s key",
+   "Must allow NULLs for optional rows",
+   "Must be unique and not NULL",
+   "Must include more than one attribute"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "DBMS",
+  "q": "Which schema violates 2NF?",
+  "options": [
+   "STUDENT(rollNo PK, name)",
+   "MARKS(rollNo PK, courseCode PK, grade, studentName)",
+   "COURSE(code PK, title, credits)",
+   "All comply"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "DBMS",
+  "q": "In BCNF, for every functional dependency X → Y, X must be:",
+  "options": [
+   "A non-minimal super key",
+   "A foreign key",
+   "A candidate key",
+   "A subset of Y"
+  ],
+  "answer": 2,
+  "why": "More exactly, X must be a super key. Every candidate key is one."
+ },
+ {
+  "section": "DBMS",
+  "q": "The ability to reconstruct the original relation without data loss after decomposition is called the _______ property.",
+  "options": [
+   "Dependency preservation",
+   "Lossless (non-additive) join",
+   "Partial-dependence removal",
+   "Referential integrity"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "DBMS",
+  "q": "Denormalisation refers to:",
+  "options": [
+   "Splitting a wide table into smaller ones",
+   "Combining normalized tables or including redundant data to reduce costly joins",
+   "Encrypting data so only DBAs can view it",
+   "Applying BCNF to all relations"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "DBMS",
+  "q": "Denormalisation is justified when the workload is mainly:",
+  "options": [
+   "Heavy on writes, light on reads",
+   "Write-once, read-never",
+   "Read-intensive with few updates",
+   "CPU-bound on triggers"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "DBMS",
+  "q": "The chief drawback of denormalising a schema is:",
+  "options": [
+   "Higher risk of update anomalies due to duplicated facts",
+   "Loss of primary-key enforcement",
+   "Mandatory distributed transactions for every write",
+   "Loss of the lossless-join property among the remaining tables"
+  ],
+  "answer": 0
+ },
+ {
+  "section": "DBMS",
+  "q": "Durability is achieved through:",
+  "options": [
+   "Write-ahead logging (WAL)",
+   "Two-phase locking",
+   "Snapshot isolation",
+   "All of the above"
+  ],
+  "answer": 0,
+  "why": "The log reaches disk before the data does, so a commit can be replayed after a crash."
+ },
+ {
+  "section": "DBMS",
+  "q": "The isolation level that blocks dirty reads but still allows non-repeatable reads is:",
+  "options": [
+   "Read Uncommitted",
+   "Read Committed",
+   "Repeatable Read",
+   "Serializable"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "DBMS",
+  "q": "Strict 2PL improves basic 2PL by:",
+  "options": [
+   "Releasing locks immediately after use",
+   "Holding all locks until commit/abort",
+   "Using timestamp ordering",
+   "Eliminating the shrinking phase"
+  ],
+  "answer": 1,
+  "why": "Holding locks to the end prevents dirty reads and cascading aborts."
+ },
+ {
+  "section": "DBMS",
+  "q": "The SQL family used to grant or revoke privileges is:",
+  "options": [
+   "DML",
+   "DDL",
+   "DCL",
+   "TCL"
+  ],
+  "answer": 2
+ },
+ {
+  "section": "DBMS",
+  "q": "After grouping rows, which clause filters entire groups based on aggregates?",
+  "options": [
+   "WHERE",
+   "HAVING",
+   "ORDER BY",
+   "LIMIT"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "DBMS",
+  "q": "Which aggregate counts all rows, including those with NULLs?",
+  "options": [
+   "COUNT (column_name)",
+   "COUNT (*)",
+   "AVG (column_name)",
+   "SUM (column_name)"
+  ],
+  "answer": 1,
+  "why": "COUNT(col), SUM and AVG skip NULLs."
+ },
+ {
+  "section": "DBMS",
+  "q": "Which index type physically orders table rows by the key itself?",
+  "options": [
+   "Secondary (non-clustered)",
+   "Primary (clustered)",
+   "Bitmap",
+   "Hash"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "DBMS",
+  "q": "Adding more machines and partitioning data across them to handle the load is called:",
+  "options": [
+   "Vertical scaling (scale-up)",
+   "Horizontal scaling (scale-out)",
+   "Query parallelism",
+   "Snapshot isolation"
+  ],
+  "answer": 1
+ },
+ {
+  "section": "DBMS",
+  "q": "In RBAC, permissions are first attached to:",
+  "options": [
+   "Individual users",
+   "Database triggers",
+   "Roles",
+   "Stored procedures"
+  ],
+  "answer": 2
+ }
+]
