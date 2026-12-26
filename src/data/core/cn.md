@@ -25,6 +25,24 @@ A computer network is a group of devices (**nodes**) that share data over **link
 ## One to whom
 - **Unicast**: one receiver. **Multicast**: a chosen group. **Broadcast**: everyone on the LAN. **Anycast**: the nearest of several, used by CDNs.
 
+- **End nodes**: PC, phone, printer, server. **Intermediary nodes**: router, bridge, modem.
+- **Uses**: communication, sharing resources, remote access, working together.
+
+## What makes a good network
+Fault tolerance (keeps working after a failure), scalability, quality of service, and security.
+
+## What a protocol defines
+Message encoding, format and encapsulation, timing, size, and delivery options.
+
+## Network types in more detail
+| | PAN | LAN | CAN | MAN | WAN |
+| Range | 1 to 100 m | up to 2 km | 1 to 5 km | 5 to 50 km | above 50 km |
+| Technology | Bluetooth, Zigbee | Ethernet, Wi-Fi | Ethernet, fibre | Metro Ethernet, MPLS | Leased line, satellite |
+| Owner | Private | Private | Private | Either | Either |
+| Cost and errors | Lowest | Low | Medium | High | Highest |
+
+The ranges are typical values, not strict limits.
+
 Q: Which scales better, client-server or peer-to-peer?
 A: Client-server is easier to manage and scales by adding servers behind a load balancer. Peer-to-peer gains capacity as peers join, which suits file sharing, but it is harder to secure and control.
 Q: Give a real example of broadcast and multicast.
@@ -49,6 +67,19 @@ A full mesh of n devices needs `n(n - 1) / 2` links. Star is the usual choice in
 
 Packet switching has two forms: **datagram**, where each packet finds its own way (IP), and **virtual circuit**, where all packets follow one set path (ATM, Frame Relay).
 
+**Physical** topology is how devices are placed. **Logical** topology is how data flows. A ring usually passes a token in one direction.
+
+## Switching in more detail
+- **Circuit**: connect, transfer, disconnect. The path is reliable but wasted when idle.
+- **Message**: each node stores the whole message, then forwards it. Too slow for live use.
+- **Packet**: small packets are stored and forwarded. It handles bursts well, but packets can be delayed or lost.
+
+| | Datagram | Virtual circuit |
+| Setup | None | Path set up first |
+| Route | Each packet may differ | Same for all |
+| Address in packet | Full destination | Short circuit number |
+| Order | Can change | Kept |
+
 Q: Why does the internet use packet switching?
 A: Links are shared, so bandwidth is not wasted when a user is silent, and packets can go around a failed link. The price is variable delay and possible loss.
 
@@ -72,6 +103,26 @@ A: Links are shared, so bandwidth is not wasted when a user is silent, and packe
 | Hub | One for all ports | One |
 | Switch | One per port | One, unless you use VLANs |
 | Router | One per port | One per port |
+
+| | Repeater | Amplifier |
+| Signal | Rebuilt clean | Made stronger |
+| Noise | Removed | Made stronger too |
+
+- **NIC**: the card that connects a device to a network. It holds the **MAC address**.
+- **WAP**: lets wireless devices join a wired network.
+- A gateway example is a VoIP gateway, which joins IP calls to the phone network.
+- **NIDS** watches a whole network (Snort). **HIDS** watches one machine (OSSEC).
+
+## Bridges
+| | Static | Transparent (dynamic) |
+| MAC table | Set by hand | Learned from traffic |
+| New device | Needs an update | Found automatically |
+| At the start | No flooding needed | Floods until it learns |
+
+If M1 and M3 are on the same side, the bridge does not forward the frame. If M7 is on the other side, it does.
+
+## Why signals need help
+A signal gets weaker over distance. This is **attenuation**, and it is why repeaters exist. **UTP** (unshielded twisted pair) is the usual office cable: twisting the wires cuts interference.
 
 ! A switch learns: it reads the source MAC of each frame and remembers the port. If it does not know the destination, it floods the frame to all other ports.
 
@@ -101,6 +152,22 @@ The model really used has four layers: Application (OSI 5, 6, 7), Transport, Int
 
 **Encapsulation**: each layer adds its header on the way down, and removes it on the way up.
 
+## Services of each layer
+| Layer | Services |
+| Application | Email, web, file transfer, name lookup |
+| Presentation | Translation, compression, encryption |
+| Session | Set up, synchronise with checkpoints, control who talks, resume |
+| Transport | Port-to-port delivery, reliability, flow and congestion control, multiplexing |
+| Network | IP addressing, routing, fragmentation |
+| Data link | Framing, MAC addressing, error and flow control, access control |
+| Physical | Bits, encoding, modulation |
+
+## Session layer
+Checkpoints let a long transfer continue from the last safe point. In half duplex a **token** decides who may send. After a break it can **restart** from a saved point, **abandon** the work, or **set** new points.
+
+## Compression
+**Lossless** gives back the exact original (ZIP, PNG). **Lossy** drops detail for a smaller size (JPEG, MP3).
+
 ! Do not only list the layers. Explain one message going down and up. TLS does not fit one OSI layer neatly; it runs between TCP and the application.
 
 Q: What do the session and presentation layers do?
@@ -127,6 +194,18 @@ In Hamming code, parity bits sit at positions 1, 2, 4, 8. The failing checks add
 ## Ethernet frame
 Preamble 7 bytes, start marker 1, destination MAC 6, source MAC 6, type or length 2, data 46 to 1500, CRC 4. The smallest frame is 64 bytes, not counting the preamble and start marker.
 
+- **Encoding** turns data into signals. **Modulation** puts data on a carrier wave, and demodulation takes it off.
+- **Point-to-point** links join two devices. **Multipoint** links are shared by many.
+
+A frame has a flag, a header (MAC addresses), the payload and a trailer (error check).
+
+## Error control in more detail
+- **Even parity**: add a bit so the number of 1s is even. Data 1011 has three 1s, so the parity bit is 1.
+- **Backward correction**: detect the error and ask for the data again.
+- **Forward correction**: carry enough extra bits to fix it without asking.
+
+In an Ethernet source address the lowest bit of the first byte is 0 (unicast). A multicast destination has 1 there. Short data is padded to 46 bytes.
+
 Q: Why does a device need both a MAC and an IP address?
 A: The IP address finds the network anywhere in the world and can change. The MAC address delivers the frame on the local link. At each hop the MAC addresses change, while the IP addresses stay the same (unless NAT changes them).
 Q: How does a checksum differ from CRC?
@@ -144,6 +223,17 @@ Flow control stops a fast sender from flooding a slow receiver.
 
 - Stop-and-wait efficiency = `1 / (1 + 2a)`, where `a = propagation time / transmission time`.
 - With k-bit sequence numbers, the largest window is `2^k - 1` for Go-Back-N and `2^(k-1)` for selective repeat.
+
+**Problems in stop-and-wait**: lost data, a lost ACK, or a late ACK. Timers and sequence numbers solve them.
+
+## Go-Back-N example
+The window is 4 and the sender has sent frames 0, 1, 2, 3.
+1. ACK 0 arrives, so the window slides and frame 4 goes out.
+2. ACK 1 arrives, so frame 5 goes out.
+3. Frame 2 is lost. The receiver throws away 3, 4 and 5, because they are out of order.
+4. The timer ends. The sender sends 2, 3, 4 and 5 again.
+
+Selective repeat would keep 3, 4 and 5 and ask only for 2. It can send a **NACK** for the missing frame.
 
 ! Which one does TCP use? A mix: cumulative ACKs like Go-Back-N, but it buffers out-of-order data and, with SACK, resends only what is missing.
 
@@ -174,6 +264,30 @@ Reservation, polling (a controller asks each device) and token passing (only the
 | FDMA | TDMA | CDMA |
 | Own frequency | Own time slot | Own code, all at once |
 | Radio | 2G GSM | 3G |
+
+In ALOHA, a station that gets no ACK waits a **random back-off time** and tries again.
+
+After a collision, CSMA/CD sends a **jam signal**, waits a random time and retries. Modern switched, full-duplex Ethernet has no collisions, so it is not used there.
+
+## CSMA/CA step by step
+1. Listen. If the channel is idle, wait a short gap called the **IFS**.
+2. Pick a random back-off from the **contention window**. Pause the timer whenever the channel is busy.
+3. Send the frame.
+4. Wait for the ACK. If none comes, double the window and try again.
+
+## Controlled access in detail
+| Way | How it works |
+| Reservation | Stations book slots in a reservation frame first |
+| Polling | A primary asks each station in turn |
+| Token passing | Only the token holder sends; a lost token is made again |
+
+After each collision the range of random waits doubles. This is **exponential back-off**.
+
+## Splitting the channel
+| Way | Good | Bad |
+| FDMA | Everyone sends at once | Bandwidth is lost in guard bands |
+| TDMA | Full bandwidth in each slot | Needs exact timing; empty slots are wasted |
+| CDMA | Same time and frequency, separated by codes | Needs careful power control |
 
 Q: Why does Wi-Fi use collision avoidance and not detection?
 A: A radio cannot reliably hear others while it is sending, and two devices may both reach the access point but not each other (the hidden terminal problem). So Wi-Fi tries to avoid collisions and waits for an ACK.
@@ -208,6 +322,31 @@ Split `192.168.1.0/24` into 4 subnets. Borrow 2 bits, because 2² = 4, so it bec
 ## Private addresses and NAT
 Private ranges: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`. They are not routed on the internet. **NAT** on the router swaps the private address and port for its public one, and keeps a table to send replies back.
 
+## Classes in full
+| Class | First bits | Default mask | Networks |
+| A | 0 | 255.0.0.0 | 2⁷ = 128 |
+| B | 10 | 255.255.0.0 | 2¹⁴ = 16,384 |
+| C | 110 | 255.255.255.0 | 2²¹ = 2,097,152 |
+| D | 1110 | None | Multicast |
+| E | 1111 | None | Research |
+
+Address AND mask = network id. For example, `172.16.5.4` AND `255.255.0.0` = `172.16.0.0`.
+
+**Why classes failed**: A and B are too big for most companies, C is too small for many, and D and E cannot be given to hosts.
+
+## Rules for a CIDR block
+1. The addresses are next to each other.
+2. The size is a power of 2.
+3. The first address is divisible by the size.
+
+## VLSM example
+Needs of 100, 50 and 20 hosts from `192.168.1.0/24`, largest first:
+
+| Need | Subnet | Usable hosts |
+| 100 | 192.168.1.0/25 | 126 |
+| 50 | 192.168.1.128/26 | 62 |
+| 20 | 192.168.1.192/27 | 30 |
+
 ! Practise one subnet question until it takes under a minute. "How many hosts in a /27?" is 2⁵ - 2 = 30.
 
 Q: Can a device with a private IP reach the internet?
@@ -229,6 +368,33 @@ A: It keeps broadcasts small, separates departments for security, and hands out 
 - **TTL**: each router lowers it by one; at zero the packet is dropped. This stops endless loops.
 - **Protocol**: what is inside: TCP is 6, UDP is 17, ICMP is 1.
 - **Identification, flags, offset**: used to split and rebuild packets. DF means do not fragment, MF means more fragments follow. The offset counts in units of 8 bytes.
+
+## IPv4 header in full
+| Field | Bits | Purpose |
+| Version | 4 | 4 |
+| Header length | 4 | In 4-byte words, 5 to 15 |
+| Type of service | 8 | Priority |
+| Total length | 16 | Header + data, up to 65,535 bytes |
+| Identification | 16 | Groups the fragments of one packet |
+| Flags | 3 | Reserved, DF, MF |
+| Fragment offset | 13 | Position, in 8-byte units |
+| TTL | 8 | Hops left |
+| Protocol | 8 | TCP, UDP, ICMP |
+| Header checksum | 16 | Checks the header only |
+| Source, destination | 32 each | Addresses |
+| Options | Varies | Rarely used |
+
+## IPv6 header in full
+| Field | Bits | Purpose |
+| Version | 4 | 6 |
+| Traffic class | 8 | Priority |
+| Flow label | 20 | Marks packets of one flow |
+| Payload length | 16 | Data after the header, with extensions |
+| Next header | 8 | TCP, UDP or an extension header |
+| Hop limit | 8 | Like TTL |
+| Source, destination | 128 each | Addresses |
+
+Extension headers cover hop-by-hop options, routing, fragments and security.
 
 Q: How does traceroute work?
 A: It sends packets with TTL 1, 2, 3 and so on. Each router that drops one replies with an ICMP "time exceeded" message, which shows the path.
@@ -255,6 +421,24 @@ Finds the MAC address for a known IP on the same LAN.
 2. If missing, broadcast "who has this IP?"
 3. The owner replies directly with its MAC.
 4. Save it and send the frame.
+
+| | Static route | Dynamic route |
+| Set by | An admin | A protocol |
+| After a failure | Needs a manual change | Adapts by itself |
+| Resources | Low | Higher |
+
+**Intra-domain** routing stays inside one autonomous system (RIP, OSPF). **Inter-domain** routing joins them (BGP).
+
+## Protocols compared
+| | Good | Bad |
+| RIP | Simple, light | Slow to settle, hop count only, small networks |
+| OSPF | Fast, no loops, scales | More memory, CPU and setup |
+| BGP | Runs the internet, fine policy control | Complex; one mistake can spread widely |
+
+OSPF finds neighbours with **Hello** messages and keeps three tables: neighbour, topology and routing.
+
+- **EIGRP** is a Cisco protocol for inside one network. It settles quickly and looks at bandwidth and delay, not only at hops.
+- **Multi-homing** means a network connects to two or more providers. BGP supports it, so traffic can move if one fails.
 
 ! If the destination is on another network, you ARP for the **router's** MAC, not the destination's.
 
@@ -291,6 +475,46 @@ The side that closes first waits in **TIME_WAIT**, so a lost last ACK can be sen
 ## Header
 20 to 60 bytes: ports, sequence and ACK numbers, window, checksum and flags. **SYN** starts, **FIN** ends, **RST** aborts, **ACK** confirms, **PSH** pushes data now, **URG** marks urgent data.
 
+## Features
+- **Byte stream**: data is one flow of bytes, cut into segments.
+- **Full duplex**: both sides send at once.
+- **Piggybacking**: an ACK travels with outgoing data to save a segment.
+- **Multiplexing**: port numbers let many apps share one connection to the network. `192.168.1.10:80` is the web server and `192.168.1.10:21` is FTP on the same machine.
+
+## Header in full
+| Field | Bits | Purpose |
+| Source and destination port | 16 each | Which programs |
+| Sequence number | 32 | First byte in this segment |
+| Acknowledgement number | 32 | Next byte expected |
+| Header length | 4 | In 4-byte words |
+| Flags | 1 each | SYN, ACK, FIN, RST, PSH, URG |
+| Window size | 16 | Free space at the receiver |
+| Checksum | 16 | Errors; required |
+| Urgent pointer | 16 | Used with URG |
+| Options | Varies | MSS and others |
+
+**MSS** is the most data one segment can carry: 1500 - 20 - 20 = 1460 bytes on Ethernet. A window of 18,000 bytes with an MSS of 1,800 allows 10 segments.
+
+## Data transfer in numbers
+```text
+Client → Server   seq = 21, bytes 21-30, ack = 71
+Server → Client   seq = 71, bytes 71-80, ack = 31
+Client → Server   ack = 81   (a pure ACK uses no sequence number)
+```
+
+## Closing in numbers
+```text
+Client → Server   FIN, ACK   seq = 31, ack = 91
+Server → Client   FIN, ACK   seq = 91, ack = 32
+Client → Server   ACK        seq = 32, ack = 92
+```
+SYN and FIN each use up one sequence number.
+
+## Half-close
+After one side sends FIN and gets the ACK, that side is done sending but can still receive. The other side may finish its data before it sends its own FIN.
+
+**Demultiplexing** is the receiving side of multiplexing: the port number decides which program gets the data.
+
 ! "Why three steps and not two?" With two, the server cannot know the client got its reply, and an old delayed SYN could open a useless connection.
 
 Q: What happens if the final ACK of the handshake is lost?
@@ -310,6 +534,14 @@ UDP sends **datagrams** with an 8-byte header: source port, destination port, le
 | Used by | Web, email, file transfer | DNS, calls, games |
 
 The UDP checksum is optional in IPv4 and required in IPv6.
+
+| UDP field | Bytes | Note |
+| Source port | 2 | Can be 0 if not used |
+| Destination port | 2 | Required |
+| Length | 2 | Header + data, at least 8 |
+| Checksum | 2 | Covers header, data and part of the IP header |
+
+The part of the IP header used in the checksum is called the **pseudo header**. The checksum is optional with IPv4 and required with IPv6.
 
 ! "Streaming uses UDP" is only half right. Live calls do. YouTube and Netflix mostly send video over HTTP, which runs on TCP, or on QUIC with HTTP/3.
 
@@ -342,6 +574,8 @@ DNS turns a name into an IP address. It usually uses UDP port 53, and TCP for la
 
 ## DHCP
 Gives a device its IP, subnet mask, gateway and DNS server. Remember **DORA**: Discover, Offer, Request, Acknowledge. Ports 67 (server) and 68 (client).
+
+The order of servers is **root → TLD → authoritative**. DNS lets you move a site to a new host: you change the record, and users keep the same name.
 
 Q: You changed your site's server, but some users still reach the old one. Why?
 A: Their resolvers still hold the old record until its TTL ends. Lower the TTL a day or so before a move.
@@ -381,6 +615,12 @@ HTTP inside **TLS**, on port 443. It gives privacy, integrity and proof of the s
 3. They agree on a shared secret key.
 4. All later data uses that key with fast symmetric encryption.
 
+`CONNECT` asks a proxy to open a tunnel, which is how HTTPS passes through it.
+
+| | Non-persistent (1.0) | Persistent (1.1) |
+| Connection | Closed after each reply | Kept open |
+| Cost per object | 2 round trips | 1 round trip after the first |
+
 ! Say why both kinds of encryption are used: asymmetric keys prove identity and help agree on a secret, and symmetric encryption is much faster for the data.
 
 Q: What happens when you type www.google.com and press Enter?
@@ -411,6 +651,13 @@ A VPN makes an encrypted tunnel to a VPN server. Others on the same Wi-Fi cannot
 - Good: safe access to company systems, privacy on public Wi-Fi.
 - Limits: it adds delay, and you must trust the VPN provider.
 
+In FTP, the control connection (21) stays open and a data connection opens for each transfer. FTP is **stateful**: it remembers the session.
+
+| | SMTP | POP3 | IMAP |
+| Job | Send (push) | Download (pull) | Sync |
+| Mail stays on server | Not applicable | Often removed | Yes |
+| Several devices | Not applicable | Poor | Good |
+
 Q: POP3 or IMAP?
 A: IMAP keeps mail on the server, so every device shows the same state. POP3 downloads it, and often removes it, which suits one device.
 
@@ -428,6 +675,16 @@ A 1,500-byte packet on a 10 Mbps link that is 2,000 km long, with signal speed 2
 - Transmission: 12,000 bits / 10,000,000 = 1.2 ms
 - Propagation: 2,000,000 m / 200,000,000 = 10 ms
 - Total: 11.2 ms, ignoring the other two
+
+| Delay | Goes up with | Goes down with |
+| Transmission | Bigger packets | More bandwidth |
+| Propagation | More distance | Faster medium |
+| Queueing | Traffic bursts, long queues | More links |
+| Processing | Busy router | Faster CPU |
+
+Queueing and processing have no fixed formula. Exam questions often ignore both, so total = transmission + propagation.
+
+A 20-bit packet on a 1 bit-per-second link takes 20 seconds to transmit.
 
 ! More bandwidth lowers only transmission delay. It cannot make a signal cross the ocean faster; that is why CDNs move the content closer.
 

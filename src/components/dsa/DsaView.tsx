@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Check, ChevronDown, ExternalLink, Search } from 'lucide-react';
 import { DSA_PATTERNS, DSA_SLUGS, DSA_WEEKS, type DsaPattern } from '../../data/dsa';
 import { isStudied } from '../../services/storage';
 import type { Difficulty, UserProgress } from '../../types';
+
+// Loaded when a problem is opened: it brings the code editor and all test cases.
+const DsaWorkspace = lazy(() => import('./DsaWorkspace').then((m) => ({ default: m.DsaWorkspace })));
 
 interface DsaViewProps {
   progress: UserProgress;
@@ -11,6 +14,12 @@ interface DsaViewProps {
 }
 
 const keyOf = (slug: string) => `dsa:${slug}`;
+
+/** /dsa/two-sum opens that problem. */
+const slugFromPath = () => {
+  const slug = window.location.pathname.toLowerCase().match(/^\/dsa\/([^/]+)/)?.[1];
+  return slug && DSA_SLUGS.includes(slug) ? slug : null;
+};
 
 const Hint: React.FC<{ label: string; children: string }> = ({ label, children }) => (
   <div>
@@ -22,6 +31,18 @@ const Hint: React.FC<{ label: string; children: string }> = ({ label, children }
 export const DsaView: React.FC<DsaViewProps> = ({ progress, onToggle }) => {
   const isDone = (slug: string) => isStudied(progress, keyOf(slug));
   const doneIn = (p: DsaPattern) => p.problems.filter((x) => isDone(x.slug)).length;
+
+  const [active, setActive] = useState(slugFromPath);
+  useEffect(() => {
+    const onPopState = () => setActive(slugFromPath());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+  const openProblem = (slug: string | null) => {
+    window.history.pushState({}, '', slug ? `/dsa/${slug}` : '/dsa');
+    setActive(slug);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
 
   const [tab, setTab] = useState<'problems' | 'plan'>('problems');
   const [query, setQuery] = useState('');
@@ -60,6 +81,28 @@ export const DsaView: React.FC<DsaViewProps> = ({ progress, onToggle }) => {
     document.getElementById(`dsa-${id}`)?.scrollIntoView({ behavior: 'instant' });
   };
 
+  if (active) {
+    const pattern = DSA_PATTERNS.find((p) => p.problems.some((x) => x.slug === active))!;
+    const at = DSA_SLUGS.indexOf(active);
+    const step = (to: number) => (DSA_SLUGS[to] ? () => openProblem(DSA_SLUGS[to]) : undefined);
+    return (
+      <Suspense fallback={<p className="p-10 text-center nb-muted">Loading…</p>}>
+        <DsaWorkspace
+          key={active}
+          problem={pattern.problems.find((x) => x.slug === active)!}
+          pattern={pattern}
+          position={at + 1}
+          total={total}
+          solved={isDone(active)}
+          onSolved={() => onToggle(keyOf(active))}
+          onBack={() => openProblem(null)}
+          onPrev={step(at - 1)}
+          onNext={step(at + 1)}
+        />
+      </Suspense>
+    );
+  }
+
   return (
     <div className="flex-1 py-8 sm:py-12 nb-page">
       <div className="max-w-4xl mx-auto px-5 sm:px-8 space-y-7">
@@ -71,9 +114,9 @@ export const DsaView: React.FC<DsaViewProps> = ({ progress, onToggle }) => {
             </span>
           </div>
           <div className="p-5 sm:p-6 space-y-4">
-            <h1 className="font-display text-2xl sm:text-[32px] leading-tight nb-text">DSA patterns</h1>
+            <h1 className="font-display text-2xl sm:text-[32px] leading-tight nb-text">DSA sheet</h1>
             <p className="text-base font-medium max-w-xl nb-muted">
-              Learn to spot the pattern, then solve its problems on LeetCode. Tick each one when you are done.
+              Learn to spot the pattern, then solve its problems here in the code editor or on LeetCode.
             </p>
             <div className="nb-progress">
               <span style={{ width: `${pct}%` }} />
@@ -178,14 +221,18 @@ export const DsaView: React.FC<DsaViewProps> = ({ progress, onToggle }) => {
                               >
                                 {done && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                               </button>
+                              <button onClick={() => openProblem(x.slug)} className="flex-1 min-w-0 text-left text-sm font-medium truncate hover:underline underline-offset-4">
+                                {x.title}
+                              </button>
                               <a
                                 href={`https://leetcode.com/problems/${x.slug}/`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center gap-2 flex-1 min-w-0 text-sm font-medium hover:underline underline-offset-4"
+                                aria-label={`${x.title} on LeetCode`}
+                                className="flex items-center gap-1.5 shrink-0 text-xs font-medium nb-muted hover:underline underline-offset-4"
                               >
-                                <span className="truncate">{x.title}</span>
-                                <ExternalLink className="w-3.5 h-3.5 shrink-0 nb-muted" aria-label="opens LeetCode" />
+                                <span className="hidden sm:inline">LeetCode</span>
+                                <ExternalLink className="w-3.5 h-3.5" />
                               </a>
                               <span className={`nb-diff nb-diff-${x.difficulty.toLowerCase()} min-w-[64px] justify-center shrink-0`}>{x.difficulty}</span>
                             </div>

@@ -14,8 +14,8 @@ interface NavbarProps {
 }
 
 const LINKS: { page: NavPage; label: string; icon: typeof BookOpen }[] = [
-  { page: 'dsa', label: 'DSA', icon: Binary },
-  { page: 'resources', label: 'SQL', icon: Database },
+  { page: 'dsa', label: 'DSA Sheet', icon: Binary },
+  { page: 'resources', label: 'SQL Practice', icon: Database },
   { page: 'core', label: 'Core Subjects', icon: BookOpen },
 ];
 

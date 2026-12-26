@@ -27,6 +27,21 @@ delete b;
 
 In Java every object is made with `new` on the heap, and the garbage collector frees it.
 
+## Advantages of OOP
+- **Modularity**: code is split into classes, so it is easier to follow.
+- **Reusability**: inheritance and composition reuse existing code.
+- **Data hiding**: outside code sees only what it needs.
+- **Maintainability**: one part can change without breaking the rest.
+- **Real-world modelling**: classes match things like Student, Car or Account.
+- **Scalability**: large systems can grow class by class.
+
+## The four pillars at a glance
+| Pillar | In one line | Everyday example |
+| Encapsulation | Data and methods in one unit, with controlled access | Medicine inside a capsule |
+| Inheritance | A child class takes over from a parent class | A child has a parent's eye colour |
+| Polymorphism | Same call, different behaviour | One person is a student, a player and a son or daughter |
+| Abstraction | Show the use, hide the working | Tapping a phone icon |
+
 ! Do not stop at the definition. Give one class from a project you built and say why it was a class.
 
 Q: What are the four pillars of OOP?
@@ -125,6 +140,43 @@ public:
 ## Scope resolution :: (C++)
 Use it to reach a global variable hidden by a local one (`::x`), define a method outside its class (`Student::show`), or name something in a namespace (`std::cout`).
 
+## Rules for a constructor
+- Called automatically, exactly once per object.
+- Same name as the class, no return type (not even `void`).
+- Can be overloaded, so one class can have several.
+
+```java
+class Student {
+    String name;
+    Student() { name = "Unknown"; }          // default
+    Student(String n) { name = n; }          // parameterised
+    Student(Student s) { name = s.name; }    // copy: you write it yourself in Java
+}
+```
+
+## Garbage collection (Java)
+The garbage collector finds objects that nothing can reach, and frees their memory. This prevents most leaks and removes the need for `delete`. You can suggest a run with `System.gc()`, but you cannot force one.
+
+## Uses of ::
+```cpp
+int x = 10;                       // global
+namespace A { int value = 5; }
+
+class Student { public: void show(); };
+void Student::show() { cout << "defined outside the class"; }
+
+int main() {
+    int x = 20;
+    cout << x << ::x << A::value;  // 20, then 10, then 5
+}
+```
+
+## this in C++ and Java
+| | C++ | Java |
+| What it is | A pointer | A reference |
+| Access | `this->name` or `(*this).name` | `this.name` |
+| In static methods | Not available | Not available |
+
 ! Constructors run from base to derived. Destructors run in the reverse order. This is a common follow-up.
 
 Q: Why must the copy constructor take its argument by reference?
@@ -157,6 +209,24 @@ public:
 ```
 
 In C++ the default copy constructor is shallow. If a class owns a raw pointer, two objects will delete the same memory and the program can crash.
+
+Everyday picture: a shallow copy is a second key to the same room. A deep copy is a new room with the same furniture.
+
+## The same idea in Java
+```java
+class Student {
+    int[] marks;
+    Student(int m) { marks = new int[] { m }; }
+
+    // Shallow would be:  this.marks = s.marks;
+    Student(Student s) { this.marks = s.marks.clone(); }   // deep
+}
+
+Student s1 = new Student(90);
+Student s2 = new Student(s1);
+s2.marks[0] = 50;
+// deep: s1 still has 90.  shallow: s1 would now show 50.
+```
 
 ! Know the **Rule of Three**: if you write a destructor, copy constructor or copy assignment, you probably need all three. With move operations it becomes the Rule of Five. Smart pointers let you avoid writing any of them.
 
@@ -194,6 +264,29 @@ Private members still exist inside the child object. The child just cannot name 
 | Association | They know each other | Teacher and Student |
 | Aggregation | Has-a, part can live alone | Team and Player |
 | Composition | Owns, part dies with the whole | House and Room |
+
+## The types in code (C++)
+```cpp
+class A {};
+class B : public A {};              // single:        A -> B
+class C : public B {};              // multilevel:    A -> B -> C
+class D : public A {};              // hierarchical:  B and D share the parent A
+class X {};
+class E : public A, public X {};    // multiple:      two parents
+// hybrid: any mix of these, for example the diamond
+```
+
+## Multiple inheritance with Java interfaces
+```java
+interface A { void showA(); }
+interface B { void showB(); }
+
+class C implements A, B {
+    public void showA() { System.out.println("From A"); }
+    public void showB() { System.out.println("From B"); }
+}
+```
+An **interface** is a contract: it lists what a class must do, and the class decides how.
 
 ! "Prefer composition over inheritance" is a favourite topic. Inheritance ties the child to the parent's internals, while composition lets you swap a part at runtime.
 
@@ -268,6 +361,25 @@ delete a;
 
 In Java, normal instance methods are virtual already. `static`, `final` and `private` methods are not overridden.
 
+## Compile-time: overloading
+```java
+class Calculator {
+    int add(int a, int b)          { return a + b; }
+    double add(double a, double b) { return a + b; }
+    int add(int a, int b, int c)   { return a + b + c; }
+}
+```
+- The name is the same and the parameters differ in number, type or order.
+- The compiler picks the method. This is also called **early** or **static** binding.
+- No inheritance is needed.
+
+## Runtime: overriding
+- Same name and same parameters, in a parent and a child.
+- The real object decides which one runs. This is called **late** binding or **dynamic method dispatch**.
+- In Java, add `@Override` so the compiler catches spelling mistakes. The child cannot use a stricter access level than the parent.
+
+Everyday picture: you call `makeSound()` on an Animal. A dog barks and a cat meows.
+
 ! Say how it works inside: each class with virtual functions has a **vtable** of function addresses, and each object holds a hidden **vptr** to it. The cost is one extra lookup per call.
 
 Q: What happens if the base destructor is not virtual?
@@ -307,6 +419,26 @@ public:
 | Methods with a body | Yes | default, static and private methods |
 | Use when | Related classes share code or state | Unrelated classes share an ability |
 
+## Java abstract class
+```java
+abstract class Animal {
+    String name;
+    Animal(String name) { this.name = name; }
+    public abstract void makeSound();                 // child must write it
+    public void sleep() { System.out.println(name + " is sleeping"); }
+}
+```
+
+## Java interface
+```java
+interface Flyable {
+    void fly();                                       // abstract
+    default void land() { System.out.println("Landing..."); }
+    static void info() { System.out.println("Flyable interface"); }
+}
+```
+Neither can be created with `new`. Interface methods are `public` unless you write `private`.
+
 ! Give a deciding rule: need shared state or a constructor, use an abstract class; need only a contract, use an interface.
 
 Q: Can an abstract class have no abstract methods?
@@ -328,6 +460,10 @@ class Student {
     static void showCount() { System.out.println(count); }
 }
 ```
+
+- Static data exists before any object is created, and it is allocated once.
+- In C++, a static data member is usually also defined outside the class: `int Student::count = 0;`. Since C++17 you can write `inline static int count = 0;` inside it.
+- A static method cannot use normal fields directly, because it does not know which object to use.
 
 ! Shared static data is not thread-safe on its own. `count++` from two threads can lose an update.
 
