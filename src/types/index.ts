@@ -53,7 +53,7 @@ export interface UserProgressRecord {
   hintsUsedCount: number;
 }
 
-/** A DSA problem or notes topic ticked off by hand. The latest `at` wins when copies are merged. */
+/** A DSA problem, notes topic, quiz answer or finished Daily Mix. The latest `at` wins when copies are merged. */
 export interface StudyMark {
   done: boolean;
   at: string;
@@ -67,7 +67,7 @@ export interface UserProgress {
   totalXp: number;
   lastActiveDate: string;
   lastSolvedId?: number;
-  /** Keys look like `dsa:two-sum` and `core:os/deadlock`. */
+  /** Keys look like `dsa:two-sum`, `core:os/deadlock`, `quiz:os/12` and `mix:2026-12-26`. */
   studyMarks?: Record<string, StudyMark>;
 }
 

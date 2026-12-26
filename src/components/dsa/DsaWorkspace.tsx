@@ -109,7 +109,7 @@ export const DsaWorkspace: React.FC<DsaWorkspaceProps> = ({ problem, pattern, po
     setSelected(Math.max(0, firstFail));
     if (submitted && !outcome.error && firstFail === -1) {
       confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 }, colors: ['#4A8BF7', '#31D25E', '#F3BE43', '#C4B1FD', '#FFFFFF'] });
-      if (!solved) onSolved();
+      onSolved();
     }
   };
 

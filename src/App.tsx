@@ -11,8 +11,10 @@ import {
   loadUserProgress, 
   saveUserProgress,
   mergeProgress,
+  setStudyMark,
   toggleStudyMark
 } from './services/storage';
+import { recordMixDay } from './services/dailyMix';
 import { 
   subscribeToAuthState, 
   loadProgressFromFirebase, 
@@ -89,7 +91,7 @@ export function App() {
   /** Save locally, then to the cloud when signed in. */
   const persistProgress = useCallback(
     (updated: UserProgress) => {
-      saveUserProgress(updated);
+      saveUserProgress(recordMixDay(updated));
       setUserProgress(loadUserProgress());
       void pushToCloud();
     },
@@ -98,6 +100,11 @@ export function App() {
 
   const handleToggleStudy = useCallback(
     (key: string) => persistProgress(toggleStudyMark(loadUserProgress(), key)),
+    [persistProgress]
+  );
+
+  const handleMarkStudy = useCallback(
+    (key: string, done: boolean) => persistProgress(setStudyMark(loadUserProgress(), key, done)),
     [persistProgress]
   );
 
@@ -148,11 +155,12 @@ export function App() {
     return () => unsubscribe();
   }, []);
 
+  /** `trackId` is a SQL track, or the problem slug on the DSA page. */
   const handleNavigate = (page: NavPage, questionId?: number, trackId?: string) => {
     if (page === 'resources' && !trackId) {
       // Direct click on "RESOURCES" opens the SQL Resources overview grid
       setActiveTrackId(null);
-    } else if (trackId) {
+    } else if (trackId && page !== 'dsa') {
       setActiveTrackId(trackId);
     }
 
@@ -167,7 +175,7 @@ export function App() {
     setVisit((v) => v + 1);
 
     // Update browser URL without reload
-    const targetPath = page === 'home' ? '/' : `/${page}`;
+    const targetPath = page === 'home' ? '/' : page === 'dsa' && trackId ? `/dsa/${trackId}` : `/${page}`;
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
@@ -210,13 +218,15 @@ export function App() {
         {/* Page 1: Home (/) */}
         {currentPage === 'home' && (
           <HomeView
+            progress={userProgress}
             onNavigate={handleNavigate}
+            onMark={handleMarkStudy}
           />
         )}
 
         {/* DSA patterns (/dsa) and core subject notes (/core) */}
         <Suspense fallback={<p className="p-10 text-center nb-muted">Loading…</p>}>
-          {currentPage === 'dsa' && <DsaView key={visit} progress={userProgress} onToggle={handleToggleStudy} />}
+          {currentPage === 'dsa' && <DsaView key={visit} progress={userProgress} onToggle={handleToggleStudy} onMark={handleMarkStudy} />}
           {currentPage === 'core' && <CoreView key={visit} progress={userProgress} onToggle={handleToggleStudy} />}
         </Suspense>
 

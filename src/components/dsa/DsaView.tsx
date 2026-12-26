@@ -11,6 +11,7 @@ const DsaWorkspace = lazy(() => import('./DsaWorkspace').then((m) => ({ default:
 interface DsaViewProps {
   progress: UserProgress;
   onToggle: (key: string) => void;
+  onMark: (key: string, done: boolean) => void;
 }
 
 const keyOf = (slug: string) => `dsa:${slug}`;
@@ -28,7 +29,7 @@ const Hint: React.FC<{ label: string; children: string }> = ({ label, children }
   </div>
 );
 
-export const DsaView: React.FC<DsaViewProps> = ({ progress, onToggle }) => {
+export const DsaView: React.FC<DsaViewProps> = ({ progress, onToggle, onMark }) => {
   const isDone = (slug: string) => isStudied(progress, keyOf(slug));
   const doneIn = (p: DsaPattern) => p.problems.filter((x) => isDone(x.slug)).length;
 
@@ -94,7 +95,7 @@ export const DsaView: React.FC<DsaViewProps> = ({ progress, onToggle }) => {
           position={at + 1}
           total={total}
           solved={isDone(active)}
-          onSolved={() => onToggle(keyOf(active))}
+          onSolved={() => onMark(keyOf(active), true)}
           onBack={() => openProblem(null)}
           onPrev={step(at - 1)}
           onNext={step(at + 1)}

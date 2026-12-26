@@ -207,6 +207,19 @@ button.sq-card:active { background: var(--color-card-3); }
 .sq-card .open { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 6px 12px; border-radius: var(--radius-sm); background: var(--color-card-3); color: var(--color-text-secondary); }
 .sq-card .hot { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: var(--radius-sm); background: var(--color-warn-bg); color: var(--color-warn-text); font-size: 12px; font-weight: 500; line-height: 22px; }
 
+/* ---------------- Daily Mix ---------------- */
+.sq-mix-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 24px 4px; }
+.sq-mix-top b { display: block; font-size: 18px; font-weight: 500; line-height: 26px; }
+.sq-mix-top small { display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; color: var(--color-text-tertiary); }
+.sq-mix-top small svg { color: var(--color-yellow-soft); }
+.sq-mix-top ol { display: flex; gap: 10px; }
+.sq-mix-top li { display: grid; justify-items: center; gap: 4px; }
+.sq-card .ok { color: var(--color-green); }
+.sq-mix-quiz { display: grid; gap: 16px; max-width: 760px; padding: 4px 24px 28px; }
+.sq-mix-quiz h3 { font-size: 16px; font-weight: 500; line-height: 24px; }
+.sq-mix-quiz p { color: var(--color-text-tertiary); }
+.sq-mix-quiz p b { font-weight: 500; color: var(--color-text-primary); }
+
 /* ---------------- FAQ ---------------- */
 .sq-faq { display: grid; gap: 12px; padding: 20px; }
 .sq-faq details { border-radius: var(--radius-md); background: var(--color-card-2); }

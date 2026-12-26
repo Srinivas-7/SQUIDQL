@@ -2,6 +2,23 @@ import React, { useState } from 'react';
 import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
 import type { QuizQuestion } from '../../data/core';
 
+/** Answer buttons. After a pick they show which one is right. */
+export const QuizOptions: React.FC<{ question: QuizQuestion; picked: number | null; onPick: (option: number) => void }> = ({ question, picked, onPick }) => (
+  <div className="space-y-2.5">
+    {question.options.map((option, n) => {
+      const right = picked !== null && n === question.answer;
+      const wrong = picked === n && n !== question.answer;
+      return (
+        <button key={n} disabled={picked !== null} onClick={() => onPick(n)} className={`nt-option ${right ? 'is-right' : ''} ${wrong ? 'is-wrong' : ''}`}>
+          <span>{option}</span>
+          {right && <Check size={16} aria-label="Correct answer" />}
+          {wrong && <X size={16} aria-label="Your answer, not correct" />}
+        </button>
+      );
+    })}
+  </div>
+);
+
 /** One question at a time, with the answer shown right after each pick. */
 export const Quiz: React.FC<{ questions: QuizQuestion[] }> = ({ questions }) => {
   const sections = [...new Set(questions.map((q) => q.section))];
@@ -63,19 +80,7 @@ export const Quiz: React.FC<{ questions: QuizQuestion[] }> = ({ questions }) => 
           <div className="p-5 sm:p-6 space-y-5">
             <h2 className="text-base sm:text-lg leading-relaxed">{current.q}</h2>
             {current.code && <div className="nt-body"><pre tabIndex={0}>{current.code}</pre></div>}
-            <div className="space-y-2.5">
-              {current.options.map((option, n) => {
-                const right = picked !== null && n === current.answer;
-                const wrong = picked === n && n !== current.answer;
-                return (
-                  <button key={n} disabled={picked !== null} onClick={() => pick(n)} className={`nt-option ${right ? 'is-right' : ''} ${wrong ? 'is-wrong' : ''}`}>
-                    <span>{option}</span>
-                    {right && <Check size={16} aria-label="Correct answer" />}
-                    {wrong && <X size={16} aria-label="Your answer, not correct" />}
-                  </button>
-                );
-              })}
-            </div>
+            <QuizOptions question={current} picked={picked} onPick={pick} />
             {picked !== null && (
               <div className="flex flex-wrap items-center justify-between gap-4" aria-live="polite">
                 <p className="text-sm flex-1 min-w-[200px]">

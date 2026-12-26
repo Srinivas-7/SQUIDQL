@@ -54,11 +54,14 @@ function mergeStudyMarks(a: StudyMarks = {}, b: StudyMarks = {}): StudyMarks {
 
 export const isStudied = (progress: UserProgress, key: string): boolean => !!progress.studyMarks?.[key]?.done;
 
-/** Returns a copy of the progress with one DSA problem or notes topic ticked or unticked. */
-export function toggleStudyMark(progress: UserProgress, key: string): UserProgress {
-  const mark: StudyMark = { done: !isStudied(progress, key), at: new Date().toISOString() };
+/** Returns a copy of the progress with one mark set, dated now. */
+export function setStudyMark(progress: UserProgress, key: string, done: boolean): UserProgress {
+  const mark: StudyMark = { done, at: new Date().toISOString() };
   return { ...progress, studyMarks: { ...progress.studyMarks, [key]: mark } };
 }
+
+/** Ticks or unticks one DSA problem or notes topic. */
+export const toggleStudyMark = (progress: UserProgress, key: string): UserProgress => setStudyMark(progress, key, !isStudied(progress, key));
 
 /**
  * Loads user progress from localStorage.

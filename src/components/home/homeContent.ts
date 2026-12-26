@@ -96,5 +96,6 @@ export const FAQS: [string, string][] = [
   ['Which SQL does it use?', 'SQLite, compiled to WebAssembly and running in your browser. Standard SELECT queries, joins, subqueries, CTEs and window functions all work.'],
   ['How are answers checked?', 'When you submit, your SQL query or your code runs against several test cases. If one fails, you see your output next to the expected one.'],
   ['What is in Core Subjects?', 'Short notes on OOP, DBMS, operating systems and computer networks, with common interview questions and a quiz for each subject.'],
+  ['What is the Daily Mix?', 'Three small tasks a day: one DSA problem, one SQL problem and one core subject question. They come from what you have not done yet, and older ones return for revision. Finish all three to keep your streak.'],
   ['Where is my progress saved?', 'In this browser. If you sign in, solved problems, revised topics and SQL drafts also sync to your account. DSA code stays on the device you wrote it on.'],
 ];

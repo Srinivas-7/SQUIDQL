@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Check, ChevronRight } from 'lucide-react';
-import type { NavPage } from '../layout/Navbar';
+import type { DailyMixProps } from './DailyMix';
 import { ALL_CHALLENGES } from '../../data/challenges';
 import { Reveal } from '../common/Reveal';
 import { DSA_SLUGS } from '../../data/dsa';
@@ -9,9 +9,8 @@ import { FeatureTour } from './FeatureTour';
 import { Sql } from './Sql';
 import './home.css';
 
-interface HomeViewProps {
-  onNavigate: (page: NavPage, questionId?: number, trackId?: string) => void;
-}
+// Loaded separately, because it brings all quiz questions.
+const DailyMix = lazy(() => import('./DailyMix').then((m) => ({ default: m.DailyMix })));
 
 const TOTAL = ALL_CHALLENGES.length;
 
@@ -57,7 +56,7 @@ const SectionHead: React.FC<{ title: string; note: string }> = ({ title, note })
 
 const Tick = () => <Check size={16} className="ok" aria-label="passed" />;
 
-export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
+export const HomeView: React.FC<DailyMixProps> = ({ progress, onNavigate, onMark }) => {
   const problem = (id: number) => onNavigate('questions', id);
   const openTrack = (id: string) => (id ? onNavigate('resources', undefined, id) : onNavigate('questions'));
 
@@ -119,6 +118,16 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
               <span className="sq-hand">Accepted!</span>
             </article>
           </div>
+        </div>
+      </section>
+
+      {/* Daily Mix */}
+      <section className="sq-sec" id="mix">
+        <div className="sq-wrap">
+          <SectionHead title="Your Daily Mix." note="One DSA, one SQL and one core question. New every day." />
+          <Suspense fallback={<div className="sq-panel" style={{ minHeight: 220 }} />}>
+            <DailyMix progress={progress} onNavigate={onNavigate} onMark={onMark} />
+          </Suspense>
         </div>
       </section>
 
@@ -216,6 +225,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
             <h2>Learn</h2>
             <ul>
               <li><a href="#how">How it works</a></li>
+              <li><a href="#mix">Daily Mix</a></li>
               <li><a href="#features">Features</a></li>
               <li><button onClick={() => onNavigate('dsa')}>DSA Sheet</button></li>
               <li><button onClick={() => onNavigate('core')}>Core Subjects</button></li>
