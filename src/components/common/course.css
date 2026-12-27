@@ -1,4 +1,4 @@
-/* Three-panel pages (core subjects, DSA sheet, SQL Practice): course list, main panel, explanation. */
+/* Course pages: course list and main panel (DSA sheet, SQL Practice), plus an explanation panel in core subjects. */
 
 /* Tones: line, fill and text */
 .vz-gray { --line: #7b8190; --fill: #22242a; --ink: #eceef2; }
@@ -64,9 +64,9 @@
 .cs-folder:is(:hover, [aria-current]) { background: var(--color-card-3); }
 .cs-folder span { flex: 1; }
 .cs-folder svg { flex: none; }
-.cs-folder svg:first-child { color: var(--color-text-tertiary); transition: transform 0.15s var(--ease); }
-.cs-folder[aria-expanded='true'] svg:first-child { transform: rotate(90deg); }
-.cs-folder svg:nth-child(2) { color: var(--line); fill: var(--line); }
+.cs-folder .cs-chevron { color: var(--color-text-tertiary); transition: transform 0.15s var(--ease); }
+.cs-folder[aria-expanded='true'] .cs-chevron { transform: rotate(90deg); }
+.cs-folder svg:last-of-type { color: var(--line); fill: var(--line); }
 .cs-tree ul { position: relative; margin: 2px 0 10px 15px; padding-left: 14px; }
 .cs-tree li { position: relative; }
 .cs-tree li::before { content: ''; position: absolute; left: -14px; top: 0; width: 12px; height: 17px; border: solid var(--color-stroke-divider-strong); border-width: 0 0 1px 1px; }
@@ -120,13 +120,15 @@
 .cs-steps span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 /* Problem list */
-.cs-list { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--color-stroke-default); border-radius: var(--radius-lg); background: #15161a; }
+.cs-list { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; border: 1px solid var(--color-stroke-default); border-radius: var(--radius-lg); background: #15161a; }
 .cs-filter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-bottom: 1px solid var(--color-stroke-default); }
 .cs-filter label { position: relative; flex: 1 1 220px; max-width: 26rem; }
 .cs-filter svg { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--color-text-tertiary); }
 .cs-filter div { display: flex; gap: 4px; }
 .cs-rows { flex: 1; min-height: 0; overflow-y: auto; }
 .cs-rows h2 { padding: 16px 16px 6px; color: var(--color-text-tertiary); font-size: 13px; font-weight: 500; }
+.cs-rows h2 b { color: var(--color-text-primary); font-weight: 600; }
+.cs-rows h2 span { margin-left: 8px; }
 .cs-empty { padding: 40px 16px; color: var(--color-text-tertiary); text-align: center; }
 
 /* Explanation */

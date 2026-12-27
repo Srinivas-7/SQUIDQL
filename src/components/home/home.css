@@ -1,6 +1,6 @@
 /* Home page: hero with taped cards, live rounds, clauses, tracks, FAQ, footer. */
 
-.sq-wrap { width: min(clamp(64rem, 75vw, 96rem), 100% - 32px); margin-inline: auto; }
+.sq-wrap { width: min(clamp(64rem, 92vw, 112rem), 100% - 32px); margin-inline: auto; }
 
 /* ---------------- Buttons ---------------- */
 .sq-btn {

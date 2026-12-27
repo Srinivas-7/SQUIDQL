@@ -4,7 +4,7 @@ import type { Difficulty } from '../../types';
 import './course.css';
 
 export interface CourseItem { key: string; title: string; done: boolean }
-export interface CourseGroup { id: string; name: string; hint?: string; done: number; total: number; items: CourseItem[] }
+export interface CourseGroup { id: string; name: string; hint?: string; done: number; total: number; /** Left out when the folder does not open. */ items?: CourseItem[] }
 
 const TONES = ['blue', 'violet', 'green', 'yellow', 'teal', 'red'];
 
@@ -19,7 +19,7 @@ interface CourseNavProps {
   total: number;
   /** Set when a folder is a page of its own. Otherwise a folder only opens and closes. */
   onGroup?: (id: string) => void;
-  onItem: (key: string, group: string) => void;
+  onItem?: (key: string, group: string) => void;
 }
 
 /** The left panel: folders with their lessons or problems, and the total progress. */
@@ -46,15 +46,15 @@ export const CourseNav: React.FC<CourseNavProps> = ({ title, count, groups, grou
       <div className="cs-tree">
         {groups.map((g, n) => (
           <section key={g.id} className={`vz-${TONES[n % TONES.length]}`}>
-            <button className="cs-folder" aria-expanded={open.has(g.id)} aria-current={onGroup && !current && g.id === group ? 'true' : undefined} onClick={() => clickFolder(g.id)} title={g.hint}>
-              <ChevronRight size={15} aria-hidden="true" /><Folder size={18} aria-hidden="true" />
+            <button className="cs-folder" aria-expanded={g.items && open.has(g.id)} aria-current={onGroup && !current && g.id === group ? 'true' : undefined} onClick={() => clickFolder(g.id)} title={g.hint}>
+              {g.items && <ChevronRight className="cs-chevron" size={15} aria-hidden="true" />}<Folder size={18} aria-hidden="true" />
               <span>{String(n + 1).padStart(2, '0')}. {g.name}</span><small>{g.done}/{g.total}</small>
             </button>
-            {open.has(g.id) && (
+            {g.items && open.has(g.id) && (
               <ul>
                 {g.items.map((i) => (
                   <li key={i.key}>
-                    <button onClick={() => onItem(i.key, g.id)} aria-current={g.id === group && i.key === current ? 'true' : undefined}>
+                    <button onClick={() => onItem?.(i.key, g.id)} aria-current={g.id === group && i.key === current ? 'true' : undefined}>
                       {i.done ? <Check size={14} aria-label="Done" /> : <FileText size={14} aria-hidden="true" />}<span>{i.title}</span>
                     </button>
                   </li>
