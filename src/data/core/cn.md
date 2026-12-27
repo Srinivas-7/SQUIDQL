@@ -628,6 +628,124 @@ A: The browser checks its cache, then DNS finds the IP. The machine uses ARP to 
 Q: What is the difference between cookies, sessions and tokens?
 A: A cookie is small data the browser sends with each request. A session keeps the user's data on the server, and the cookie holds only its id. A token such as a JWT carries signed data itself, so the server need not store it, but it is harder to cancel early.
 
+# Opening a URL, step by step
+The most common networking question. Give the outline first, then go deeper.
+
+1. **Parse** the URL: scheme `https`, host `shop.com`, path `/`. Check the browser cache.
+2. **DNS**: browser cache → OS cache → resolver → root → TLD → authoritative server.
+3. **ARP**: find the MAC address of the router, if it is not in the cache.
+4. **TCP**: SYN, SYN-ACK, ACK. One round trip.
+5. **TLS**: check the certificate and agree on a key. One round trip with TLS 1.3.
+6. **HTTP**: the browser sends `GET /` with its cookies.
+7. **Server side**: CDN or load balancer → web server → app → cache or database.
+8. **Response**: status code, headers and HTML.
+9. **Render**: HTML → DOM, CSS → CSSOM, then render tree → layout → paint. More requests fetch scripts, styles and images.
+
+| Step | Typical cost |
+| DNS, not cached | 20 to 100 ms |
+| TCP | 1 round trip |
+| TLS 1.3 | 1 round trip (TLS 1.2 needs 2) |
+| HTTP request | 1 round trip + server time |
+
+**HTTP/3** joins TCP and TLS into one QUIC handshake, so a new connection needs one round trip in total.
+
+! Match the depth to the job. For backend, talk about load balancers and databases. For frontend, talk about the DOM, layout and paint.
+
+Q: The page is slow for one user only. Where do you look?
+A: At things that belong to that user: distance to the server, DNS, Wi-Fi, a cold cache. If it is slow for everyone, look at the server and the database.
+Q: What changes on the second visit?
+A: DNS is cached, the connection may still be open, static files come from the browser cache, and a `304` answer saves the body of unchanged files.
+
+# Proxies, load balancers and CDNs
+| | Forward proxy | Reverse proxy |
+| Stands in front of | Clients | Servers |
+| Hides | The client | The servers |
+| Use | Office filters, privacy | TLS, caching, load balancing |
+| Example | Squid | Nginx, HAProxy |
+
+## Load balancing
+| Method | Idea | Good when |
+| Round robin | Each server in turn | Servers and requests are alike |
+| Weighted | Stronger servers get more | Servers differ |
+| Least connections | The quietest server | Some requests take long |
+| IP hash | Same client, same server | Sessions live on one server |
+
+- **Layer 4** balancing uses IP and port: fast, but blind to the content.
+- **Layer 7** balancing reads the request: it can send `/images` to one group and `/api` to another.
+- **Health checks** remove a failed server from the list.
+
+## CDN
+A CDN stores copies of static files at **edge** servers near users. The first request for a file goes to the origin (a miss), later ones are served nearby (a hit). `Cache-Control` sets how long a copy lives, and a changed file gets a new name, such as `app.3f2a.js`.
+
+! Is the load balancer itself a single point of failure? Yes, so run two, with one ready to take over the address.
+
+Q: What are sticky sessions, and why avoid them?
+A: The balancer sends a user always to the same server. If that server fails, the session is lost and load gets uneven. Keep sessions in a shared store such as Redis.
+Q: What does an API gateway add to a reverse proxy?
+A: Work for APIs: checking tokens, rate limits, routing to services and collecting metrics in one place.
+
+# Real-time web
+HTTP lets the client ask, but the server cannot start. These are the ways around that:
+
+| Way | Direction | Good for | Cost |
+| Short polling | Client asks every few seconds | Rare updates | Many empty answers |
+| Long polling | Server holds the request until there is news | Old networks, simple chat | One open request per client |
+| Server-sent events | Server → client | Scores, news, streamed AI answers | One way, text only |
+| WebSocket | Both ways | Chat, games, shared editing | Connections must be kept and scaled |
+
+## How a WebSocket starts
+```text
+Client → Server   GET /chat   Upgrade: websocket
+Server → Client   101 Switching Protocols
+Both ways         small frames, any time
+```
+It uses the same ports as HTTP (80, or 443 for `wss://`), so firewalls usually let it pass.
+
+**Webhooks** solve the same problem between servers: "call this URL when the payment is done".
+
+! WebSocket is not always the best answer. If only the server talks, SSE is simpler and reconnects by itself.
+
+Q: How do you scale WebSockets to many servers?
+A: Each user is connected to one server, so servers must share messages. Use a publish/subscribe system such as Redis or Kafka between them.
+Q: What is the difference between a socket and a WebSocket?
+A: A socket is the OS interface to TCP or UDP. A WebSocket is an application protocol that runs on top of a TCP connection.
+
+# Network security
+| | Symmetric | Asymmetric |
+| Keys | One shared key | A public and a private key |
+| Speed | Fast | Slow |
+| Example | AES, ChaCha20 | RSA, ECC |
+| Use | The data itself | Signatures, agreeing on a key |
+
+## Three different jobs
+- **Encryption** keeps data secret. It can be undone with the key.
+- **Hashing** gives a fixed fingerprint. It cannot be undone. SHA-256 is common.
+- **Digital signature**: a hash signed with the sender's private key. It proves who sent it and that nothing changed.
+
+A **certificate** says "this public key belongs to this site" and is signed by a certificate authority (CA). The browser trusts a list of CAs.
+
+## Attacks
+| Attack | Idea | Defence |
+| Man in the middle | Someone sits between you and the site | TLS and certificates |
+| DDoS | Flood from many machines | CDN, rate limits |
+| DNS spoofing | A fake DNS answer | DNSSEC, HTTPS |
+| ARP spoofing | "I am the router" on the LAN | Switch checks, encryption |
+| XSS | The attacker's script runs in your page | Escape output, CSP |
+| CSRF | Another site uses your cookies | CSRF token, SameSite cookies |
+| SQL injection | Input becomes SQL | Prepared statements |
+
+## Same origin and CORS
+An **origin** is scheme + host + port. By default, a script from one origin cannot read answers from another. With **CORS** headers, such as `Access-Control-Allow-Origin`, a server allows chosen origins.
+
+! CORS is enforced by the **browser**. It protects users, not your API: `curl` ignores it, so you still need authentication.
+
+Q: What is forward secrecy?
+A: Each connection uses a fresh key, which is thrown away later. Someone who records traffic today and steals the server's private key next year still cannot read it. TLS 1.3 always works this way.
+Q: What is the difference between authentication and authorisation?
+A: Authentication checks who you are (401 if it fails). Authorisation checks what you may do (403 if it fails).
+Q: XSS or CSRF: what is the difference?
+A: XSS runs the attacker's code inside your site. CSRF makes the user's browser send a request to your site from another one, using the cookies it already has.
+
 # Other application protocols
 | Protocol | Port | Use |
 | FTP | 21 control, 20 data | Files; use SFTP or FTPS for security |

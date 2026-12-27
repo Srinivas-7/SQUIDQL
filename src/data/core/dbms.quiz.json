@@ -390,5 +390,53 @@
    "Stored procedures"
   ],
   "answer": 2
+ },
+ {
+  "section": "DBMS",
+  "q": "Values are 90, 90, 80. What does RANK() give to 80?",
+  "options": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "answer": 2,
+  "why": "RANK skips a number after a tie. DENSE_RANK would give 2."
+ },
+ {
+  "section": "DBMS",
+  "q": "Why can you not use a window function in WHERE?",
+  "options": [
+   "It is too slow",
+   "WHERE runs before window functions",
+   "It only works with GROUP BY",
+   "It returns text"
+  ],
+  "answer": 1,
+  "why": "Put the query in a subquery or CTE and filter outside."
+ },
+ {
+  "section": "DBMS",
+  "q": "What does PARTITION BY do?",
+  "options": [
+   "Splits a table over servers",
+   "Returns one row per group",
+   "Sets the group for the window and keeps every row",
+   "Creates an index"
+  ],
+  "answer": 2,
+  "why": "GROUP BY folds the rows. PARTITION BY does not."
+ },
+ {
+  "section": "DBMS",
+  "q": "Which one runs by itself when a row changes?",
+  "options": [
+   "Procedure",
+   "Function",
+   "Cursor",
+   "Trigger"
+  ],
+  "answer": 3,
+  "why": "A trigger is tied to INSERT, UPDATE or DELETE."
  }
 ]

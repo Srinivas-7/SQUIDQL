@@ -6,6 +6,11 @@ import oopQuiz from './oop.quiz.json';
 import dbmsQuiz from './dbms.quiz.json';
 import osQuiz from './os.quiz.json';
 import cnQuiz from './cn.quiz.json';
+import oopVisual from './oop.visual.txt?raw';
+import dbmsVisual from './dbms.visual.txt?raw';
+import osVisual from './os.visual.txt?raw';
+import cnVisual from './cn.visual.txt?raw';
+import { parseVisuals, type Visual } from './visual';
 
 /**
  * Core subject notes. Each .md file uses a small set of marks:
@@ -14,6 +19,7 @@ import cnQuiz from './cn.quiz.json';
  *   - item, 1. item, | cell | cell | (first row is the header), ``` code
  *   ! text       an interview tip
  *   Q: / A:      an interview question and its answer, one line each
+ * The step-by-step pictures are in *.visual.txt; their format is in visual.ts.
  */
 export interface QuizQuestion {
   section: string;
@@ -31,6 +37,7 @@ export interface Topic {
   /** Lines of the notes, without the questions. */
   lines: string[];
   questions: { q: string; a: string }[];
+  visual?: Visual;
 }
 
 export interface Subject {
@@ -41,7 +48,7 @@ export interface Subject {
   quiz: QuizQuestion[];
 }
 
-function parseTopics(source: string): Topic[] {
+function parseTopics(source: string, visualSource: string): Topic[] {
   const topics: Topic[] = [];
   let inCode = false;
   for (const line of source.split(/\r?\n/)) {
@@ -59,36 +66,37 @@ function parseTopics(source: string): Topic[] {
       topic?.lines.push(line);
     }
   }
-  return topics;
+  const visuals = new Map(parseVisuals(visualSource).map((v) => [v.topic, v]));
+  return topics.map((t) => ({ ...t, visual: visuals.get(t.title) }));
 }
 
 export const SUBJECTS: Subject[] = [
   {
     id: 'oop',
     name: 'Object-Oriented Programming',
-    description: 'The four pillars, constructors, copying, virtual functions and SOLID, with C++ and Java code.',
-    topics: parseTopics(oop),
+    description: 'The four pillars, constructors, copying, memory, virtual functions, exceptions and SOLID, with C++ and Java code.',
+    topics: parseTopics(oop, oopVisual),
     quiz: oopQuiz,
   },
   {
     id: 'dbms',
     name: 'DBMS',
-    description: 'Keys, normalisation, transactions, isolation levels, indexing and the SQL queries asked most.',
-    topics: parseTopics(dbms),
+    description: 'Keys, normalisation, transactions, isolation levels, indexing, window functions and the SQL queries asked most.',
+    topics: parseTopics(dbms, dbmsVisual),
     quiz: dbmsQuiz,
   },
   {
     id: 'os',
     name: 'Operating Systems',
-    description: 'Processes, scheduling, synchronisation, deadlock, memory, files and disks, with worked examples.',
-    topics: parseTopics(os),
+    description: 'Processes, scheduling, synchronisation, deadlock, memory, files, disks and containers, with worked examples.',
+    topics: parseTopics(os, osVisual),
     quiz: osQuiz,
   },
   {
     id: 'cn',
     name: 'Computer Networks',
-    description: 'OSI layers, IP and subnetting, routing, TCP and UDP, DNS, HTTP and what happens when you open a page.',
-    topics: parseTopics(cn),
+    description: 'OSI layers, IP and subnetting, routing, TCP and UDP, DNS, HTTP, load balancers, security and what happens when you open a page.',
+    topics: parseTopics(cn, cnVisual),
     quiz: cnQuiz,
   },
 ];

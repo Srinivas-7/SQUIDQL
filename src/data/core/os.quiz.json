@@ -1285,5 +1285,65 @@
    "Random"
   ],
   "answer": 2
+ },
+ {
+  "section": "Introduction",
+  "q": "Which part of the boot process loads the kernel into memory?",
+  "options": [
+   "POST",
+   "The bootloader",
+   "systemd",
+   "The scheduler"
+  ],
+  "answer": 1,
+  "why": "For example GRUB. The kernel then starts process 1."
+ },
+ {
+  "section": "Introduction",
+  "q": "Which of these is a synchronous event?",
+  "options": [
+   "A key press",
+   "A disk finishing a read",
+   "A timer interrupt",
+   "A division by zero"
+  ],
+  "answer": 3,
+  "why": "It is caused by the running instruction itself."
+ },
+ {
+  "section": "Introduction",
+  "q": "What does DMA save?",
+  "options": [
+   "Disk space",
+   "CPU time during large transfers",
+   "Network bandwidth",
+   "Page faults"
+  ],
+  "answer": 1,
+  "why": "The controller moves the data, and the CPU gets one interrupt at the end."
+ },
+ {
+  "section": "Introduction",
+  "q": "What do containers on one host share?",
+  "options": [
+   "The kernel",
+   "The app files",
+   "Process ids",
+   "Nothing"
+  ],
+  "answer": 0,
+  "why": "A VM has its own kernel. A container uses the one of the host."
+ },
+ {
+  "section": "Introduction",
+  "q": "Which Linux feature limits how much memory a container can use?",
+  "options": [
+   "Namespaces",
+   "Cgroups",
+   "Inodes",
+   "Signals"
+  ],
+  "answer": 1,
+  "why": "Namespaces limit what it can see, cgroups what it can use."
  }
 ]

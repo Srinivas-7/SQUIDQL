@@ -584,6 +584,46 @@ A: One that uses a value from the outer row, so logically it runs once per row. 
 Q: What is the difference between RANK, DENSE_RANK and ROW_NUMBER?
 A: For values 90, 90, 80: `ROW_NUMBER` gives 1, 2, 3; `RANK` gives 1, 1, 3; `DENSE_RANK` gives 1, 1, 2.
 
+# Window functions
+A window function calculates over a group of rows but **keeps every row**. `GROUP BY` folds them into one.
+
+```sql
+function() OVER (PARTITION BY group_column ORDER BY sort_column)
+```
+
+| Function | Gives |
+| `ROW_NUMBER()` | 1, 2, 3, 4: ties get different numbers |
+| `RANK()` | 1, 1, 3, 4: skips after a tie |
+| `DENSE_RANK()` | 1, 1, 2, 3: never skips |
+| `LAG(x)`, `LEAD(x)` | The value from the row before or after |
+| `SUM(x) OVER (ORDER BY d)` | A running total |
+| `NTILE(4)` | Splits the rows into 4 equal parts |
+
+## Top earner in each division
+```sql
+SELECT given_name, division, pay
+FROM (
+  SELECT s.*, DENSE_RANK() OVER (PARTITION BY division ORDER BY pay DESC) AS rnk
+  FROM staff s
+) t
+WHERE rnk = 1;
+```
+
+## Compare with the day before
+```sql
+SELECT day, sales, sales - LAG(sales) OVER (ORDER BY day) AS change
+FROM daily_sales;
+```
+
+Window functions run after `WHERE`, `GROUP BY` and `HAVING`, but before the final `ORDER BY`. So you cannot use them in `WHERE`. Wrap the query in a subquery or a CTE (`WITH`).
+
+! Choose by the ties: "top 3 **people**" needs `ROW_NUMBER`, "top 3 **salaries**" needs `DENSE_RANK`. Ask which one they want.
+
+Q: What is the difference between GROUP BY and PARTITION BY?
+A: `GROUP BY` returns one row for each group. `PARTITION BY` only tells the window function which rows belong together, and all rows stay.
+Q: How do you delete duplicates but keep one row?
+A: Number the copies with `ROW_NUMBER() OVER (PARTITION BY the_duplicate_columns ORDER BY id)` and delete the rows where the number is above 1.
+
 # 50 queries on one staff table
 The full practice set, written for MySQL. The tables are `staff(staff_id, given_name, family_name, division, pay, hire_date)`, `role(staff_ref_id, role_name)` and `incentive(staff_ref_id)`. Cover the answer and try each one first.
 
@@ -779,6 +819,39 @@ WHERE c.staff_id IS NULL;
 ```
 
 ! Before you write, ask about ties and NULLs: "If two people share the top salary, do you want both?" It shows care and changes the query.
+
+# Procedures, functions and triggers
+All three are code stored inside the database.
+
+| | Procedure | Function | Trigger |
+| Started by | `CALL` | Used inside a query | Runs by itself on a change |
+| Returns | Nothing, or OUT values | A value or a table | Nothing |
+| Good for | A job with several steps | A calculation | Audit logs, special rules |
+
+```sql
+-- MySQL: keep a history of every price change
+CREATE TRIGGER log_price
+AFTER UPDATE ON items
+FOR EACH ROW
+INSERT INTO price_log (item_id, old_price, new_price, changed_at)
+VALUES (OLD.id, OLD.price, NEW.price, NOW());
+```
+
+- `BEFORE` triggers can check or change the new row. `AFTER` triggers react to it.
+- `OLD` is the row before the change and `NEW` is the row after it.
+- A **cursor** goes through a result one row at a time. It is slow, so use one set-based statement when you can.
+
+| Good | Bad |
+| Fewer network trips | Harder to test and keep in version control |
+| One rule for every app | Different syntax in each database |
+| Users can run it without rights on the tables | Uses CPU of the database, which is hard to scale |
+
+! Say where you would put business logic: usually in the application, because it is easier to test. Use the database for constraints and audit.
+
+Q: What is the difference between a procedure and a function?
+A: A function returns a value and can be used in `SELECT`. A procedure is called on its own and can change data and, in most databases, control transactions.
+Q: What are the risks of triggers?
+A: They are invisible to the person who writes the query, they slow each write, and one can start another. Bugs become hard to trace.
 
 # Indexing and query speed
 An index is a separate sorted structure that lets the database jump to rows instead of scanning the table, like the index of a book.

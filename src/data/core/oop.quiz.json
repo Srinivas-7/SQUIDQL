@@ -505,5 +505,65 @@
   ],
   "answer": 0,
   "why": "Object slicing: only the Base part is copied. You need a pointer or reference for dynamic binding."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which smart pointer should be your default choice in C++?",
+  "options": [
+   "shared_ptr",
+   "unique_ptr",
+   "weak_ptr",
+   "auto_ptr"
+  ],
+  "answer": 1,
+  "why": "It has one clear owner and no counter to maintain."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Two objects hold a shared_ptr to each other. What happens?",
+  "options": [
+   "They are deleted normally",
+   "The code does not compile",
+   "Their count never reaches 0, so they leak",
+   "They are deleted twice"
+  ],
+  "answer": 2,
+  "why": "Make one side a weak_ptr to break the cycle."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "Which Java exception must be handled or declared?",
+  "options": [
+   "NullPointerException",
+   "ArithmeticException",
+   "IOException",
+   "ArrayIndexOutOfBoundsException"
+  ],
+  "answer": 2,
+  "why": "IOException is checked. The others are RuntimeExceptions."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "You override equals() but not hashCode(). What can go wrong?",
+  "options": [
+   "The code does not compile",
+   "A HashSet can keep two equal objects",
+   "equals() is ignored",
+   "== starts to compare values"
+  ],
+  "answer": 1,
+  "why": "Equal objects can land in different buckets."
+ },
+ {
+  "section": "Object-oriented programming",
+  "q": "In Java, what is new String(\"hi\") == \"hi\"?",
+  "options": [
+   "true",
+   "false",
+   "A compile error",
+   "An exception"
+  ],
+  "answer": 1,
+  "why": "new makes a separate object, and == compares references."
  }
 ]

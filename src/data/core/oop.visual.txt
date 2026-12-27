@@ -1,0 +1,625 @@
+# OOP basics
+> From one blueprint to many objects
+= Loose data and functions
+In procedural code, data lies in the open and any function can change it. When something is wrong, every function is a suspect.
+.box d1 60,60 140x50 red balance
+.box d2 60,200 140x50 red owner
+.box f1 420,30 160x50 gray deposit()
+.box f2 420,130 160x50 gray printBill()
+.box f3 420,230 160x50 gray sendMail()
+.link a f1>d1 red
+.link b f2>d1 red
+.link c f2>d2 red
+.link d f3>d2 red
+.link e f3>d1 red
+= Put them together
+A **class** keeps the data and the functions that work on it in one unit.
+.clear
+.zone z 210,40 220x250 green class Account
+.box d1 240,80 160x44 blue balance
+.box d2 240,134 160x44 blue owner
+.box f1 240,200 160x44 green deposit()
+= The class is a blueprint
+`new` builds an **object** from it. The class exists once. You can make as many objects as you like.
+.clear
+.box c 40,120 160x80 green class Car | color, drive()
+.box o1 420,30 170x64 red object a | color = red
+.box o2 420,130 170x64 blue object b | color = blue
+.box o3 420,230 170x64 yellow object c | color = yellow
+.send c>o1 green new
+.send c>o2 green new
+.send c>o3 green new
+= Each object has its own data
+Paint `a` green. `b` and `c` do not change, because each object has its own `color`. The code of `drive()` is shared.
+.box o1 420,30 170x64 green object a | color = green
+.send c>o1 green drive()
+! Class = definition, one. Object = instance with its own values, many.
+= The four pillars
+Everything else in OOP builds on these four ideas.
+.clear
+.box a 40,50 265x90 blue @lock Encapsulation | protect the data
+.box b 335,50 265x90 violet @box Abstraction | hide how it works
+.box c 40,190 265x90 green @users Inheritance | build on another class
+.box d 335,190 265x90 yellow @user Polymorphism | one call, many behaviours
+
+# Access modifiers and friend
+> Who is allowed to touch this field?
+= private: only the class
+The narrowest circle. Only code inside the same class can use it.
+.box f 30,130 130x64 yellow @lock engineNo
+.col w 400,60 200x50 Who~asks = Same~class:green Same~package:red Subclass~elsewhere:red Anyone~else:red
+.link a w.0>f green
+.txt t 250,280 gray private
+= default: the package
+In Java, no keyword means the whole **package** may use it. C++ has no packages.
+.col w 400,60 200x50 Who~asks = Same~class:green Same~package:green Subclass~elsewhere:red Anyone~else:red
+.link b w.1>f green
+.txt t 250,280 gray default (no keyword)
+= protected: subclasses too
+Subclasses in other packages can now use it as well. In Java, protected **includes** the package.
+.col w 400,60 200x50 Who~asks = Same~class:green Same~package:green Subclass~elsewhere:green Anyone~else:red
+.link c w.2>f green
+.txt t 250,280 gray protected
+= public: everyone
+No limit. Good for methods people should call, bad for fields.
+.col w 400,60 200x50 Who~asks = Same~class:green Same~package:green Subclass~elsewhere:green Anyone~else:green
+.link d w.3>f green
+.txt t 250,280 gray public
+! Start with `private`, and open up only when something needs it.
+= friend (C++)
+Car names Mechanic as a friend, so Mechanic can read its private data. It does not work the other way, and Mechanic's children get nothing.
+.clear
+.box c 40,110 170x70 yellow @lock Car | private engineNo
+.box m 430,50 170x64 green Mechanic | friend
+.box k 430,200 170x64 red MechanicJr | child of the friend
+.link a m>c green allowed
+.link b k>c red blocked
+! Friendship is **given**, not taken, not mutual and not inherited.
+
+# Encapsulation
+> One guarded door to the data
+= Open field
+`balance` is public. Any code can set it to -500, and nothing stops it.
+.box o 40,130 160x60 red Any code
+.box b 420,130 170x60 red balance = -500
+.send o>b red -500
+= Close it
+Make the field `private`. Direct access is now a compile error.
+.zone z 380,70 240x200 green Account
+.box b 415,190 170x54 green @lock balance = 1000
+.send o>z red -500
+= One door with a guard
+Changes go through a method. It checks the rule first, so a bad value never gets in.
+.box o 40,130 160x60 blue Any code
+.box m 415,105 170x54 yellow @shield withdraw(x) | x ≤ balance?
+.send o>m red 5000
+.send m>o red refused
+= A valid change passes
+The rule lives in **one place**. If it changes tomorrow, you edit one method.
+.box b 415,190 170x54 green @lock balance = 700
+.send o>m green 300
+.send m>b green -300
+! A setter for every field is not encapsulation. Protecting a **rule** is.
+
+# Constructors, destructors and this
+> The life of an object, from first to last line
+= Memory first
+`new Student("Asha")` first takes memory. The fields have no useful value yet.
+.box n 30,130 170x60 blue new Student("Asha")
+.table o 380,90 90,130 object = field | value // name | ? // marks | ?
+.link a n>o blue 1. memory
+= Then the constructor
+The constructor has the class name and no return type. It runs **once**, by itself, and sets the first values.
+.table o 380,90 90,130 object = field | value // name | Asha:green // marks | 0:green
+.link a n>o green 2. constructor
+= this
+The parameter and the field are both called `name`. `this.name` is the field of the **current object**, plain `name` is the parameter.
+.clear
+.box p 40,60 180x54 yellow parameter | name = "Asha"
+.box l 40,190 180x54 blue this.name = name
+.table o 400,90 90,110 current~object = field | value // name:green | Asha:green
+.link a l>o green this
+.link b p>l yellow
+= Parent before child
+Creating a Car runs the Vehicle constructor **first**, then the Car one. The child can rely on a finished parent.
+.clear
+.box v 60,40 200x60 green Vehicle() | 1st
+.box c 60,170 200x60 blue Car() | 2nd
+.link a v>c green
+= Destructors go backwards
+In C++, `~Car()` runs first, then `~Vehicle()`. The child cleans up while the parent still exists.
+.box dc 380,170 200x60 blue ~Car() | 3rd
+.box dv 380,40 200x60 green ~Vehicle() | 4th
+.link b c>dc gray object is used
+.link d dc>dv red
+! Constructors: base → derived. Destructors: derived → base.
+= In Java: garbage collection
+Java has no destructor. When nothing can **reach** an object any more, the garbage collector frees it, at a time you cannot choose.
+.clear
+.box s 40,60 140x54 blue variable s
+.box a 420,50 170x64 green Student Asha | reachable
+.box b 420,200 170x64 red Student Ben | unreachable
+.box g 40,205 160x54 yellow Garbage collector
+.link x s>a green
+.link y g~b red frees
+
+# Shallow and deep copy
+> Copy the key, or copy the room?
+= The original
+`s1` has a pointer to marks on the heap. The object holds the **address**, not the number.
+.box s1 60,60 160x64 blue s1 | marks → 0x10
+.box m1 420,60 150x64 green 90 | at 0x10
+.link a s1>m1 blue
+= Shallow copy
+The copy takes the address. Now both objects point to the **same** marks.
+.box s2 60,210 160x64 violet s2 | marks → 0x10
+.link b s2>m1 violet
+= The surprise
+Change the marks through `s2`, and `s1` changes too.
+.box m1 420,60 150x64 red 50 | at 0x10
+.send s2>m1 red = 50
+.send m1>s1 red 50?!
+= Double free
+In C++, `s2` is destroyed and frees 0x10. Then `s1` frees it **again**. The program can crash.
+.box m1 420,60 150x64 red freed twice | at 0x10
+.send s2>m1 red delete
+.send s1>m1 red delete
+! The default copy constructor in C++ and `clone()` in Java are both **shallow**.
+= Deep copy
+A deep copy makes its own memory and copies the value. The objects are now independent.
+.box m1 420,60 150x64 green 90 | at 0x10
+.box m2 420,210 150x64 violet 50 | at 0x20
+.box s2 60,210 160x64 violet s2 | marks → 0x20
+.link b s2>m2 violet
+! **Rule of Three**: write a destructor, copy constructor or copy assignment, and you probably need all three.
+
+# Inheritance
+> Reuse a parent, and know when not to
+= Copied code
+Car and Bike both have `speed` and `start()`. A fix must be made twice.
+.table c 60,80 180 Car = member // speed:red // start():red // openBoot()
+.table b 390,80 180 Bike = member // speed:red // start():red // wheelie()
+= Move it to a parent
+The common part goes to Vehicle. Car **is a** Vehicle, so it gets `speed` and `start()` for free.
+.clear
+.box v 235,30 170x64 green Vehicle | speed, start()
+.box c 70,200 170x64 blue Car | openBoot()
+.box b 400,200 170x64 violet Bike | wheelie()
+.link x c>v blue is a
+.link y b>v violet is a
+= Where is start()?
+Call `car.start()`. Car has none, so the parent's version is used.
+.send c>v blue start()?
+.send v>c green start()
+= Types
+Single, multilevel and hierarchical work everywhere. **Multiple** needs C++, or interfaces in Java.
+.clear
+.txt t1 80,30 gray Single
+.box a1 40,60 80x40 blue A
+.box a2 40,240 80x40 blue B
+.link l1 a2>a1 blue
+.txt t2 230,30 gray Multilevel
+.box b1 190,60 80x40 green A
+.box b2 190,150 80x40 green B
+.box b3 190,240 80x40 green C
+.link l2 b2>b1 green
+.link l3 b3>b2 green
+.txt t3 390,30 gray Hierarchical
+.box c1 350,60 80x40 violet A
+.box c2 300,240 80x40 violet B
+.box c3 400,240 80x40 violet C
+.link l4 c2>c1 violet
+.link l5 c3>c1 violet
+.txt t4 565,30 gray Multiple
+.box d1 510,60 50x40 yellow A
+.box d2 575,60 50x40 yellow B
+.box d3 530,240 80x40 yellow C
+.link l6 d3>d1 yellow
+.link l7 d3>d2 yellow
+= Has-a instead of is-a
+A Car is not an Engine. It **has** one. With composition you can swap the part while the program runs.
+.clear
+.box c 50,130 160x64 blue Car | has an Engine
+.box e 280,130 130x64 yellow Engine | interface
+.box p 480,50 140x56 green Petrol
+.box q 480,220 140x56 green Electric
+.link a c>e blue has a
+.link b p>e green
+.link d q>e green
+! Is-a → inheritance. Has-a → composition. When unsure, prefer **composition**.
+
+# The diamond problem
+> Two parents, one grandparent, and one unclear call
+= The shape
+B and C both inherit from A. D inherits from both. Drawn on paper it is a diamond.
+.box a 250,20 140x56 green A | show()
+.box b 90,130 140x56 blue B
+.box c 410,130 140x56 violet C
+.box d 250,250 140x56 yellow D
+.link l1 b>a blue
+.link l2 c>a violet
+.link l3 d>b yellow
+.link l4 d>c yellow
+= Two copies of A
+In C++, D really holds **two** A parts: one through B and one through C.
+.clear
+.box a1 90,20 140x56 red A | copy 1
+.box a2 410,20 140x56 red A | copy 2
+.box b 90,130 140x56 blue B
+.box c 410,130 140x56 violet C
+.box d 250,250 140x56 yellow D
+.link l1 b>a1 blue
+.link l2 c>a2 violet
+.link l3 d>b yellow
+.link l4 d>c yellow
+= d.show() is ambiguous
+Which copy should run? The compiler refuses. You could write `d.B::show()`, but there are still two copies of the data.
+.box d 250,250 140x56 red D | show() ???
+.send d>b red show()?
+.with d>c red show()?
+= The C++ fix: virtual inheritance
+Write `class B : virtual public A` and the same for C. Now there is **one shared A**, and D itself constructs it.
+.clear
+.box a 250,20 140x56 green A | one shared copy
+.box b 90,130 140x56 blue B | virtual A
+.box c 410,130 140x56 violet C | virtual A
+.box d 250,250 140x56 green D | show() works
+.link l1 b>a blue
+.link l2 c>a violet
+.link l3 d>b yellow
+.link l4 d>c yellow
+= The Java answer
+A class has only one parent, so there is no diamond of data. If two **interfaces** have the same default method, D must write its own and may choose one.
+.clear
+.box b 60,50 200x60 blue interface B | default show()
+.box c 380,50 200x60 violet interface C | default show()
+.box d 200,210 240x64 green class D | show() { B.super.show(); }
+.link a d>b blue
+.link e d>c violet
+! C++: `virtual` inheritance. Java: single parent, and you settle interface clashes yourself.
+
+# Polymorphism
+> One call, and the right method runs. But who decides?
+= Overloading: the compiler decides
+Same name, different parameters. The compiler looks at the arguments and picks one, before the program runs.
+.box c 30,130 150x56 blue add(2.5, 1.5)
+.box a1 400,40 200x54 gray int add(int, int)
+.box a2 400,130 200x54 green double add(double, …)
+.box a3 400,220 200x54 gray int add(int, int, int)
+.link l c>a2 green compile time
+= Overriding: the object decides
+The child replaces the parent's method, with the same name **and** the same parameters. The real object decides at runtime.
+.clear
+.box a 240,20 160x60 gray Animal | speak()
+.box d 90,180 160x60 green Dog | "Woof"
+.box c 390,180 160x60 violet Cat | "Meow"
+.link x d>a green
+.link y c>a violet
+= One loop, many sounds
+The code only knows Animal. It calls `speak()` and each object answers in its own way. Add a Cow tomorrow and this loop does not change.
+.clear
+.box l 30,130 170x64 blue for each Animal a | a.speak()
+.box d 430,30 160x56 green Dog
+.box c 430,135 160x56 violet Cat
+.box w 430,240 160x56 yellow Cow
+.send l>d blue speak()
+.with d>l green Woof
+.send l>c blue speak()
+.with c>l violet Meow
+.send l>w blue speak()
+.with w>l yellow Moo
+= Without virtual
+In C++, `Animal* a = new Dog()`. Without `virtual`, the compiler looks only at the **pointer type**, so Animal's version runs.
+.clear
+.box p 30,130 150x60 blue Animal* a
+.box o 260,130 140x60 green Dog object
+.box m 460,40 160x56 red Animal::speak | runs
+.box n 460,230 160x56 dim Dog::speak | ignored
+.link x p>o gray
+.link y p>m red by pointer type
+= With virtual: the vtable
+Each class with virtual functions has a **vtable** of addresses. The object holds a hidden **vptr** to its table. One extra lookup finds the right method.
+.clear
+.box p 20,130 120x60 blue Animal* a
+.box o 185,130 130x60 green Dog object | vptr
+.table v 360,134 110 Dog~vtable = slot // speak:yellow // eat
+.box m 510,130 115x56 green Dog::speak | "Woof"
+.link x p>o blue
+.link y o>v yellow
+.link z v>m green
+! `virtual` = look in the object's vtable at runtime. In Java, normal methods work this way already.
+= Virtual destructor
+Delete a Dog through `Animal*`. If the base destructor is not virtual, usually only the Animal part is cleaned, and the Dog's memory **leaks**.
+.clear
+.box d 30,130 150x56 blue delete a
+.box a 420,40 180x60 green ~Animal() | runs
+.box c 420,220 180x60 red ~Dog() | skipped: leak
+.link x d>a green
+.link y d~c red
+! Any class meant as a base needs a **virtual destructor**.
+
+# Abstraction, abstract classes and interfaces
+> Use it without knowing how it works
+= One button, hidden work
+You press Pay. Behind it there are banks, checks and retries. You see only what you need.
+.box u 30,130 120x60 blue @user You
+.box p 230,130 140x60 green @phone pay()
+.zone z 440,40 180x250 gray Hidden
+.box a 460,80 140x44 dim check fraud
+.box b 460,145 140x44 dim call the bank
+.box c 460,210 140x44 dim retry, log
+.send u>p blue tap
+= Abstract class
+Shape knows that every shape has an `area()`, but not how to calculate it. So `area()` is **abstract**, and you cannot create a plain Shape.
+.clear
+.box s 230,30 180x64 yellow abstract Shape | area() = ?
+.box c 70,200 180x64 green Circle | π × r × r
+.box q 390,200 180x64 blue Square | side × side
+.link x c>s green
+.link y q>s blue
+= Interface
+An interface is a **contract**. Bird and Plane are not related at all, but both can fly.
+.clear
+.box f 230,30 180x64 violet interface Flyable | fly()
+.box b 70,200 180x64 green Bird | flaps its wings
+.box p 390,200 180x64 blue Plane | starts its engines
+.link x b~f green implements
+.link y p~f blue implements
+= Side by side
+A class can extend **one** abstract class but implement **many** interfaces.
+.clear
+.table t 80,60 160,160,160 Java = _ | Abstract~class | Interface // How~many | one | many:green // Constructor | yes:green | no // Fields | any:green | constants~only // Bodies | yes | default~methods // Use~for | shared~state:yellow | shared~ability:yellow
+! Need shared fields or a constructor? Abstract class. Need only a promise? Interface.
+
+# Static members
+> One value for the whole class
+= Normal fields
+Each object has its own `name`. Changing one does not touch the others.
+.box a 30,190 160x64 blue s1 | name = Asha
+.box b 240,190 160x64 blue s2 | name = Ben
+.box c 450,190 160x64 blue s3 | name = Cara
+= A static field
+`count` belongs to the **class**. There is one copy, shared by all, and it exists before any object.
+.box k 220,40 200x64 green class Student | static count = 0
+.link x a>k gray
+.link y b>k gray
+.link z c>k gray
+= Count the objects
+Each constructor runs `count++`. After three objects it is 3, whichever object you ask.
+.box k 220,40 200x64 green class Student | static count = 3
+.send a>k green +1
+.send b>k green +1
+.send c>k green +1
+= Static methods have no this
+`Student.showCount()` runs without an object. So it cannot use `name`: **whose** name would it be?
+.clear
+.box m 40,130 190x64 yellow static showCount() | no this
+.box c 420,50 180x60 green count
+.box n 420,210 180x60 red name | whose?
+.link x m>c green allowed
+.link y m>n red error
+! This is why `main` is static: the JVM can call it before any object exists.
+= Two threads
+`count++` is three steps. Two threads can both read 5 and both write 6. Shared static data needs a lock or an atomic type.
+.clear
+.box a 40,60 150x60 blue Thread A
+.box b 40,210 150x60 violet Thread B
+.box c 420,130 170x64 red static count | 5 → 6, not 7
+.send c>a blue 5
+.with c>b violet 5
+.send a>c blue 6
+.with b>c violet 6
+
+# SOLID and design patterns
+> Five rules, and four shapes that follow them
+= S: one reason to change
+Invoice calculates, prints and saves. Three teams change the same class. Split it, and each class has one job.
+.box i 30,130 170x64 red Invoice | total, print, save
+.box a 420,30 180x56 green InvoiceTotal
+.box b 420,134 180x56 green InvoicePrinter
+.box c 420,238 180x56 green InvoiceStore
+.link x i>a green
+.link y i>b green
+.link z i>c green
+= O: open to extend, closed to edit
+Do not add another `if (type == ...)` each time. Add a **new class**. The old, tested code stays as it is.
+.clear
+.box p 230,30 180x60 yellow Payment | pay()
+.box a 30,200 160x60 gray Card
+.box b 240,200 160x60 gray Cash
+.box c 450,200 160x60 green UPI | new
+.link x a>p gray
+.link y b>p gray
+.link z c>p green
+= L: the child must fit
+Square extends Rectangle. Setting the width also changes the height, so code that expects a rectangle gets a wrong area.
+.clear
+.box c 30,130 200x64 blue setWidth(5) setHeight(4) | expects area 20
+.box r 430,40 180x60 green Rectangle | area = 20
+.box s 430,220 180x60 red Square | area = 16
+.link x c>r green
+.link y c>s red
+= I: small interfaces
+A simple printer should not be forced to write an empty `fax()`. Use several small interfaces.
+.clear
+.box m 40,110 180x90 red Machine | print, scan, fax
+.box a 400,40 100x50 green Print
+.box b 400,125 100x50 green Scan
+.box c 400,210 100x50 green Fax
+.link x m>a green
+.link y m>b green
+.link z m>c green
+= D: depend on an interface
+OrderService should not create MySQL itself. Both depend on the interface, so a test can pass a fake one.
+.clear
+.box o 30,130 160x60 blue OrderService
+.box i 250,130 150x60 yellow Database | interface
+.box m 460,50 150x56 green MySQL
+.box f 460,220 150x56 violet Fake, for tests
+.link x o>i blue
+.link y m>i green
+.link z f>i violet
+! Open/closed and dependency inversion give the best examples from your own project.
+= Singleton and factory
+**Singleton**: everyone gets the same object. **Factory**: one method decides which class to create.
+.clear
+.box a 20,40 110x50 blue Page A
+.box b 20,200 110x50 blue Page B
+.box s 190,115 120x60 green Settings | one object
+.link x a>s blue
+.link y b>s blue
+.box f 370,115 100x60 yellow Factory | "pdf"
+.box p 520,40 100x50 green PdfDoc
+.box w 520,200 100x50 gray WordDoc
+.link z f>p green
+= Observer and strategy
+**Observer**: one change tells all subscribers. **Strategy**: swap the algorithm at runtime.
+.clear
+.box n 20,125 110x60 yellow @bell Channel
+.box u1 190,40 110x50 blue Asha
+.box u2 190,220 110x50 blue Ben
+.send n>u1 yellow new!
+.with n>u2 yellow new!
+.box c 350,125 110x60 green Maps | route()
+.box s1 510,40 110x50 violet By car
+.box s2 510,220 110x50 violet On foot
+.link y c>s1 violet
+.link z c~s2 violet
+
+# Stack, heap and smart pointers
+> Where objects live, and who cleans up
+= Two kinds of memory
+Local variables live on the **stack** and vanish when the function ends. Objects made with `new` live on the **heap** until someone frees them.
+.zone s 40,30 230x280 blue Stack
+.zone h 370,30 230x280 green Heap
+.box x 75,80 160x50 blue int x = 5
+.box p 75,180 160x50 blue Car* p
+.box c 405,176 160x58 green Car object
+.link l p>c blue
+= Memory leak
+The function ends, so `p` is gone. Nobody called `delete`, so the Car stays on the heap and nothing can reach it.
+.del x p
+.box c 405,176 160x58 red Car object | lost
+.txt t 155,180 red function ended
+! In C++, every `new` needs exactly one `delete`. Forget it and you **leak**. Do it twice and you crash.
+= Dangling pointer
+Here `p` was deleted, but `q` still holds the address. Using `q` now is undefined behaviour.
+.del t
+.box q 75,180 160x50 red Car* q
+.box c 405,176 160x58 dim freed memory
+.link l q~c red
+= unique_ptr: one owner
+A smart pointer is a small stack object that **owns** the heap object. When it goes out of scope, it deletes it for you. It cannot be copied, only moved.
+.box q 75,180 160x50 green unique_ptr | one owner
+.box c 405,176 160x58 green Car object
+.link l q>c green owns
+= shared_ptr: count the owners
+Each copy adds one to a counter. When the last owner goes, the count is 0 and the object is deleted.
+.box q 75,80 160x50 violet shared_ptr a
+.box r 75,220 160x50 violet shared_ptr b
+.box c 405,150 160x58 green Car object | owners: 2
+.link l q>c violet
+.link m r>c violet
+= The cycle problem
+Two objects own each other, so the count never reaches 0. Make one side a **weak_ptr**: it looks but does not own.
+.clear
+.box a 60,130 170x64 green Parent | shared_ptr
+.box b 410,130 170x64 yellow Child | weak_ptr
+.send a>b green owns
+.send b>a yellow only looks
+! **RAII**: tie a resource to an object's life. The constructor takes it, the destructor gives it back.
+
+# Exception handling
+> What happens after something is thrown
+= An error deep inside
+`main` calls `checkout`, which calls `pay`. The card is refused in `pay`, but `pay` does not know what the user should see.
+.col s 240,60 170x54 Call~stack = pay():red checkout():gray main():gray
+.box e 460,60 150x54 red card refused
+.link a e>s.0 red
+= Throw
+`pay` throws an exception. Normal code stops right there.
+.send s.0>s.1 red throw
+= Unwind the stack
+The runtime looks for a matching `catch`, one caller at a time. `checkout` has none, so it ends too. In C++, destructors of local objects run on the way.
+.col s 240,60 170x54 Call~stack = pay():dim checkout():red main():gray
+.del e
+.send s.1>s.2 red not here
+= Catch
+`main` has a matching `catch`. It shows a message and the program goes on. Without any catch, the program would end.
+.col s 240,60 170x54 Call~stack = pay():dim checkout():dim main():green
+.box c 460,172 150x46 green "Try another card"
+.link b s.2>c green
+= finally always runs
+`finally` runs after success **and** after an error. Close files and connections there, or let try-with-resources do it.
+.clear
+.box t 30,130 120x60 blue try
+.box c 240,40 140x60 red catch | only on error
+.box f 470,130 140x60 green finally | always
+.link a t>c red error
+.link b t>f green no error
+.link d c>f red
+! C++ has no `finally`. It uses destructors (**RAII**) instead.
+= Checked and unchecked (Java)
+**Checked**: the compiler makes you handle or declare it. **Unchecked**: usually a bug in the code. **Error**: do not try to catch it.
+.clear
+.box t 240,20 160x50 gray Throwable
+.box x 90,120 160x50 yellow Exception
+.box e 390,120 160x50 red Error | OutOfMemory
+.box c 20,240 180x56 yellow IOException | checked
+.box r 230,240 200x56 blue RuntimeException | unchecked
+.link a x>t gray
+.link b e>t gray
+.link d c>x gray
+.link f r>x gray
+
+# Comparing objects: equals() and hashCode()
+> Why two equal students are not equal
+= Two objects, same data
+`a` and `b` are two different objects with roll number 7. `a == b` compares **addresses**, so it is false.
+@ a == b: false
+.box a 40,60 130x50 blue a
+.box b 40,210 130x50 violet b
+.box o1 400,55 180x60 blue Student at 0x10 | roll 7
+.box o2 400,205 180x60 violet Student at 0x20 | roll 7
+.link x a>o1 blue
+.link y b>o2 violet
+= equals() compares meaning
+By default `equals()` also compares addresses. Override it to compare the roll number, and the two students are equal.
+@ a == b: false; a.equals(b): true
+.link z o1-o2 green same roll
+= Now put them in a HashSet
+The set uses `hashCode()` to choose a **bucket** first. Only then does it use `equals()` inside that bucket.
+.clear
+@
+.box a 30,60 150x56 blue a | roll 7
+.box h 240,60 140x56 yellow hashCode() | → 3
+.col t 480,50 120x44 Buckets = 0 1 2 a:blue 4
+.link x a>h blue
+.link y h>t.3 yellow
+= equals without hashCode
+`b` is equal to `a`, but the default hash is different. It goes to **another bucket**, so the set keeps both. That is the bug.
+@ Set size: 2
+.box a 30,60 150x56 violet b | roll 7
+.box h 240,60 140x56 red hashCode() | → 1
+.col t 480,50 120x44 Buckets = 0 b:red 2 a:blue 4
+.link y h>t.1 red
+= Override both
+Calculate the hash from the same field. Now `b` lands in bucket 3, `equals()` says "same", and the set keeps one.
+@ Set size: 1
+.box h 240,60 140x56 green hashCode() | → 3
+.col t 480,50 120x44 Buckets = 0 1 2 a~=~b:green 4
+.link y h>t.3 green
+! Equal objects **must** have equal hash codes. Equal hash codes do not mean equal objects.
+= The String surprise
+Literals are shared in the **string pool**, so `==` can be true by luck. `new String("hi")` makes a new object. Always use `equals()` for text.
+.clear
+@
+.box a 30,40 160x50 blue s1 = "hi"
+.box b 30,130 160x50 blue s2 = "hi"
+.box c 30,240 180x50 violet s3 = new String("hi")
+.zone p 370,40 230x130 green String pool
+.box o 410,85 150x54 green "hi"
+.box q 410,238 150x54 violet "hi" | another object
+.link x a>o blue
+.link y b>o blue
+.link z c>q violet

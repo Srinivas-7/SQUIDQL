@@ -1,0 +1,945 @@
+# Network basics
+> Who can talk, in which direction, and to how many
+= Two devices, one link
+A network starts with two **nodes** and a **link**. A **protocol** is the set of rules both follow, so the message makes sense on the other side.
+.box a 60,130 140x60 blue @laptop Laptop
+.box b 440,130 140x60 green @printer Printer
+.link l a-b gray
+.send a>b blue print this
+= Simplex, half and full duplex
+**Simplex** goes one way, like a keyboard. **Half duplex** goes both ways, one at a time, like a walkie-talkie. **Full duplex** goes both ways together, like a phone call.
+.clear
+.box a1 60,30 130x46 blue Keyboard
+.box b1 450,30 130x46 blue PC
+.box a2 60,140 130x46 yellow Radio A
+.box b2 450,140 130x46 yellow Radio B
+.box a3 60,250 130x46 green @phone Phone A
+.box b3 450,250 130x46 green @phone Phone B
+.link x a1>b1 blue
+.link y a2-b2 yellow
+.link z a3-b3 green
+.send a1>b1 blue key
+.with a2>b2 yellow over
+.with a3>b3 green hi
+.with b3>a3 green hello
+.send b2>a2 yellow roger
+= Client-server
+Many clients ask one server. It is easy to manage and secure. If the server fails, everyone is stuck.
+.clear
+.box s 400,125 150x70 green @server Server
+.box c1 60,40 130x50 blue @laptop Client 1
+.box c2 60,135 130x50 blue @phone Client 2
+.box c3 60,230 130x50 blue @laptop Client 3
+.send c1>s blue ask
+.with c2>s blue ask
+.with c3>s blue ask
+.send s>c1 green reply
+.with s>c2 green reply
+.with s>c3 green reply
+= Peer-to-peer
+Every node is both client and server. Each new peer adds capacity, which is why BitTorrent works well. It is harder to control and secure.
+.clear
+.box a 255,20 130x50 violet @laptop Peer A
+.box b 470,135 130x50 violet @laptop Peer B
+.box c 255,250 130x50 violet @laptop Peer C
+.box d 40,135 130x50 violet @laptop Peer D
+.link l1 a-b violet
+.link l2 b-c violet
+.link l3 c-d violet
+.link l4 d-a violet
+.send a>b violet part 1
+.with c>d violet part 3
+.send b>c violet part 2
+.with d>a violet part 4
+= One to whom?
+**Unicast** reaches one, **multicast** a chosen group, **broadcast** everyone on the LAN, and **anycast** the nearest of several.
+.clear
+.box s 60,130 120x60 blue Sender
+.box r1 460,20 130x50 dim Device 1
+.box r2 460,100 130x50 green Device 2
+.box r3 460,180 130x50 green Device 3
+.box r4 460,260 130x50 dim Device 4
+.send s>r2 green multicast
+.with s>r3 green multicast
+! CDNs and big DNS servers use **anycast**: one address, many places, and the nearest one answers.
+
+# Topologies and switching
+> Shape of the network, and how data crosses it
+= Bus and star
+In a **bus**, all share one cable. If it breaks, everyone stops. In a **star**, all connect to a central switch. One broken cable affects one device.
+.txt t1 160,24 gray Bus
+.box b1 30,60 80x40 red PC 1
+.box b2 125,60 80x40 red PC 2
+.box b3 220,60 80x40 red PC 3
+.box w 30,170 270x36 red shared cable
+.link l1 b1-w red
+.link l2 b2-w red
+.link l3 b3-w red
+.txt t2 480,24 gray Star
+.box sw 435,130 90x44 green Switch
+.box s1 350,50 80x40 blue PC 1
+.box s2 530,50 80x40 blue PC 2
+.box s3 350,220 80x40 blue PC 3
+.box s4 530,220 80x40 blue PC 4
+.link m1 s1-sw green
+.link m2 s2-sw green
+.link m3 s3-sw green
+.link m4 s4-sw green
+= Ring and mesh
+In a **ring**, data passes round a loop. In a full **mesh**, everyone connects to everyone, so many links can fail. It needs `n(n - 1) / 2` links: 4 devices need 6.
+.clear
+@ Mesh links for n = 4: 6
+.txt t1 160,24 gray Ring
+.box r1 40,60 80x40 yellow PC 1
+.box r2 210,60 80x40 yellow PC 2
+.box r3 210,220 80x40 yellow PC 3
+.box r4 40,220 80x40 yellow PC 4
+.link l1 r1>r2 yellow
+.link l2 r2>r3 yellow
+.link l3 r3>r4 yellow
+.link l4 r4>r1 yellow
+.txt t2 480,24 gray Full mesh
+.box m1 350,60 80x40 green PC 1
+.box m2 530,60 80x40 green PC 2
+.box m3 530,220 80x40 green PC 3
+.box m4 350,220 80x40 green PC 4
+.link k1 m1-m2 green
+.link k2 m2-m3 green
+.link k3 m3-m4 green
+.link k4 m4-m1 green
+.link k5 m1-m3 green
+.link k6 m2-m4 green
+! Offices and homes use a star: cheap, and easy to find faults.
+= Circuit switching
+A full path is reserved before any data moves, like old phone calls. Quality is steady, but the path is wasted when nobody speaks.
+.clear
+@
+.box a 20,130 100x54 blue Caller
+.box r1 180,40 90x48 yellow Node 1
+.box r2 180,230 90x48 dim Node 2
+.box r3 370,40 90x48 yellow Node 3
+.box r4 370,230 90x48 dim Node 4
+.box b 520,130 100x54 green Receiver
+.link l1 a-r1 yellow
+.link l2 r1-r3 yellow
+.link l3 r3-b yellow
+.link l4 a-r2 dim
+.link l5 r2-r4 dim
+.link l6 r4-b dim
+.send a>r1 blue voice
+.send r1>r3 blue voice
+.send r3>b blue voice
+= Packet switching
+The message is cut into packets. Each one finds its own way, so links are shared and a broken link can be avoided. Packets may arrive **out of order**.
+.tone yellow r2 r4 l4 l5 l6
+.send a>r1 blue 1
+.with a>r2 violet 2
+.send r1>r3 blue 1
+.with r2>r4 violet 2
+.send r4>b violet 2
+.send r3>b blue 1
+! The internet uses packet switching because bursts of traffic can share the same links.
+
+# Network devices
+> Hub, switch and router: who gets the message?
+= Hub: shout to everyone
+A hub works with signals only. It repeats every frame to **all** ports, so everyone sees everything and devices can collide.
+.box h 260,130 120x60 red Hub
+.box a 60,30 130x50 blue @laptop PC A
+.box b 450,30 130x50 blue @laptop PC B
+.box c 60,240 130x50 blue @laptop PC C
+.box d 450,240 130x50 blue @laptop PC D
+.link l1 a-h gray
+.link l2 b-h gray
+.link l3 c-h gray
+.link l4 d-h gray
+.send a>h blue to B
+.send h>b red to B
+.with h>c red to B
+.with h>d red to B
+= Switch: learn the address
+A switch reads the **source MAC** of each frame and remembers the port. A sent a frame, so A is on port 1. It does not know B yet, so it **floods**.
+.box h 260,130 120x60 green Switch
+.table m 255,225 60,60 MAC~table = MAC | Port // A | 1
+.send a>h blue to B
+.send h>b yellow flood
+.with h>c yellow flood
+.with h>d yellow flood
+= Switch: send to one port
+B replied, so the switch knows B is on port 2. From now on, only B gets the frame.
+.table m 255,225 60,60 MAC~table = MAC | Port // A | 1 // B | 2
+.send a>h blue to B
+.send h>b green to B
+! Hub: one collision domain for all. Switch: one **per port**. Both are one broadcast domain.
+= Router: join networks
+A router works with **IP addresses**. It connects different networks and picks the next hop. It does not pass broadcasts on.
+.clear
+.zone n1 20,60 210x200 blue 192.168.1.0/24
+.zone n2 410,60 210x200 violet 10.0.0.0/8
+.box a 50,130 150x60 blue @laptop PC | 192.168.1.5
+.box r 260,125 120x70 yellow @router Router
+.box b 440,130 150x60 violet @server Server | 10.0.0.9
+.send a>r blue to 10.0.0.9
+.send r>b violet to 10.0.0.9
+= Firewall
+A firewall checks traffic against rules and blocks what is not allowed. An **IDS** only watches and alerts. An **IPS** can also block.
+.clear
+.box u 30,50 130x54 green @user User | port 443
+.box x 30,220 130x54 red @bug Attacker | port 23
+.box f 260,130 130x70 yellow @shield Firewall
+.box s 480,135 130x60 blue @server Server
+.send u>f green 443
+.send f>s green 443
+.send x>f red 23
+! Match device to layer: hub 1, switch 2, router 3, firewall 3 to 7.
+
+# OSI and TCP/IP models
+> One message going down the layers and up again
+= Seven layers
+Each layer has one job and only talks to the layers next to it. You can change the cable without changing the browser.
+.col s 230,40 180x38 Sender = 7~Application:blue 6~Presentation:blue 5~Session:blue 4~Transport:green 3~Network:yellow 2~Data~link:violet 1~Physical:gray
+= Application: the data
+Your browser creates a message, such as an HTTP request. The top three OSI layers are one layer in TCP/IP.
+.clear
+.box l 30,130 150x60 blue Application
+.cells d 220,138 80x44 GET~/:blue
+= Transport: which program?
+TCP adds a header with **port numbers** and sequence numbers. The result is a **segment**.
+.box l 30,130 150x60 green Transport
+.cells d 220,138 80x44 TCP:green GET~/:blue
+= Network: which machine?
+IP adds the source and destination **IP addresses**. The result is a **packet**.
+.box l 30,130 150x60 yellow Network
+.cells d 220,138 80x44 IP:yellow TCP:green GET~/:blue
+= Data link: which next hop?
+Ethernet adds the **MAC addresses** and a check at the end. The result is a **frame**. Then it leaves as bits.
+.box l 30,130 150x60 violet Data link
+.cells d 220,138 80x44 MAC:violet IP:yellow TCP:green GET~/:blue CRC:violet
+! This wrapping is **encapsulation**: data → segment → packet → frame → bits.
+= At the router
+The router removes the MAC header, reads the IP address, and adds a **new** MAC header for the next hop. It normally never looks at the TCP part.
+.clear
+.box a 20,130 120x60 blue @laptop You
+.box r 260,125 120x70 yellow @router Router | layers 1 to 3
+.box b 500,130 120x60 green @server Server
+.send a>r violet MAC: router
+.send r>b violet MAC: server
+= At the server
+Each layer reads and removes its own header, from the bottom up. At the end the web server gets exactly `GET /`.
+.clear
+.col s 60,40 160x44 You = Application:blue Transport:green Network:yellow Data~link:violet Physical:gray
+.col d 420,40 160x44 Server = Application:blue Transport:green Network:yellow Data~link:violet Physical:gray
+.link p s.4>d.4 gray
+.send s.0>s.4 blue add headers
+.send s.4>d.4 gray bits
+.send d.4>d.0 green remove
+! Order from 7 to 1: **A**ll **P**eople **S**eem **T**o **N**eed **D**ata **P**rocessing.
+
+# Physical and data link layers
+> Find a wrong bit before it causes trouble
+= Bits become a frame
+The physical layer sends bits as signals. The data link layer groups them into **frames** and adds addresses and an error check.
+.table f 25,140 90,90,90,60,120,80 Ethernet~frame,~sizes~in~bytes = Preamble | To~MAC | From~MAC | Type | Data | CRC // 8 | 6:blue | 6:violet | 2 | 46~to~1500:green | 4:yellow
+= Noise flips a bit
+Interference on the cable changes one bit. The receiver needs a way to notice.
+.clear
+.cells a 60,60 50x46 Sent = 1 0 1 1
+.cells b 380,220 50x46 Received = 1 0 0:red 1
+.link l a>b red noise
+= Parity bit
+Add one bit so the number of 1s is even. 1011 has three 1s, so the parity bit is 1. After the flip the count is odd, so the error is noticed.
+.cells a 60,60 50x46 Sent,~four~1s = 1 0 1 1 1:green
+.cells b 330,220 50x46 Received,~three~1s = 1 0 0:red 1 1:green
+! One parity bit misses errors when **two** bits flip, because the count is even again.
+= Hamming code finds the place
+Extra bits at positions 1, 2, 4 each check a different group. The checks that fail add up to the wrong position: here 1 + 4 = **5**.
+.clear
+.cells p 110,40 60x36 1:dim 2:dim 3:dim 4:dim 5:dim 6:dim 7:dim
+.cells b 110,80 60x46 P1:yellow P2:yellow 1 P4:yellow 1:red 0 1
+.box c1 110,200 130x50 red Check 1 | fails
+.box c2 255,200 130x50 green Check 2 | passes
+.box c4 400,200 130x50 red Check 4 | fails
+.txt t 320,290 red 1 + 4 = 5, so flip bit 5 back
+= CRC
+The sender divides the data by an agreed number and attaches the remainder. The receiver divides again. If the remainder is not zero, the frame is dropped. Ethernet uses this.
+.clear
+.box s 40,120 140x60 blue Sender | divide
+.box r 460,120 140x60 green Receiver | divide again
+.send s>r blue data + CRC
+! Parity and CRC **detect**. Hamming can also **correct** one bit.
+
+# Flow control and sliding window
+> Send fast, but never faster than the receiver can take
+= Stop-and-wait
+Send one frame, wait for its ACK, then send the next. It is simple, but the link is empty most of the time.
+.box s 40,130 130x60 blue Sender
+.box r 470,130 130x60 green Receiver
+.send s>r blue frame 0
+.send r>s green ACK 0
+.send s>r blue frame 1
+.send r>s green ACK 1
+= Sliding window
+Send several frames without waiting. With a window of 4, frames 0 to 3 are on their way together.
+.clear
+@ Window: 4
+.cells w 80,60 60x44 Sender = 0:yellow 1:yellow 2:yellow 3:yellow 4:dim 5:dim 6:dim 7:dim
+.cells r 80,230 60x44 Receiver = _ _ _ _ _ _ _ _
+.send w.0>r.0 blue 0
+.send w.1>r.1 blue 1
+.send w.2>r.2 blue 2
+.send w.3>r.3 blue 3
+= The window slides
+ACK 0 arrives, so the window moves one place and frame 4 may go out.
+.cells w 80,60 60x44 Sender = 0:green 1:yellow 2:yellow 3:yellow 4:yellow 5:dim 6:dim 7:dim
+.cells r 80,230 60x44 Receiver = 0:green 1:green _ _ _ _ _ _
+.send r.0>w.0 green ACK
+.send w.4>r.4 blue 4
+= Go-Back-N after a loss
+Frame 2 is lost. The receiver throws away 3, 4 and 5 because they are out of order. The sender goes back and sends **2, 3, 4 and 5** again.
+@ Window: 4; Sent again: 4 frames
+.cells w 80,60 60x44 Sender = 0:green 1:green 2:red 3:red 4:red 5:red 6:dim 7:dim
+.cells r 80,230 60x44 Receiver = 0:green 1:green lost:red _ _ _ _ _
+.send w.2>r.2 red 2
+.send w.3>r.3 yellow 3
+.send w.4>r.4 yellow 4
+.send w.5>r.5 yellow 5
+= Selective repeat
+The receiver keeps 3, 4 and 5 in a buffer and asks only for 2. Less is sent again, but it needs memory at the receiver.
+@ Window: 4; Sent again: 1 frame
+.cells w 80,60 60x44 Sender = 0:green 1:green 2:red 3:green 4:green 5:green 6:dim 7:dim
+.cells r 80,230 60x44 Receiver = 0:green 1:green _ 3:yellow 4:yellow 5:yellow _ _
+.send w.2>r.2 red 2
+! TCP uses a mix: cumulative ACKs like Go-Back-N, and with SACK it resends only what is missing.
+
+# Sharing the medium (MAC)
+> Many devices, one channel. Who may talk?
+= Collision
+Two stations send at the same time on a shared channel. The signals mix and both frames are lost.
+.box a 40,60 130x54 blue Station A
+.box b 40,220 130x54 violet Station B
+.box m 400,135 170x60 red Shared channel | collision
+.send a>m blue frame
+.with b>m violet frame
+= ALOHA
+**Pure ALOHA** sends at any time and wins only 18% of the time at best. **Slotted ALOHA** starts only at fixed slots, which halves the risky time and doubles that to 37%.
+.clear
+.bar p 120,90 400x24 18 red Pure ALOHA: 18%
+.bar s 120,190 400x24 37 yellow Slotted ALOHA: 37%
+= CSMA/CD: listen, then detect
+Old shared Ethernet listened first, and kept listening while sending. On a collision it stopped, sent a **jam** signal, and waited a random time.
+.clear
+.box a 40,130 130x60 blue Station A
+.box b 470,130 130x60 violet Station B
+.box c 250,125 140x70 red Collision | stop and jam
+.send a>c blue frame
+.with b>c violet frame
+.send c>a red jam
+.with c>b red jam
+= The hidden terminal
+In Wi-Fi, A and C both reach the access point but cannot hear **each other**. Both think the air is free, so detection does not work.
+.clear
+.box a 30,130 140x60 blue @phone Phone A
+.box p 250,125 140x70 red @router Access point
+.box c 470,130 140x60 violet @laptop Laptop C
+.send a>p blue frame
+.with c>p violet frame
+= CSMA/CA: avoid it
+Wi-Fi waits for a free channel, then for a **random back-off**. It sends the frame and expects an ACK. No ACK means try again, with a longer wait.
+.box p 250,125 140x70 green @router Access point
+.box c 470,130 140x60 yellow @clock Laptop C | waits: 7 slots
+.box a 30,130 140x60 green @phone Phone A | waited: 2 slots
+.send a>p blue frame
+.send p>a green ACK
+! Ethernet **detects** collisions (CD). Wi-Fi **avoids** them (CA). Modern switched Ethernet has none at all.
+
+# IP addressing and subnetting
+> Split one network into four, step by step
+= Network part and host part
+An IPv4 address has 32 bits. `/24` means the first 24 bits name the network, and the last 8 bits name the host.
+.cells a 80,120 120x54 192.168.1.0/24 = 192:blue 168:blue 1:blue 0:green
+.txt t1 260,210 blue 24 network bits
+.txt t2 500,210 green 8 host bits
+= Count the hosts
+8 host bits give 256 addresses. The first names the network and the last is broadcast, so 254 are usable.
+@ Formula: 2^8 - 2; Usable hosts: 254
+.cells a 80,60 120x54 192.168.1.0/24 = 192:blue 168:blue 1:blue 0:green
+.del t1 t2
+.box n 60,200 160x54 yellow .0 | network
+.box h 240,200 160x54 green .1 to .254 | hosts
+.box b 420,200 160x54 yellow .255 | broadcast
+= Borrow two bits
+We want 4 subnets. 2² = 4, so take 2 bits from the host part. `/24` becomes `/26`, and 6 host bits are left.
+.clear
+@ Prefix: /26; Mask: 255.255.255.192
+.cells b 80,120 60x54 The~last~8~bits = s:yellow s:yellow h:green h:green h:green h:green h:green h:green
+.txt t1 140,205 yellow 2 subnet bits
+.txt t2 380,205 green 6 host bits
+= The four subnets
+The block size is 256 - 192 = **64**. So the subnets start at 0, 64, 128 and 192. Each has 2⁶ - 2 = 62 usable hosts.
+.clear
+@ Block size: 64; Hosts in each: 62
+.table t 90,80 130,190,130 Subnets~of~192.168.1.0/24 = Network | Usable~hosts | Broadcast // .0:blue | .1~to~.62 | .63 // .64:green | .65~to~.126 | .127 // .128:yellow | .129~to~.190 | .191 // .192:violet | .193~to~.254 | .255
+! 256 minus the last mask number gives the block size. That one trick solves most questions.
+= Same subnet or not?
+Hosts .10 and .50 are both in the first subnet, so they talk directly. .70 is in the second, so the packet goes through a router.
+.clear
+@
+.zone z1 20,40 270x250 blue 192.168.1.0/26
+.zone z2 410,40 210x250 green 192.168.1.64/26
+.box a 45,80 120x54 blue @laptop .10
+.box b 45,210 120x54 blue @laptop .50
+.box r 235,130 120x60 yellow @router Router
+.box c 450,130 120x60 green @laptop .70
+.send a>b blue direct
+.send a>r yellow to .70
+.send r>c yellow to .70
+= NAT
+Private addresses do not work on the internet. The router replaces them with its public address and remembers the port, so replies find the way back.
+.clear
+.box p 20,60 160x60 blue @laptop 192.168.1.5 | port 5000
+.box r 245,60 150x60 yellow @router NAT | 49.36.1.2
+.box s 480,60 140x60 green @server Server
+.table t 130,200 190,190 NAT~table = Inside | Outside // 192.168.1.5:5000:blue | 49.36.1.2:62001:yellow
+.send p>r blue from .1.5
+.send r>s yellow from 49.36.1.2
+.send s>r green reply
+.send r>p green reply
+
+# IPv4 and IPv6 headers
+> The fields that keep a packet alive
+= The IPv4 header
+At least 20 bytes. Routers mainly look at the destination, the TTL and the checksum.
+.table h 60,90 130,130,130,130 IPv4,~main~fields = Version | Length | ID | Flags,~offset // TTL:red | Protocol:blue | Checksum:yellow | Options // Source~IP:green | (32~bits):green | Dest~IP:green | (32~bits):green
+= TTL stops endless loops
+Each router lowers the TTL by one. At zero the packet is dropped, so it cannot circle forever.
+.clear
+.box a 20,130 110x56 blue @laptop You
+.box r1 180,130 110x56 yellow @router Router 1
+.box r2 340,130 110x56 yellow @router Router 2
+.box r3 500,130 110x56 red @router Router 3
+.send a>r1 blue TTL 3
+.send r1>r2 blue TTL 2
+.send r2>r3 blue TTL 1
+= Traceroute uses this
+Send a packet with TTL 1. The first router drops it and reports back. Then TTL 2, then 3. Each report shows one more router on the path.
+.send a>r1 yellow TTL 1
+.send r1>a red expired
+.send a>r2 yellow TTL 2
+.send r2>a red expired
+! Traceroute = growing TTL + ICMP "time exceeded" replies.
+= Fragmentation
+A 4000-byte packet does not fit a link with a limit (MTU) of 1500. The router cuts it into pieces. The offset tells where each piece belongs, in units of 8 bytes.
+.clear
+@ MTU: 1500; Header: 20
+.box p 220,30 200x50 blue 4000 bytes | 3980 of data
+.table f 110,160 120,90,90,120 Fragments = Piece | Data | Offset | More~follow? // 1:blue | 1480 | 0 | yes // 2:green | 1480 | 185 | yes // 3:violet | 1020 | 370 | no
+= IPv6
+Addresses grow from 32 to 128 bits. The header has a fixed size of 40 bytes and no checksum, so routers do less work. Only the **sender** may fragment.
+.clear
+@
+.bar a 100,80 110x24 100 yellow IPv4 address: 32 bits
+.bar b 100,170 440x24 100 green IPv6 address: 128 bits
+! No checksum, no fragmentation in routers, no broadcast. These three differences are asked most.
+
+# Routing, ARP and ICMP
+> How a packet finds its next hop
+= Same network? Then ARP
+You know the IP of the printer, but Ethernet needs its **MAC**. So you ask everyone: "who has 192.168.1.9?"
+.box a 40,130 140x60 blue @laptop You | 192.168.1.5
+.box p 460,40 150x60 green @printer Printer | 192.168.1.9
+.box c 460,220 150x60 gray @laptop Other PC | 192.168.1.7
+.send a>p yellow who has .9?
+.with a>c yellow who has .9?
+= Only the owner replies
+The printer answers directly with its MAC. You save it in the **ARP cache** and send the frame.
+.send p>a green MAC AA:BB
+.send a>p blue data
+! ARP request = **broadcast**. ARP reply = **unicast**.
+= Another network? Ask for the router
+The server is outside your network. So you ARP for the **router's** MAC. The IP address in the packet is still the server's.
+.clear
+.box a 20,130 140x60 blue @laptop You
+.box r 250,125 140x70 yellow @router Router | MAC R1
+.box s 480,130 140x60 green @server Server | 8.8.8.8
+.send a>r blue IP 8.8.8.8
+.send r>s blue IP 8.8.8.8
+= Longest prefix match
+The packet goes to 10.1.2.7. Three rows match. The router uses the **most specific** one, `/24`.
+.clear
+@ Destination: 10.1.2.7
+.table t 150,70 170,160 Routing~table = Network | Next~hop // 0.0.0.0/0 | Internet // 10.0.0.0/8 | Router~A // 10.1.0.0/16 | Router~B // 10.1.2.0/24:green | Router~C:green
+.txt n 320,250 green Router C wins
+= Link state: see the whole map
+In **OSPF**, each router knows the full map and runs **Dijkstra**. From A to D, going through B and C costs 3, less than the direct link at 10.
+.clear
+@ A → D direct: 10; A → B → C → D: 3
+.box a 40,40 90x50 green A
+.box b 250,40 90x50 green B
+.box c 250,230 90x50 green C
+.box d 490,230 90x50 green D
+.link l1 a-b green 1
+.link l2 b-c green 1
+.link l3 c-d green 1
+.box x 440,40 140x50 red Direct A-D | cost 10
+= Distance vector: trust neighbours
+In **RIP**, each router only knows what its neighbours tell it. When a link dies, two routers can keep believing each other, and the hop count climbs. This is **count to infinity**.
+.clear
+@ RIP limit: 16 hops
+.box a 60,130 140x60 yellow Router A | X is 3 hops
+.box b 440,130 140x60 yellow Router B | X is 4 hops
+.send a>b red X in 3
+.send b>a red X in 4
+.send a>b red X in 5
+.send b>a red X in 6
+! RIP = Bellman-Ford, OSPF = Dijkstra, BGP = policy between providers.
+
+# TCP
+> From the first SYN to the last FIN
+= SYN
+TCP sets up a connection before any data. The client sends **SYN** with its starting sequence number.
+.box c 30,120 150x70 blue @laptop Client | SYN_SENT
+.box s 460,120 150x70 gray @server Server | LISTEN
+.send c>s blue SYN seq=9000
+= SYN-ACK
+The server agrees, and sends its own starting number. `ack=9001` means "I got 9000, send 9001 next".
+.box s 460,120 150x70 yellow @server Server | SYN_RCVD
+.send c>s blue SYN seq=9000
+.send s>c yellow SYN-ACK ack=9001
+= ACK: connected
+The client confirms the server's number. Now both sides know that both directions work.
+.box c 30,120 150x70 green @laptop Client | ESTABLISHED
+.box s 460,120 150x70 green @server Server | ESTABLISHED
+.send c>s blue SYN
+.send s>c yellow SYN-ACK
+.send c>s green ACK 3001
+! Two steps are not enough: the server would never know that its reply arrived.
+= A lost segment
+Segment 2 is lost. The receiver keeps asking for 2. After **three duplicate ACKs**, the sender resends it at once, without waiting for the timer.
+.box c 30,120 150x70 blue @laptop Sender
+.box s 460,120 150x70 violet @server Receiver | wants 2
+.send c>s red 2 lost
+.send c>s blue 3, 4, 5
+.send s>c yellow ACK 2 (x3)
+.send c>s green 2 again
+= Slow start
+The sender does not know how fast the network is. It starts with 1 segment and **doubles** every round trip until it reaches a threshold.
+.clear
+@ Threshold: 8
+.table t 60,70 100,60,60,60,60,60,60,60 Congestion~window = Round | 1 | 2 | 3 | 4 | 5 | 6 | 7 // Segments | 1:blue | 2:blue | 4:blue | 8:blue | _ | _ | _
+= Congestion avoidance
+Above the threshold it grows by only **one** per round trip. At 11 a loss is found by duplicate ACKs, so the window is halved and it carries on.
+.table t 60,70 100,60,60,60,60,60,60,60 Congestion~window = Round | 1 | 2 | 3 | 4 | 5 | 6 | 7 // Segments | 1:blue | 2:blue | 4:blue | 8:blue | 9:green | 10:green | 11:red
+.bar a 60,190 160x20 100 blue Round 4: 8
+.bar b 60,240 220x20 100 red Round 7: 11, loss
+.bar c 60,290 110x20 100 yellow After: about 5
+! After three duplicate ACKs: halve. After a **timeout**: start again from 1.
+= Closing: four steps
+Each direction closes separately: FIN, ACK, FIN, ACK. The side that closes first stays in **TIME_WAIT**, in case the last ACK is lost.
+.clear
+@
+.box c 30,120 150x70 yellow @clock Client | TIME_WAIT
+.box s 460,120 150x70 gray @server Server | CLOSED
+.send c>s red FIN
+.send s>c green ACK
+.send s>c red FIN
+.send c>s green ACK
+
+# UDP, and TCP or UDP
+> Careful delivery, or fast delivery?
+= TCP: careful
+First a handshake, then data with ACKs. Lost data is sent again, and everything arrives in order.
+.box a 40,40 140x56 blue Sender
+.box b 460,40 140x56 blue Receiver
+.send a>b yellow SYN
+.send b>a yellow SYN-ACK
+.send a>b blue ACK + data
+.send b>a green ACK
+= UDP: just send
+No handshake, no ACK, no order. Each **datagram** goes out at once. If one is lost, nobody at this layer notices.
+.box a 40,40 140x56 violet Sender
+.box b 460,40 140x56 violet Receiver
+.send a>b violet 1
+.send a>b red 2 lost
+.send a>b violet 3
+= Header size
+UDP needs only ports, length and checksum. TCP carries sequence numbers, ACKs, window and flags as well.
+.clear
+@ UDP: 8 bytes; TCP: 20 to 60 bytes
+.bar u 120,100 120x26 100 violet UDP header: 8 bytes
+.bar t 120,200 300x26 100 blue TCP header: at least 20 bytes
+= A live call
+Packet 2 of your voice is late. Waiting for it would freeze the call, so the app skips it and you hear a tiny gap. This is why calls use UDP.
+.clear
+@
+.cells v 170,60 60x46 Voice~packets = 1:green 2:red 3:green 4:green 5:green
+.box t 60,190 230x70 red TCP | stop and wait for 2
+.box u 350,190 230x70 green UDP | skip 2, keep talking
+= Which one?
+Ask one question: is late data still useful?
+.clear
+.box q 235,20 170x50 yellow Is late data useful?
+.box t 60,130 210x54 blue Yes: TCP | web, email, files
+.box u 370,130 210x54 violet No: UDP | calls, games
+.link a q>t blue
+.link b q>u violet
+.box h 215,250 210x54 green HTTP/3: QUIC | reliability built on UDP
+! DNS uses UDP because one small question and one small answer do not need a connection.
+
+# DNS and DHCP
+> From a name to an address
+= Check the caches first
+You type `shop.com`. The browser and the OS look in their own caches. On a hit, the network is not used at all.
+.box u 20,140 130x60 blue @laptop You | cache: empty
+= Ask the resolver
+Your computer asks one **resolver**, usually from your provider, and waits for the full answer. This is a **recursive** query.
+.box r 230,135 140x70 yellow @server Resolver
+.send u>r blue shop.com?
+= Root server
+The resolver asks a root server. It does not know the address, but it knows who handles `.com`.
+.box a 470,20 150x54 violet Root
+.send r>a yellow shop.com?
+.send a>r violet ask .com
+= TLD server
+The `.com` server does not know it either. It points to the server that is responsible for `shop.com`.
+.box b 470,140 150x54 violet TLD | .com
+.send r>b yellow shop.com?
+.send b>r violet ask its server
+= Authoritative server
+This server holds the real record. It returns the IP address.
+.box c 470,260 150x54 green Authoritative | shop.com
+.send r>c yellow shop.com?
+.send c>r green 93.1.2.3
+= Answer and cache
+The resolver keeps the answer for its **TTL** and replies to you. The next user gets it without any of these trips.
+.box r 230,135 140x70 green @server Resolver | cached, TTL 300
+.send r>u green 93.1.2.3
+! You → resolver is **recursive**. Resolver → root, TLD, authoritative is **iterative**.
+= DHCP: get your own address
+A new device has no IP. It shouts to the whole LAN and gets one in four steps: Discover, Offer, Request, Acknowledge. Remember **DORA**.
+.clear
+.box u 40,130 150x60 blue @laptop New laptop | no IP yet
+.box d 450,130 150x60 green @server DHCP server
+.send u>d blue Discover
+.send d>u green Offer .20
+.send u>d blue Request .20
+.send d>u green Ack
+
+# HTTP and HTTPS
+> Requests, memory and a locked channel
+= Request and response
+The client asks with a **method** and a path. The server answers with a **status code** and a body.
+.box c 30,120 150x70 blue @laptop Browser
+.box s 460,120 150x70 green @server Server
+.send c>s blue GET /cart
+.send s>c green 200 OK
+= HTTP forgets you
+HTTP is **stateless**. The server does not remember that you just signed in, so the next request looks like a stranger's.
+.box s 460,120 150x70 red @server Server | who are you?
+.send c>s blue POST /login
+.send s>c green 200 OK
+.send c>s blue GET /cart
+.send s>c red 401
+= Cookies and sessions
+After login the server saves a **session** and sends back its id in a **cookie**. The browser attaches the cookie to every later request.
+.box s 460,120 150x70 green @server Server
+.box d 460,250 150x54 yellow @db Sessions | abc → Asha
+.send c>s blue POST /login
+.send s>c yellow cookie abc
+.send c>s blue GET + abc
+.send s>d yellow abc?
+.send s>c green 200 OK
+= Tokens (JWT)
+A token carries the user id and a **signature**. The server only checks the signature and needs no session store. The price: it is hard to cancel before it expires.
+.del d
+.send c>s violet GET + token
+.send s>c green 200 OK
+! Session: the server remembers. Token: the client carries the proof.
+= HTTP versions
+**1.1** keeps the connection open, but one slow reply blocks the rest. **2** sends many at once on one connection. **3** runs on QUIC, so one lost packet does not hold up the others.
+.clear
+.table t 60,90 90,150,270 _ | Runs~on | Many~requests // 1.1:red | TCP | one~after~another // 2:yellow | TCP | together,~a~loss~stops~all // 3:green | QUIC~(UDP) | together,~a~loss~stops~one
+= HTTPS: lock the channel
+On plain HTTP, anyone on the path can read your password. HTTPS wraps HTTP in **TLS**, so they only see scrambled bytes.
+.clear
+.box c 30,60 150x64 blue @laptop Browser
+.box s 460,60 150x64 green @server Server
+.box e 245,220 150x64 red @bug Same Wi-Fi | sees x8#kQ
+.send c>s green x8#kQ
+.link l c-s green
+! TLS gives three things: privacy, integrity, and proof of the server's identity.
+
+# Opening a URL, step by step
+> You type shop.com and press Enter. What happens?
+= Look in the caches
+The browser reads the URL: `https`, `shop.com`, path `/`. It checks its cache for the page and for the address.
+@ Time so far: 0 ms
+.box u 20,130 140x64 blue @laptop Browser | shop.com
+= DNS: find the address
+The address is not cached, so a resolver finds it. To send anything, your laptop also uses **ARP** to find the router's MAC.
+@ Time so far: 20 ms
+.box d 250,20 140x60 yellow @globe DNS
+.send u>d yellow shop.com?
+.send d>u green 93.1.2.3
+= TCP: connect
+One round trip to set up the connection.
+@ Time so far: 50 ms
+.tone dim d
+.box s 480,130 140x64 green @server shop.com | 93.1.2.3
+.send u>s blue SYN
+.send s>u green SYN-ACK
+.send u>s blue ACK
+= TLS: lock it
+One more round trip with TLS 1.3. The browser checks the **certificate** and both sides agree on a secret key.
+@ Time so far: 80 ms
+.send u>s violet hello
+.send s>u violet certificate
+.link l u-s violet
+= HTTP: ask for the page
+The request reaches a **load balancer**, which picks a server. The server asks the cache or the database and builds the page.
+@ Time so far: 130 ms
+.clear
+.box u 10,130 110x64 blue @laptop Browser
+.box b 185,130 120x64 yellow Load balancer
+.box s 370,130 100x64 green @server App
+.box d 530,130 100x64 violet @db DB
+.send u>b blue GET /
+.send b>s blue GET /
+.send s>d violet query
+.send d>s violet rows
+.send s>b green HTML
+.send b>u green HTML
+= Draw the page
+The browser turns HTML into the **DOM** and CSS into the **CSSOM**, joins them, calculates positions and paints. Scripts and images need more requests.
+@ Time so far: 300 ms
+.clear
+.box h 20,60 110x50 blue HTML → DOM
+.box c 20,200 130x50 violet CSS → CSSOM
+.box r 230,130 110x54 yellow Render tree
+.box l 390,130 90x54 yellow Layout
+.box p 530,130 90x54 green Paint
+.link a h>r blue
+.link b c>r violet
+.link d r>l yellow
+.link e l>p yellow
+! Say the order: **DNS → TCP → TLS → HTTP → render**. Then go deep where the interviewer asks.
+
+# Proxies, load balancers and CDNs
+> What stands between the user and your server
+= One server is not enough
+Every user hits the same machine. It slows down, and if it fails the site is gone.
+.box a 30,40 120x50 blue @users Users
+.box b 30,140 120x50 blue @users Users
+.box c 30,240 120x50 blue @users Users
+.box s 460,130 150x70 red @server Server | 98% CPU
+.send a>s blue GET
+.with b>s blue GET
+.with c>s blue GET
+= Load balancer
+It spreads requests over several servers and stops sending to one that fails its **health check**.
+.box l 230,130 130x70 yellow Load balancer
+.box s 460,30 150x60 green @server Server 1
+.box t 460,135 150x60 green @server Server 2
+.box v 460,240 150x60 red @server Server 3 | failed
+.send a>l blue GET
+.send l>s green GET
+.send b>l blue GET
+.send l>t green GET
+= How it chooses
+**Round robin** takes turns. **Least connections** picks the quietest server. **IP hash** sends the same user to the same server.
+.clear
+.table t 90,80 170,290 Method | Good~when // Round~robin:blue | servers~and~requests~are~equal // Least~connections:green | some~requests~take~long // IP~hash:yellow | a~user~must~stay~on~one~server
+! Layer 4 balancing looks at IP and port. Layer 7 can also read the URL and cookies.
+= Forward proxy
+A forward proxy stands in front of the **clients**, such as in an office. The website sees the proxy, not the employee.
+.clear
+.zone o 20,50 330x220 blue Office
+.box u 45,130 120x60 blue @user Employee
+.box p 210,130 120x60 yellow Proxy
+.box w 470,130 140x60 green @globe Website
+.send u>p blue GET
+.send p>w yellow GET
+= Reverse proxy
+A reverse proxy stands in front of the **servers**. It can handle TLS, caching and load balancing. Nginx is the common example.
+.clear
+.zone o 220,50 400x220 green Your data centre
+.box u 25,130 120x60 blue @user User
+.box p 250,130 130x60 yellow Reverse proxy
+.box a 460,90 130x54 green @server App 1
+.box b 460,190 130x54 green @server App 2
+.send u>p blue GET
+.send p>a green GET
+.send u>p blue GET
+.send p>b green GET
+! Forward proxy hides the **client**. Reverse proxy hides the **server**.
+= CDN
+A CDN keeps copies of images, scripts and video close to users. The first request goes to your server. Everyone after that is served nearby.
+.clear
+@ From origin: 180 ms; From CDN: 15 ms
+.box u 30,130 130x60 blue @user User | Mumbai
+.box e 230,130 150x60 green @cloud CDN edge | Mumbai
+.box o 480,130 140x60 dim @server Origin | Virginia
+.send u>e blue logo.png
+.send e>u green 15 ms
+
+# Real-time web
+> How does a chat message reach your screen at once?
+= The problem
+In HTTP the client always asks first. The server cannot simply send you a new message.
+.box c 30,130 150x64 blue @phone Client
+.box s 460,130 150x64 green @server Server | 1 new message
+= Short polling
+Ask every few seconds. It is easy to build, but most answers are empty, and messages arrive late.
+.send c>s blue new?
+.send s>c gray no
+.send c>s blue new?
+.send s>c gray no
+.send c>s blue new?
+.send s>c green hi!
+= Long polling
+The server **holds** the request until there is something to say. Then the client asks again straight away.
+.box s 460,130 150x64 yellow @clock Server | holds it
+.send c>s blue new?
+.send s>c green hi!
+.send c>s blue new?
+= Server-sent events
+One HTTP response stays open and the server keeps writing to it. It goes **one way**: good for scores, news and AI answers that appear word by word.
+.box s 460,130 150x64 green @server Server
+.link l s>c green
+.send c>s blue GET /stream
+.send s>c green event 1
+.send s>c green event 2
+.send s>c green event 3
+= WebSocket
+It starts as HTTP, then **upgrades** to a two-way connection. Both sides can send at any time. Used for chat, games and shared editing.
+.link l s-c violet
+.send c>s blue Upgrade
+.send s>c green 101
+.send c>s violet hello
+.send s>c violet hi!
+! One way from the server: SSE. Both ways: WebSocket. Rare updates: polling is fine.
+
+# Network security
+> Keys, certificates and the attacks behind them
+= One shared key
+**Symmetric** encryption uses the same key to lock and unlock. It is fast. But how do you send the key without someone copying it?
+.box a 30,60 140x60 blue @key Asha | key K
+.box b 470,60 140x60 green @key Ben | key K
+.box e 250,220 140x60 red @bug Eve | copies K
+.send a>b red key K
+.send a>e red key K
+= Two keys
+**Asymmetric** encryption has a pair. Anyone can lock with Ben's **public** key, but only his **private** key opens it. It is slow, so it is used for small data.
+.box a 30,60 140x60 blue @lock Asha | public key B
+.box b 470,60 140x60 green @key Ben | private key B
+.box e 250,220 140x60 dim @bug Eve | cannot open it
+.send b>a green public key
+.send a>b blue locked
+= Digital signature
+Now the other way round. Ben signs a **hash** of the message with his private key. Anyone can check it with his public key. It proves who sent it and that nothing changed.
+.box a 30,60 140x60 blue @check Asha | verifies
+.del e
+.send b>a green message + sign
+! Encrypt with the **receiver's public** key. Sign with the **sender's private** key.
+= Man in the middle
+Eve sits between them and gives Asha her **own** public key. Asha thinks it is Ben's. Encryption alone does not stop this.
+.clear
+.box a 20,130 130x60 blue @user Asha
+.box e 250,125 140x70 red @bug Eve | "I am Ben"
+.box b 490,130 130x60 green @user Ben
+.send e>a red Eve's key
+.send a>e blue secret
+.send e>b red changed
+= Certificates fix it
+A **certificate authority** signs "this key belongs to bank.com". Your browser already trusts the CA, so a fake key is noticed at once.
+.clear
+.box ca 240,20 160x56 yellow @shield Trusted CA
+.box s 460,200 150x60 green @server bank.com
+.box c 30,200 150x60 blue @laptop Browser | trusts the CA
+.send s>ca green my key
+.send ca>s yellow signed
+.send s>c yellow certificate
+= TLS 1.3 puts it together
+Both sides exchange key shares (Diffie-Hellman) and get the same secret, which never crosses the wire. The certificate proves who the server is. Then fast symmetric encryption takes over.
+.clear
+.box c 30,120 150x70 blue @laptop Browser
+.box s 460,120 150x70 green @server Server
+.send c>s blue hello + share
+.send s>c green share + cert
+.send c>s violet encrypted GET
+= Attacks to know
+Know what each one abuses, and one defence for each.
+.clear
+.table t 50,60 130,205,205 Attack | Abuses | Defence // DDoS:red | too~much~traffic | CDN,~rate~limits // SYN~flood:red | half-open~connections | SYN~cookies // DNS~spoofing:red | fake~DNS~answers | DNSSEC,~HTTPS // XSS:red | script~in~your~page | escape~output,~CSP // CSRF:red | cookies~sent~by~itself | CSRF~token,~SameSite
+
+# Other application protocols
+> Follow one email, one file and one VPN tunnel
+= Send an email
+Your app hands the mail to your mail server with **SMTP**. SMTP only pushes mail.
+.box a 10,130 110x60 blue @user You
+.box s 185,130 120x60 yellow @mail Your server
+.send a>s blue SMTP
+= Server to server
+Your server finds the other mail server through the DNS **MX** record and pushes the mail with SMTP again.
+.box r 365,130 120x60 yellow @mail Ben's server
+.send s>r blue SMTP
+= Read it
+Ben's phone fetches the mail with **IMAP**, and the mail stays on the server, so all devices match. **POP3** downloads it and often deletes it there.
+.box b 530,130 100x60 green @phone Ben
+.send r>b green IMAP
+! SMTP **sends**. IMAP and POP3 **read**.
+= FTP uses two connections
+Commands go over port 21 and files over a second connection. Neither is encrypted, so use **SFTP**, which runs on SSH.
+.clear
+.box c 40,110 140x100 blue @laptop FTP client
+.box s 460,110 140x100 green @server FTP server
+.send c>s blue 21: get a.zip
+.send s>c yellow 20: file data
+= VPN
+Your traffic goes through an encrypted tunnel to the VPN server. People on the same Wi-Fi see nothing, and websites see the VPN's address.
+.clear
+.box u 20,130 130x60 blue @laptop You
+.box v 250,130 140x60 violet @shield VPN server
+.box w 490,130 130x60 green @globe Website
+.link t u-v violet
+.link k v-w gray
+.send u>v violet encrypted
+.send v>w green request
+
+# Delays
+> Where do the milliseconds go?
+= Four delays at each hop
+A packet waits and travels in four ways. Two of them you can calculate.
+.box a 20,140 130x56 yellow Processing | read header
+.box b 175,140 130x56 red Queueing | wait in line
+.box c 330,140 130x56 blue Transmission | push bits out
+.box d 485,140 135x56 green Propagation | travel
+.link x a>b gray
+.link y b>c gray
+.link z c>d gray
+= Transmission
+The time to push all bits onto the link: size / bandwidth. 1500 bytes are 12,000 bits. At 10 Mbps that takes **1.2 ms**.
+.clear
+@ Transmission: 1.2 ms
+.cells p 40,60 40x46 Packet:~12,000~bits = b:blue b:blue b:blue b:blue
+.box l 420,56 180x54 gray Link | 10 Mbps
+.send p>l blue bits
+= Propagation
+The time for one bit to travel: distance / speed. 2,000 km at 2 × 10⁸ m/s takes **10 ms**.
+@ Transmission: 1.2 ms; Propagation: 10 ms; Total: 11.2 ms
+.clear
+.box a 30,130 120x60 blue Router A
+.box b 490,130 120x60 green Router B
+.link l a-b gray 2,000 km
+.send a>b blue 1 bit
+! Think of a road: transmission is cars passing the toll gate, propagation is the drive to the next city.
+= Buy more bandwidth?
+With 100 Mbps, transmission falls to 0.12 ms. Propagation stays at 10 ms. The user hardly notices.
+.clear
+@ Before: 11.2 ms; After: 10.12 ms
+.bar a 100,90 440x24 100 red 10 Mbps: 11.2 ms
+.bar b 100,180 398x24 100 yellow 100 Mbps: 10.12 ms
+= Move closer
+A CDN server 100 km away cuts propagation to 0.5 ms. Only a shorter distance beats the speed of light.
+@ Before: 11.2 ms; CDN, 10 Mbps: 1.7 ms
+.bar c 100,270 67x24 100 green CDN, 100 km: 1.7 ms
+! Bandwidth is how **wide** the road is. Latency is how **long** it is.

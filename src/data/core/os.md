@@ -76,6 +76,60 @@ A: `fork` makes a copy of the current process. It returns 0 in the child and the
 Q: How many processes exist after calling fork() three times in a row?
 A: Eight: each call doubles the count, so 2³, which is 7 new ones plus the original.
 
+# Interrupts and I/O
+A device is far slower than the CPU. The question is how the CPU learns that the device is ready.
+
+| Way | How | Use |
+| Polling | The CPU asks again and again | Very fast devices, very short waits |
+| Interrupt | The device tells the CPU | Keyboard, disk, network |
+| DMA | A controller moves the data into RAM by itself | Large transfers |
+
+## When an interrupt arrives
+1. The CPU finishes the current instruction.
+2. It saves its state and switches to kernel mode.
+3. It finds the handler (**ISR**) in the interrupt vector table.
+4. The handler does the urgent part and leaves the rest for later.
+5. The saved state is restored and work continues.
+
+| | Interrupt | Trap or exception |
+| Comes from | Hardware, outside | The running instruction |
+| Timing | Any moment (asynchronous) | Always at that instruction (synchronous) |
+| Example | Key press, timer, disk ready | System call, divide by zero, page fault |
+
+The **timer interrupt** is what makes preemptive scheduling possible: it gives control back to the OS even if a program never stops.
+
+! Interrupt handlers must be **short**. Linux splits the work: the top half answers the device, the bottom half does the slow part later.
+
+Q: Why is DMA useful?
+A: Without it, the CPU copies every word itself. With DMA the CPU starts the transfer, does other work, and gets one interrupt at the end.
+Q: Is polling ever better than interrupts?
+A: Yes, when data arrives so fast that interrupts would never stop. Fast network cards switch to polling under heavy load.
+
+# Booting
+What happens between the power button and the login screen:
+
+1. The CPU starts the firmware, **BIOS** or **UEFI**, from a chip on the motherboard.
+2. **POST** (power-on self-test) checks the hardware.
+3. The firmware finds a boot disk and loads the **bootloader**, such as GRUB.
+4. The bootloader loads the **kernel** into RAM and starts it.
+5. The kernel sets up memory, drivers and the root file system.
+6. It starts the first process, `init` or `systemd`, with process id 1.
+7. That process starts the services and the login screen.
+
+| | BIOS | UEFI |
+| Partition table | MBR, disks up to 2 TB | GPT, much larger disks |
+| Interface | Text only | Can use a mouse and graphics |
+| Secure Boot | No | Yes, checks signatures |
+
+A **cold boot** starts from power off. A **warm boot** is a restart and can skip some checks.
+
+! The first program cannot be loaded from disk by the OS, because there is no OS yet. That is why the start code lives on a chip.
+
+Q: What is a bootloader?
+A: A small program that loads the kernel into memory and starts it. It can also let you choose between systems, such as Windows and Linux.
+Q: What is special about process 1?
+A: It is the first user process, it starts the other services, and it adopts orphan processes. If it dies, the Linux kernel panics.
+
 # Processes
 A **program** is a file on disk. A **process** is that program running, with its own memory and state. One program can have many processes.
 
@@ -575,6 +629,36 @@ Q: How would you build an LRU cache?
 A: A hash map plus a doubly linked list, for O(1) get and put. It is also in the DSA Sheet. Real systems use cheaper approximations such as the clock algorithm.
 Q: What is copy-on-write?
 A: After `fork`, parent and child share the same pages, marked read-only. A page is copied only when one of them writes to it. That makes fork fast.
+
+# Virtual machines and containers
+Both run several isolated apps on one server. They differ in **what** they virtualise.
+
+| | Virtual machine | Container |
+| Virtualises | The hardware | The operating system |
+| Kernel | Its own | Shared with the host |
+| Size | Gigabytes | Megabytes |
+| Start | Tens of seconds or more | About a second or less |
+| Isolation | Stronger | Weaker, because the kernel is shared |
+| Example | VMware, VirtualBox, KVM | Docker, containerd |
+
+## Hypervisors
+- **Type 1** runs directly on the hardware: ESXi, Hyper-V, Xen. Used in data centres.
+- **Type 2** runs as an app on a normal OS: VirtualBox. Used on laptops.
+
+## What makes a container
+A container is a normal process with limits. Linux gives it:
+- **Namespaces**: what it can see (its own process ids, network and files).
+- **Cgroups**: how much CPU and memory it can use.
+- **Image layers**: read-only files shared between containers, with a thin writable layer on top.
+
+An **image** is the template, and a **container** is a running copy of it, like a class and an object.
+
+! On Windows and macOS, Linux containers run inside a small hidden Linux VM, because they need a Linux kernel.
+
+Q: Why does a container start faster than a VM?
+A: It does not boot an operating system. The kernel is already running, so only a process has to start.
+Q: When would you still choose a VM?
+A: When you need another kernel or OS, or when strong isolation matters, such as running code from different customers.
 
 # File systems
 A file system organises data on storage. Examples: NTFS, ext4, FAT32.

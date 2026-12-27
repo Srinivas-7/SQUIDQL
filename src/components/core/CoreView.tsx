@@ -5,6 +5,7 @@ import { isStudied } from '../../services/storage';
 import type { UserProgress } from '../../types';
 import { Inline, NoteBody } from './NoteBody';
 import { Quiz } from './Quiz';
+import { Visual } from './Visual';
 import './core.css';
 
 interface CoreViewProps {
@@ -58,7 +59,7 @@ export const CoreView: React.FC<CoreViewProps> = ({ progress, onToggle }) => {
           <div className="pb-6 space-y-3" style={{ borderBottom: '1px solid var(--nb-ink)' }}>
             <h1 className="font-display text-2xl sm:text-[32px] leading-tight nb-text">Core subjects</h1>
             <p className="text-base font-medium max-w-2xl leading-relaxed nb-muted">
-              Short notes for placement interviews, with common questions and a quiz for each subject.
+              Step-by-step visuals and short notes for placement interviews, with common questions and a quiz for each subject.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -133,6 +134,7 @@ export const CoreView: React.FC<CoreViewProps> = ({ progress, onToggle }) => {
             </nav>
             <article className="min-w-0 space-y-7">
               <h2 className="font-display text-xl sm:text-2xl">{topic.title}</h2>
+              {topic.visual && <Visual key={topic.id} visual={topic.visual} />}
               <NoteBody lines={topic.lines} />
               {topic.questions.length > 0 && (
                 <section className="space-y-3">

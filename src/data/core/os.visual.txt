@@ -1,0 +1,834 @@
+# Operating system basics
+> What sits between your app and the hardware?
+= Apps want the hardware
+Your browser, editor and music player all need the CPU, memory and disk at the same time.
+.box a1 60,30 140x46 blue @globe Browser
+.box a2 250,30 140x46 blue @file Editor
+.box a3 440,30 140x46 blue @bell Music
+.box cpu 60,264 140x46 gray @cpu CPU
+.box ram 250,264 140x46 gray @memory RAM
+.box disk 440,264 140x46 gray @disk Disk
+= Without an OS: chaos
+Each app would need its own hardware code. One app could take the whole CPU, or write over another app's memory.
+.link l1 a1>cpu red
+.link l2 a1>ram red
+.link l3 a2>ram red
+.link l4 a3>ram red
+.link l5 a3>disk red
+.link l6 a2>disk red
+= The OS steps in
+The operating system sits in the middle. Apps ask it for what they need, and only the OS touches the hardware.
+.del l1 l2 l3 l4 l5 l6
+.box os 60,136 520x62 green Operating system | processes, memory, files, devices, security
+.send a1>os blue open file
+.send os>disk green read block
+.send disk>os yellow data
+.send os>a1 green result
+! The OS does two jobs: it **shares** the hardware and it **protects** programs from each other.
+= The kernel is the core
+The kernel is the part of the OS that runs with full rights. In a **monolithic** kernel, all services live inside it. It is fast, but one faulty driver can bring everything down.
+.clear
+.zone k 60,120 520x130 red Kernel mode: monolithic (Linux)
+.box app 250,30 140x46 blue Apps
+.box s1 80,160 110x60 red Scheduler
+.box s2 200,160 110x60 red Memory
+.box s3 320,160 110x60 red File system
+.box s4 440,160 120x60 red Drivers
+.link l app>s2 gray
+= Microkernel: move services out
+A **microkernel** keeps only the essentials. File system and drivers run as normal programs, so a crash there is survivable. The price is more messages between parts.
+.del k app
+.zone u 60,30 520x120 blue User mode
+.zone k 60,190 520x120 red Kernel mode: microkernel (MINIX)
+.box s3 100,70 150x54 blue File system
+.box s4 390,70 150x54 blue Drivers
+.box s1 170,234 140x54 red Scheduler
+.box s2 330,234 140x54 red Memory + IPC
+.send s3>s2 yellow message
+.send s2>s4 yellow message
+! Linux is monolithic **and** modular: drivers can be loaded while it runs, but they still run inside the kernel.
+
+# User mode, kernel mode and system calls
+> What really happens when a program calls read()?
+= Two modes
+The CPU runs in one of two modes. Your program runs in **user mode** with limited rights. The kernel runs in **kernel mode** with full rights.
+.zone u 30,20 580x110 blue User mode
+.zone k 30,160 580x160 red Kernel mode
+.box app 60,56 160x54 blue @file Your program
+.box lib 300,56 160x54 blue C library | read()
+.box sys 300,196 160x54 red System call handler
+.box disk 480,264 110x46 gray @disk Disk
+.box fs 60,196 160x54 red File system code
+= The program calls the library
+`read()` looks like a normal function. It is a thin wrapper that puts the system call number in a register.
+.send app>lib blue read(fd)
+= The trap
+A special instruction, the **trap**, switches the CPU to kernel mode and jumps to a fixed kernel address. The program cannot choose where it lands.
+.tone yellow sys
+.link t lib>sys yellow trap
+.send lib>sys yellow syscall 0
+! The trap is the only door from user mode to kernel mode that a program can open itself.
+= The kernel checks and works
+The kernel checks that the file is open and the memory address belongs to you. Only then does it read the disk.
+.tone red sys
+.send sys>fs red check
+.send fs>disk red read
+.send disk>fs green data
+= Back to user mode
+The data is copied into your buffer and the CPU returns to user mode. Your program continues with the next line.
+.send sys>lib green bytes read
+.send lib>app green 512
+! A **mode switch** is not a **context switch**. The same process was running the whole time.
+
+# Processes
+> Follow one process from start to finish
+= Program or process?
+A **program** is a file on disk. When you run it, the OS creates a **process** with its own memory. Run it twice and you get two processes.
+.box prog 40,140 150x64 gray @file chrome.exe | on disk
+.box p1 400,60 170x64 blue @cpu Process 101 | own memory
+.box p2 400,220 170x64 violet @cpu Process 102 | own memory
+.link a prog>p1 blue run
+.link b prog>p2 violet run again
+= Inside its memory
+**Text** holds code, **data** holds globals, the **heap** grows when you ask for memory, and the **stack** grows with each function call. Heap and stack grow towards each other.
+.clear
+.col mem 240,40 160x44 Memory~of~one~process = Stack:blue _ _ Heap:green Data:yellow Text:violet
+.txt t1 510,62 blue calls, local variables
+.txt t2 510,194 green malloc / new
+.txt t3 510,238 yellow global variables
+.txt t4 510,282 violet the code
+.txt t5 130,106 blue grows down
+.txt t6 130,150 green grows up
+= States: born and ready
+A new process joins the **ready** queue. It has everything it needs except the CPU.
+.clear
+.box new 30,40 100x50 gray New
+.box ready 180,140 120x54 yellow Ready
+.box run 410,140 120x54 green Running
+.box wait 295,264 130x50 red Waiting
+.box end 520,40 100x50 gray Terminated
+.link n new>ready gray admitted
+.send new>ready yellow P1
+= Running, then waiting
+The scheduler gives it the CPU. When it asks for disk data, it cannot continue, so it moves to **waiting** and another process gets the CPU.
+.link d ready>run green dispatch
+.link w run>wait red needs I/O
+.send ready>run green P1
+.send run>wait red P1
+= Back to ready, not to running
+When the data arrives, the process goes to **ready** and queues again. It does not jump straight back onto the CPU. When all its work is done, it terminates.
+.link i wait>ready yellow I/O done
+.link e run>end gray exit
+.send wait>ready yellow P1
+.send ready>run green P1
+.send run>end gray P1
+! Waiting → Ready → Running. "Waiting → Running" is the classic wrong answer.
+= Context switch
+To change process, the kernel **saves** the registers of P1 into its PCB, then **loads** those of P2. No user work happens in between.
+.clear
+.box p1 40,40 150x60 blue PCB of P1 | pc = 0x40, regs
+.box p2 450,40 150x60 violet PCB of P2 | pc = 0x88, regs
+.box cpu 240,190 160x76 green @cpu CPU | registers
+.send cpu>p1 blue save P1
+.send p2>cpu violet load P2
+! The hidden cost is bigger than the saving: the TLB and caches are now full of the old process's data.
+
+# Threads
+> What do threads share, and what is their own?
+= One process, one thread
+A process has code, data, heap and open files. With one thread, there is one stack and one flow of work.
+.zone p 60,20 520x300 blue Process
+.box code 90,50 140x46 gray Code
+.box heap 250,50 140x46 gray Heap + globals
+.box files 410,50 140x46 gray Open files
+.box t1 90,150 140x140 green Thread 1 | stack, registers, pc
+= Add more threads
+New threads share code, heap and files. Each one only needs its own **stack**, **registers** and **program counter**, so creating one is cheap.
+.box t1 80,150 150x140 green Thread 1 | stack, regs, pc
+.box t2 245,150 150x140 blue Thread 2 | stack, regs, pc
+.box t3 410,150 150x140 violet Thread 3 | stack, regs, pc
+= Talking is easy
+Threads pass data by writing to the shared heap. No kernel call is needed. This is also the danger: two threads can write at once.
+.tone yellow heap
+.send t1>heap green write
+.send heap>t2 blue read
+! Shared memory makes threads fast **and** makes locks necessary.
+= One crash ends them all
+If one thread makes a bad memory access, the OS ends the whole process. That is why Chrome puts sites in separate **processes**.
+.tone red t2 heap t1 t3
+.txt x 320,308 red segmentation fault in thread 2
+= One core: concurrency
+On one core, threads take turns. Both make progress, but only one runs at any instant.
+.clear
+.gantt c 60,80 60 One~core = T1:2:green T2:2:blue T1:2:green T2:2:blue
+= Two cores: parallelism
+On two cores, they truly run at the same time and finish in half the time.
+.gantt d 60,180 60 Core~1 = T1:4:green
+.gantt e 60,264 60 Core~2 = T2:4:blue
+! **Concurrency** is dealing with many things. **Parallelism** is doing them at the same instant.
+
+# CPU scheduling
+> Who gets the CPU next?
+= Three schedulers
+The **long-term** scheduler lets jobs into memory. The **short-term** one picks who gets the CPU, many times a second. The **medium-term** one moves processes out to disk when memory is tight.
+.box job 20,60 130x54 gray @disk Job queue
+.cells rq 220,64 50x46 Ready~queue = P1:yellow P2:yellow P3:yellow
+.box cpu 480,60 130x54 green @cpu CPU
+.box swap 220,230 150x54 violet @disk Swapped out
+.link l job>rq gray long-term
+.link s rq>cpu green short-term
+.link m rq>swap violet medium-term
+.send job>rq yellow P4
+.send rq>cpu green P1
+= First come, first served
+P1 needs 8 units and arrived first. Three short jobs wait behind it. This is the **convoy effect**.
+.clear
+@ Average wait: 7
+.gantt g 50,70 36 FCFS = P1:8:red P2:4:blue P3:2:green P4:1:violet
+= Shortest job first
+When the CPU is free, pick the shortest job. Average waiting falls. But you must know the burst times, and a long job can **starve**.
+@ FCFS wait: 7; SJF wait: 5.5
+.gantt h 50,164 36 SJF = P1:8:red P4:1:violet P3:2:green P2:4:blue
+= Round robin
+Everyone gets a small slice, then goes to the back of the queue. The first response comes quickly, so it feels fair and interactive.
+@ FCFS wait: 7; SJF wait: 5.5; Round robin wait: 5
+.gantt i 50,258 36 Round~robin,~slice~2 = P1:2:red P2:2:blue P3:2:green P1:2:red P4:1:violet P2:2:blue P1:4:red
+! A very small slice wastes time on switching. A very large one turns round robin into FCFS.
+= Priority and starvation
+High priority runs first. If high-priority work keeps arriving, a low-priority process may never run.
+.clear
+@
+.col q 60,50 170x40 Ready~queue = High~P7:red High~P5:red High~P4:red Low~P1:dim
+.box cpu 420,100 150x60 green @cpu CPU
+.link a q.0>cpu red
+.send q.0>cpu red P7
+.send q.1>cpu red P5
+= The fix: aging
+Raise the priority a little for every moment spent waiting. Sooner or later the old process reaches the top.
+.del a
+.col q 60,50 170x40 Ready~queue = Aged~P1:green High~P5:red High~P4:red High~P9:red
+.link a q.0>cpu green
+.send q.0>cpu green P1
+! Starvation is waiting forever while others run. **Aging** is the standard answer.
+= Multilevel feedback queue
+A new process starts in the top queue with a short slice. If it uses the whole slice, it drops a level. Short, interactive work stays on top without the OS knowing burst times.
+.clear
+.box q1 60,40 260x54 green Queue 1 | slice 8 ms, highest priority
+.box q2 60,140 260x54 yellow Queue 2 | slice 16 ms
+.box q3 60,240 260x54 red Queue 3 | FCFS, lowest priority
+.box cpu 470,136 140x60 blue @cpu CPU
+.link a q1>q2 gray used it all
+.link b q2>q3 gray used it all
+.link c q1>cpu green
+.link d q2>cpu yellow
+.link e q3>cpu red
+.send q1>q2 yellow P1
+.send q2>q3 red P1
+
+# Scheduling worked example
+> The same four processes, run through four algorithms
+= The input
+P1 arrives first and is long. The others arrive one after another and are short.
+.table in 190,60 90,85,85 Input = Process | Arrival | Burst // P1:red | 0 | 8 // P2:blue | 1 | 4 // P3:green | 2 | 2 // P4:violet | 3 | 1
+= FCFS
+Run in order of arrival. For P4: turnaround = 15 - 3 = 12, and waiting = 12 - 1 = 11.
+@ Average turnaround: 10.75; Average wait: 7
+.gantt g 50,250 36 FCFS = P1:8:red P2:4:blue P3:2:green P4:1:violet
+.table in 160,40 90,100,120 Result = Process | Turnaround | Waiting // P1:red | 8 | 0 // P2:blue | 11 | 7 // P3:green | 12 | 10 // P4:violet | 12 | 11
+= SJF, non-preemptive
+At time 8 all three short jobs are waiting. The shortest goes first: P4, then P3, then P2.
+@ Average turnaround: 9.25; Average wait: 5.5
+.gantt g 50,250 36 SJF = P1:8:red P4:1:violet P3:2:green P2:4:blue
+.table in 160,40 90,100,120 Result = Process | Turnaround | Waiting // P1:red | 8 | 0 // P2:blue | 14 | 10 // P3:green | 9 | 7 // P4:violet | 6 | 5
+= SRTF: preempt when shorter
+At time 1, P2 needs 4 and P1 still needs 7, so P2 takes over. At time 2, P3 needs only 2, so it takes over again.
+@ Average turnaround: 6.5; Average wait: 2.75
+.gantt g 50,250 36 SRTF = P1:1:red P2:1:blue P3:2:green P4:1:violet P2:3:blue P1:7:red
+.table in 160,40 90,100,120 Result = Process | Turnaround | Waiting // P1:red | 15 | 7 // P2:blue | 7 | 3 // P3:green | 2 | 0 // P4:violet | 2 | 1
+! SRTF gives the lowest average waiting time, and the long job pays for it.
+= Round robin, slice 2
+After each slice the process goes to the back of the queue. Waiting is not the lowest, but every process gets an early first turn.
+@ Average turnaround: 8.75; Average wait: 5
+.gantt g 50,250 36 Round~robin = P1:2:red P2:2:blue P3:2:green P1:2:red P4:1:violet P2:2:blue P1:4:red
+.table in 160,40 90,100,120 Result = Process | Turnaround | Waiting // P1:red | 15 | 7 // P2:blue | 10 | 6 // P3:green | 4 | 2 // P4:violet | 6 | 5
+= Compare
+SRTF wins on waiting time. Round robin is the practical choice when users are waiting for a response.
+.clear
+@
+.bar a 200,60 233x20 100 red FCFS: wait 7
+.bar b 200,125 183x20 100 yellow SJF: wait 5.5
+.bar c 200,190 167x20 100 blue Round robin: wait 5
+.bar d 200,255 92x20 100 green SRTF: wait 2.75
+! Turnaround = completion - arrival. Waiting = turnaround - burst. Write these two lines before you start.
+
+# Synchronisation
+> How two threads lose an update, and how a lock stops it
+= Shared data
+Two threads each run `count++`. The value starts at 5, so the answer should be 7.
+@ count: 5; Expected: 7
+.box a 40,60 150x60 blue Thread A | register: -
+.box b 450,60 150x60 violet Thread B | register: -
+.box m 245,220 150x64 green @memory count = 5
+= Both read
+`count++` is really three steps: read, add, write. A reads 5. Before A writes, B also reads 5.
+.box a 40,60 150x60 blue Thread A | register: 5
+.box b 450,60 150x60 violet Thread B | register: 5
+.send m>a blue 5
+.send m>b violet 5
+= Both write 6
+Each adds one to its own 5 and writes 6. One update is lost, and no error appears.
+@ count: 6; Expected: 7
+.box a 40,60 150x60 blue Thread A | register: 6
+.box b 450,60 150x60 violet Thread B | register: 6
+.box m 245,220 150x64 red @memory count = 6
+.send a>m blue 6
+.send b>m violet 6
+! A **race condition**: the result depends on who runs first. The code touching `count` is the **critical section**.
+= Add a mutex
+A must take the lock before it touches `count`. B asks for the same lock and is put to sleep.
+@ count: 5
+.box a 40,60 150x60 green Thread A | holds the lock
+.box b 450,60 150x60 dim Thread B | sleeping
+.box m 245,220 150x64 green @memory count = 5
+.box l 245,60 150x60 yellow @lock Mutex | locked by A
+.send a>l green lock
+.send b>l red lock?
+= Unlock and take turns
+A finishes all three steps and unlocks. B wakes, reads 6 and writes 7. No update is lost.
+@ count: 7; Expected: 7
+.box a 40,60 150x60 dim Thread A | done
+.box b 450,60 150x60 green Thread B | holds the lock
+.box l 245,60 150x60 yellow @lock Mutex | locked by B
+.box m 245,220 150x64 green @memory count = 7
+.send a>l green unlock
+.send b>l violet lock
+.send b>m violet 7
+= Semaphore: a counter
+A semaphore lets up to N threads in. With 2 printers it starts at 2. The third thread finds 0 and waits for a `signal`.
+.clear
+@ Semaphore: 0
+.col t 60,60 130x50 Threads = T1:green T2:green T3:red
+.box s 270,105 120x60 yellow Semaphore | 2 → 0
+.box p1 470,50 130x54 green @printer Printer 1
+.box p2 470,170 130x54 green @printer Printer 2
+.send t.0>s green wait
+.send t.1>s green wait
+.send t.2>s red blocked
+! A **mutex** has an owner and protects data. A **semaphore** counts resources or signals another thread.
+
+# Classic synchronisation problems
+> Three small stories that every interviewer knows
+= Producer and consumer
+A producer adds items and a consumer takes them. The buffer has 4 slots. `empty` counts free slots and `full` counts filled ones.
+@ empty: 2; full: 2; mutex: 1
+.box p 20,120 120x60 blue Producer
+.cells buf 200,125 60x50 Buffer = A:green B:green _ _
+.box c 500,120 120x60 violet Consumer
+.send p>buf blue item
+.send buf>c violet item
+= Buffer full
+`wait(empty)` finds 0, so the producer sleeps. It cannot overwrite data. A `signal(empty)` from the consumer wakes it.
+@ empty: 0; full: 4; mutex: 1
+.cells buf 200,125 60x50 Buffer = A:green B:green C:green D:green
+.box p 20,120 120x60 red Producer | asleep
+.send c>buf violet take
+= The famous bug
+Swap the two waits and the producer takes `mutex` first, then sleeps on `empty`. The consumer needs `mutex` to make room. Nobody can move.
+@ empty: 0; full: 4; mutex: 0
+.box p 20,120 120x60 red Producer | holds mutex
+.box c 500,120 120x60 red Consumer | wants mutex
+.txt t 320,240 red deadlock
+! Wait on the counting semaphore first, and take the mutex last.
+= Dining philosophers
+Five philosophers, five forks. Each needs two forks. If all pick up the left fork at once, each waits for a neighbour, forever.
+.clear
+@
+.box p1 270,10 100x44 red P1 | holds F1
+.box p2 460,100 100x44 red P2 | holds F2
+.box p3 400,260 100x44 red P3 | holds F3
+.box p4 140,260 100x44 red P4 | holds F4
+.box p5 80,100 100x44 red P5 | holds F5
+.link a p1>p2 red wants F2
+.link b p2>p3 red wants F3
+.link c p3>p4 red wants F4
+.link d p4>p5 red wants F5
+.link e p5>p1 red wants F1
+= Break the circle
+Let one philosopher pick up the other fork first. P5 now reaches for F1 before F5. The circle cannot close, so someone always eats.
+.del e
+.box p5 80,100 100x44 yellow P5 | wants F1
+.box p4 140,260 100x44 green P4 | eating
+.tone green d
+.link d p4-p5 green F5 is free
+! Any fix works if it breaks one of the four deadlock conditions. This one breaks **circular wait**.
+= Readers and writers
+Many readers may read together. A writer needs to be alone. The first reader locks writers out, and the last one lets them in.
+.clear
+@ readCount: 3
+.col r 50,60 130x46 Readers = R1:green R2:green R3:green
+.box d 270,96 130x66 blue @db Data
+.box w 480,100 130x58 red Writer | waiting
+.link a r.0>d green
+.link b r.1>d green
+.link c r.2>d green
+.link e w~d red
+! If readers keep coming, the writer starves. A fair queue solves it.
+
+# Deadlock
+> Four processes stuck forever, and how to avoid it
+= Two locks, two processes
+P1 holds the printer. P2 holds the scanner. So far everything is fine.
+.box p1 60,60 140x56 blue P1
+.box p2 440,220 140x56 violet P2
+.box r1 440,60 140x56 yellow @printer Printer
+.box r2 60,220 140x56 yellow @file Scanner
+.link a r1>p1 green held by P1
+.link b r2>p2 green held by P2
+= Each wants the other
+Now P1 asks for the scanner and P2 asks for the printer. The arrows form a **cycle**, and nobody can move.
+.tone red p1 p2
+.link c p1>r2 red wants
+.link d p2>r1 red wants
+! P → R is a request. R → P is an assignment. With one instance of each resource, a cycle **is** a deadlock.
+= Four conditions, all needed
+Deadlock needs all four at once. Break any one and it cannot happen.
+.clear
+.box a 40,60 260x70 red Mutual exclusion | cannot be shared
+.box b 340,60 260x70 red Hold and wait | keeps one, asks for another
+.box c 40,190 260x70 red No preemption | cannot be taken away
+.box d 340,190 260x70 red Circular wait | a closed chain
+= Prevention: lock in order
+Give every lock a number and always take the lower one first. Both processes now ask for lock 1 first, so no circle can form.
+.clear
+.box p1 40,60 140x56 green P1 | holds 1 and 2
+.box p2 40,220 140x56 dim P2 | waits for 1
+.box l1 270,140 120x56 yellow @lock Lock 1
+.box l2 480,140 120x56 yellow @lock Lock 2
+.link a p1>l1 green first
+.link b l1>l2 green then
+.link c p2>l1 gray first
+.send p1>l1 green 1
+.send l1>l2 green 2
+.send p2>l1 violet 1?
+! This is the answer to "how do you avoid deadlock in **your** code?"
+= Avoidance: Banker's algorithm
+`Need = Max - Allocation`. With 3 units free, look for a process whose need fits. Only P2 needs 3 or less.
+.clear
+@ Available: 3
+.table t 130,60 95,95,95,95 One~resource~type,~12~units = Process | Allocated | Max | Need // P1 | 5 | 10 | 5 // P2:green | 2 | 4 | 2:green // P3 | 2 | 9 | 7
+= Let P2 finish
+Lend 2 to P2. It finishes and returns everything, so 5 units are free. Now P1 fits.
+@ Available: 5; Safe order: P2
+.table t 130,60 95,95,95,95 One~resource~type,~12~units = Process | Allocated | Max | Need // P1:green | 5 | 10 | 5:green // P2:dim | done:dim | 4:dim | 0:dim // P3 | 2 | 9 | 7
+= The state is safe
+P1 finishes and 10 units are free. P3 can finish too. Everyone can end in the order P2, P1, P3, so the state is **safe**.
+@ Available: 12; Safe order: P2, P1, P3
+.table t 130,60 95,95,95,95 One~resource~type,~12~units = Process | Allocated | Max | Need // P1:dim | done:dim | 10:dim | 0:dim // P2:dim | done:dim | 4:dim | 0:dim // P3:green | done:green | 9 | 0:green
+! Unsafe does not mean deadlock. It means a deadlock **could** happen.
+
+# Inter-process communication
+> Two processes cannot see each other's memory. How do they talk?
+= Separate worlds
+Each process has its own address space. A normal write in A can never be seen by B.
+.box a 40,120 150x70 blue @cpu Process A
+.box b 450,120 150x70 violet @cpu Process B
+.zone k 220,60 200x200 gray Kernel
+= Message passing
+A sends a message to the kernel and B receives it. It is simple and safe, but the data is copied twice, with a system call each time.
+.box q 250,130 140x50 yellow @mail Message queue
+.send a>q blue copy 1
+.send q>b violet copy 2
+= Shared memory
+The kernel maps the same piece of RAM into both processes. After that, no system call is needed. It is the **fastest** method, but you must add your own locks.
+.del k q
+.box s 235,120 170x70 green @memory Shared memory
+.send a>s blue write
+.send s>b violet read
+! Fastest is shared memory. Safest is message passing. That trade-off is the usual question.
+= Pipe
+`ls | grep txt` connects the output of one process to the input of the next. A pipe goes **one way**.
+.clear
+.box a 40,120 140x60 blue ls
+.cells p 230,128 45x44 Pipe = a:yellow b:yellow c:yellow d:yellow
+.box b 470,120 140x60 violet grep txt
+.link x a>p blue
+.link y p>b violet
+.send a>p blue text
+.send p>b violet text
+= Socket
+A socket works both ways, and also between machines. Web servers and chat apps use it.
+.clear
+.zone m1 20,60 230x200 blue Machine 1
+.zone m2 390,60 230x200 violet Machine 2
+.box a 55,130 160x60 blue @phone Chat app
+.box b 425,130 160x60 violet @server Chat server
+.send a>b blue hello
+.send b>a violet hi!
+= Signal
+A signal is only a small notice. `SIGTERM` asks a process to stop, and it can clean up first. `SIGKILL` cannot be caught.
+.clear
+.box u 40,120 150x60 gray @user kill 101
+.box p 420,120 170x60 blue Process 101
+.send u>p yellow SIGTERM
+.send u>p red SIGKILL
+! Try SIGTERM first. SIGKILL gives the process no chance to save its work.
+
+# Memory management
+> How the OS places programs in RAM
+= Logical and physical addresses
+The program uses **logical** addresses that start at 0. The **MMU** adds the base to get the real one, and checks the limit.
+@ Base: 5000; Limit: 1000
+.box c 30,120 130x60 blue @cpu CPU | address 120
+.box m 240,110 160x80 yellow @shield MMU | + 5000, check limit
+.box r 480,120 130x60 green @memory RAM | address 5120
+.send c>m blue 120
+.send m>r green 5120
+= A bad address
+The program asks for address 4000, but its limit is 1000. The MMU raises a trap and the OS ends the process.
+.box c 30,120 130x60 red @cpu CPU | address 4000
+.box r 480,120 130x60 dim @memory RAM | not touched
+.box o 240,250 160x54 red Trap to the OS
+.send c>m red 4000
+.send m>o red trap
+! The check is done by hardware on **every** access. That is how processes are kept apart.
+= External fragmentation
+Programs came and went. There are 3 free units, but they are in separate places, so a program that needs 3 does not fit.
+.clear
+@ Free: 3; Needed: 3
+.cells ram 40,120 70x54 RAM = P1:blue free:dim P2:violet P2:violet free:dim P3:green P3:green free:dim
+.box n 230,240 180x50 red P4 needs 3 together
+= Compaction
+Move the programs together to make one large hole. It works, but copying memory is slow.
+.cells ram 40,120 70x54 RAM = P1:blue P2:violet P2:violet P3:green P3:green P4:yellow P4:yellow P4:yellow
+.box n 230,240 180x50 green P4 fits now
+= Internal fragmentation
+Here the waste is **inside** the block. The process got 8 KB but uses 6 KB, and nobody else can use the rest.
+.clear
+@ Given: 8 KB; Used: 6 KB
+.cells b 80,130 60x54 One~block = used:blue used:blue used:blue used:blue used:blue used:blue waste:red waste:red
+! **Internal** waste is inside a block. **External** waste is between blocks.
+= First, best and worst fit
+The request is 12 KB. First fit takes 20, the first hole that is big enough. Best fit takes 15, the smallest that fits. Worst fit takes 20, the largest.
+.clear
+@ Request: 12 KB
+.box h1 60,170 110x54 dim 10 KB
+.box h2 220,170 180x54 yellow 20 KB
+.box h3 450,170 130x54 green 15 KB
+.box f 160,50 130x46 yellow First fit
+.box w 320,50 130x46 yellow Worst fit
+.box b 480,50 130x46 green Best fit
+.link a f>h2 yellow
+.link c w>h2 yellow
+.link d b>h3 green
+
+# Paging, segmentation and TLB
+> Turn a virtual address into a real one
+= Cut memory into equal pieces
+The program is cut into **pages** and RAM into **frames** of the same size. Any page can go in any free frame, so there are no useless gaps between them.
+.col pg 60,60 110x46 Pages = Page~0:blue Page~1:green Page~2:violet Page~3:yellow
+.col fr 460,40 120x34 Frames~in~RAM = 0 1:green 2 3:blue 4 5:violet 6 7:yellow
+.link a pg.0>fr.3 blue
+.link b pg.1>fr.1 green
+.link c pg.2>fr.5 violet
+.link d pg.3>fr.7 yellow
+= The page table remembers
+The page table says which frame holds each page. The OS keeps one table per process.
+.clear
+.table pt 230,80 80,80 Page~table = Page | Frame // 0 | 3 // 1 | 1 // 2 | 5 // 3 | 7
+= Split the address
+Pages are 4 KB, so the last 12 bits are the **offset**. The rest is the page number. Address 8292 is page 2, offset 100.
+@ Address: 8292; Page size: 4096
+.cells va 30,20 90x36 page~2:violet offset~100:yellow
+.table pt 230,100 80,80 Page~table = Page | Frame // 0 | 3 // 1 | 1 // 2:violet | 5:violet // 3 | 7
+.link a va.0>pt.3 violet
+= Swap the page number for the frame
+Page 2 is in frame 5. The offset does not change. The real address is 5 × 4096 + 100 = 20580.
+@ Virtual: 8292; Physical: 20580
+.cells pa 440,280 90x36 frame~5:violet offset~100:yellow
+.link b pt.3>pa.0 violet
+! Only the page number is translated. The **offset stays the same**.
+= The cost
+The page table is in RAM. So one read becomes two: first the table, then the data.
+.clear
+@ Without TLB: 200 ns
+.box c 40,130 130x60 blue @cpu CPU
+.box p 260,40 150x60 yellow @memory Page table | in RAM
+.box r 470,220 140x60 green @memory Data | in RAM
+.send c>p yellow 100 ns
+.send p>r green 100 ns
+= TLB hit
+The **TLB** is a tiny, very fast cache of recent translations. On a hit, the page table is skipped.
+@ TLB hit: 110 ns; Without TLB: 200 ns
+.box t 240,215 150x60 green @cpu TLB | page 2 → 5
+.tone dim p
+.send c>t green 10 ns
+.send t>r green 100 ns
+= TLB miss
+On a miss, read the page table, save the entry in the TLB, then read the data. With an 80% hit rate the average is 0.8 × 110 + 0.2 × 210 = **130 ns**.
+@ Hit: 110 ns; Miss: 210 ns; Average: 130 ns
+.tone yellow p
+.tone red t
+.send c>t red miss 10
+.send c>p yellow 100
+.send p>r green 100
+! Average = hit × (TLB + memory) + miss × (TLB + 2 × memory).
+= Segmentation
+Here the program is cut by **meaning**, not size: code, stack, data. It fits how programs are built, but pieces of different sizes leave gaps again.
+.clear
+@
+.box s1 60,40 130x80 blue Code | 80 KB
+.box s2 60,140 130x50 green Data | 30 KB
+.box s3 60,210 130x100 violet Stack | 100 KB
+.table st 250,110 90,60,60 Segment~table = Segment | Base | Limit // 0:blue | 10 | 80 // 1:green | 200 | 30 // 2:violet | 95 | 100
+.link a s1>st.1 blue
+.link b s2>st.2 green
+.link c s3>st.3 violet
+! Paging: fixed size, internal fragmentation. Segmentation: varying size, external fragmentation.
+
+# Virtual memory and page replacement
+> Run a program that is bigger than RAM
+= Only some pages are in RAM
+The program has 5 pages but RAM has 3 free frames. The rest wait on disk until they are needed.
+.cells pr 40,60 60x46 Program = 1:green 2:green 3:green 4:dim 5:dim
+.col ram 440,60 130x50 RAM,~3~frames = page~1:green page~2:green page~3:green
+.box d 40,230 150x60 gray @disk Disk | pages 4, 5
+= Page fault
+The program touches page 4. It is not in RAM, so the MMU raises a **page fault** and the OS takes over.
+.cells pr 40,60 60x46 Program = 1:green 2:green 3:green 4:red 5:dim
+.box os 230,225 150x70 red Operating system
+.send pr.3>os red page fault
+= Load and retry
+The OS picks a frame, loads page 4 from disk, updates the page table and runs the same instruction again.
+.cells pr 40,60 60x46 Program = 1:dim 2:green 3:green 4:green 5:dim
+.col ram 440,60 130x50 RAM,~3~frames = page~4:yellow page~2:green page~3:green
+.send d>os yellow page 4
+.send os>ram.0 yellow page 4
+! A page fault is normal. A **segmentation fault** is an address the program must never touch.
+= Which page should leave? FIFO
+FIFO removes the oldest page. The string is 1 2 3 4 1 2 5. Pages 1 and 2 are removed just before they are needed again.
+.clear
+@ FIFO faults: 7
+.table f 70,60 80,60,60,60,60,60,60,60 FIFO = Page | 1 | 2 | 3 | 4 | 1 | 2 | 5 // Frame~1 | 1:red | 1 | 1 | 4:red | 4 | 4 | 5:red // Frame~2 | _ | 2:red | 2 | 2 | 1:red | 1 | 1 // Frame~3 | _ | _ | 3:red | 3 | 3 | 2:red | 2
+.txt k 320,190 gray red = page fault
+= Optimal: look into the future
+Remove the page that will not be used for the longest time. At step 4 that is page 3. It has the fewest faults, but no real system knows the future.
+@ FIFO faults: 7; Optimal faults: 5
+.table o 70,220 80,60,60,60,60,60,60,60 Optimal = Page | 1 | 2 | 3 | 4 | 1 | 2 | 5 // Frame~1 | 1:red | 1 | 1 | 1 | 1:green | 1 | 1 // Frame~2 | _ | 2:red | 2 | 2 | 2 | 2:green | 2 // Frame~3 | _ | _ | 3:red | 4:red | 4 | 4 | 5:red
+= LRU: use the past
+LRU removes the page not used for the longest time. It guesses the future from the past. Here pages 7, 0 and 1 are used, then 0 again, so 7 is the one to go.
+.clear
+@
+.cells a 210,60 70x46 Most~recent~first = 7:green _ _
+.cells b 210,140 70x46 Use~0,~then~1 = 1:green 0 7:red
+.cells c 210,220 70x46 Use~0~again:~it~moves~to~the~front = 0:green 1 7:red
+.txt t 510,243 red 7 leaves next
+! LRU cache in code = **hash map + doubly linked list**, O(1) for get and put.
+= Thrashing
+Too many processes share too little RAM. Every one keeps faulting, so all of them wait for the disk and **CPU use falls**.
+.clear
+@ Processes: 40
+.bar a 130,80 380x24 18 red CPU use: 18%
+.bar b 130,170 380x24 96 yellow Disk use: 96%
+.box f 190,250 260x50 green Fix: fewer processes or more RAM
+! CPU use is **low** during thrashing. Many notes say the opposite.
+
+# File systems
+> From a file name to the blocks on disk
+= A name points to an inode
+A directory is a small table of names and **inode** numbers. The inode holds the size, owner, rights and block addresses, but **not the name**.
+.table d 30,90 100,60 Directory = Name | Inode // a.txt:blue | 12 // b.txt | 31
+.box i 260,100 140x90 blue @file Inode 12 | links: 1
+.col b 510,70 100x44 Data~blocks = blk~7:green blk~9:green blk~20:green
+.link x d.1>i blue
+.link y i>b.0 green
+.link z i>b.1 green
+.link w i>b.2 green
+= Hard link
+A hard link is a second name for the **same inode**. Delete one name and the file is still there, because the link count is not zero.
+.table d 30,90 100,60 Directory = Name | Inode // a.txt:blue | 12 // b.txt:blue | 12
+.box i 260,100 140x90 blue @file Inode 12 | links: 2
+.link v d.2>i blue
+= Soft link
+A soft link is a small file that holds a **path**. Delete the target and the link points to nothing.
+.del d
+.box a 30,80 140x46 dim a.txt | deleted
+.box s 30,200 140x46 red shortcut | "a.txt"
+.box i 260,100 140x90 dim @file Inode 12 | links: 0
+.link q s>a red broken
+! **Hard link** = another name for the inode. **Soft link** = a note with a path.
+= Contiguous allocation
+All blocks sit together. Reading is fast and you can jump anywhere. Growing the file is hard, and gaps appear on disk.
+.clear
+.cells k 50,120 54x50 Contiguous:~start~2,~length~4 = 0 1 2:green 3:green 4:green 5:green 6:red 7 8 9
+= Linked allocation
+Each block points to the next one, so a file grows easily. To reach the last block you must read all the others.
+.clear
+.cells k 50,120 54x50 Linked:~1,~then~4,~then~8 = 0 1:green 2 3 4:green 5 6 7 8:green 9
+.box a 60,240 90x44 green blk 1
+.box b 270,240 90x44 green blk 4
+.box c 480,240 90x44 green blk 8
+.link x a>b green
+.link y b>c green
+= Indexed allocation
+One index block lists every data block. You can jump directly, and there are no gaps. Unix inodes work this way.
+.clear
+.col ix 90,60 100x44 Index~block = 1:yellow 4:yellow 8:yellow _:dim _:dim
+.box a 430,40 120x46 green blk 1
+.box b 430,130 120x46 green blk 4
+.box c 430,220 120x46 green blk 8
+.link x ix.0>a yellow
+.link y ix.1>b yellow
+.link z ix.2>c yellow
+! Large files need several levels: single, double and triple indirect blocks.
+
+# Disk scheduling
+> Move the disk head as little as possible
+= The problem
+The head is at 50. Requests are waiting at 82, 170, 43, 140, 24, 16 and 190. Moving the head is the slow part.
+@ Head: 50
+.table t 60,120 65,65,65,65,65,65,65,65 Tracks,~from~low~to~high = 16 | 24 | 43 | 50 | 82 | 140 | 170 | 190 // _ | _ | _ | head:green | _ | _ | _ | _
+= FCFS: in order of arrival
+The head runs back and forth across the disk. It is fair, but the total movement is 642 tracks.
+@ FCFS: 642
+.table t 60,120 65,65,65,65,65,65,65,65 Visit~order = 16 | 24 | 43 | 50 | 82 | 140 | 170 | 190 // 6 | 5 | 3 | head:green | 1 | 4 | 2 | 7
+= SSTF: nearest first
+Always go to the closest request. Movement falls to 208, but far requests can starve if close ones keep coming.
+@ FCFS: 642; SSTF: 208
+.table t 60,120 65,65,65,65,65,65,65,65 Visit~order = 16 | 24 | 43 | 50 | 82 | 140 | 170 | 190 // 3 | 2 | 1 | head:green | 4 | 5 | 6 | 7
+= SCAN: like a lift
+Go up to the end of the disk (199), serving requests on the way, then turn back.
+@ FCFS: 642; SSTF: 208; SCAN: 332
+.table t 60,120 65,65,65,65,65,65,65,65 Visit~order = 16 | 24 | 43 | 50 | 82 | 140 | 170 | 190 // 7 | 6 | 5 | head:green | 1 | 2 | 3 | 4
+= C-SCAN: one direction only
+Go up to the end, jump back to 0, then go up again. Waiting time is more even for everyone.
+@ FCFS: 642; SSTF: 208; SCAN: 332; C-SCAN: 391
+.table t 60,120 65,65,65,65,65,65,65,65 Visit~order = 16 | 24 | 43 | 50 | 82 | 140 | 170 | 190 // 5 | 6 | 7 | head:green | 1 | 2 | 3 | 4
+= LOOK: turn at the last request
+LOOK does the same as SCAN but turns at 190, not at 199. That saves the empty trip to the edge.
+.clear
+@
+.bar a 150,40 321x18 100 red FCFS: 642
+.bar b 150,96 196x18 100 yellow C-SCAN: 391
+.bar c 150,152 170x18 100 violet C-LOOK: 341
+.bar d 150,208 166x18 100 blue SCAN: 332
+.bar e 150,264 157x18 100 teal LOOK: 314
+.bar f 150,320 104x16 100 green SSTF: 208
+! SSDs have no moving head, so this order hardly matters for them.
+
+# Interrupts and I/O
+> How the CPU learns that a device is ready
+= Polling
+The CPU asks the device again and again: "are you ready?" It is simple, but the CPU does nothing useful meanwhile.
+.box c 60,130 160x70 red @cpu CPU | busy asking
+.box d 420,130 160x70 gray @disk Disk | working
+.send c>d red ready?
+.send d>c gray no
+.send c>d red ready?
+.send d>c gray no
+= Interrupt
+With an interrupt, the CPU starts the work and runs another process. The device **interrupts** it when the data is ready.
+.box c 60,130 160x70 green @cpu CPU | runs P2
+.box d 420,130 160x70 yellow @disk Disk | working
+.send c>d blue read
+.send d>c yellow interrupt
+= What the CPU does then
+It finishes the current instruction, saves its place, and looks up the handler in the **interrupt vector table**. After the handler ends, the old work continues.
+.clear
+.box a 20,130 130x60 blue P2 running
+.box s 180,130 120x60 gray Save state
+.box v 330,130 130x60 yellow Vector table | line 14 → disk
+.box h 490,130 130x60 green Disk handler
+.link x a>s gray
+.link y s>v gray
+.link z v>h gray
+.box r 180,250 280x50 blue Restore state, P2 continues
+.link w h>r blue
+= DMA: skip the CPU
+For large transfers, a **DMA controller** moves the data straight into RAM. The CPU gets one interrupt at the end, not one per byte.
+.clear
+.box c 240,30 160x60 green @cpu CPU | free for other work
+.box m 240,220 160x60 blue DMA controller
+.box d 30,220 140x60 yellow @disk Disk
+.box r 470,220 140x60 violet @memory RAM
+.send c>m green move 1 MB
+.send d>m yellow data
+.send m>r yellow data
+.send m>c blue done
+! Polling: CPU asks. Interrupt: device tells. DMA: device writes to memory by itself.
+= Interrupt or trap?
+A hardware **interrupt** comes from outside, at any time. A **trap** or exception comes from the running instruction itself, such as a system call or division by zero.
+.clear
+.box k 235,130 170x64 red Kernel
+.box h 40,40 170x60 yellow @disk Hardware interrupt | asynchronous
+.box t 40,230 170x60 blue System call (trap) | on purpose
+.box e 430,230 170x60 violet Exception | divide by zero
+.link a h>k yellow
+.link b t>k blue
+.link c e>k violet
+
+# Booting
+> From the power button to the login screen
+= Firmware wakes first
+RAM is empty when the power comes on. The CPU starts code stored on a chip on the motherboard: the **BIOS** or the newer **UEFI**.
+.box f 30,120 110x70 yellow @cpu Firmware | BIOS / UEFI
+= POST: check the hardware
+The **power-on self-test** checks the CPU, memory and keyboard. If something is wrong, you hear beeps or see an error.
+.box p 180,40 110x54 green @check CPU
+.box q 180,130 110x54 green @check RAM
+.box r 180,220 110x54 green @check Disk
+.link a f>p green
+.link b f>q green
+.link c f>r green
+= Find the bootloader
+The firmware finds a boot disk and loads a small program from it, such as **GRUB**.
+.clear
+.box f 30,130 100x64 gray Firmware
+.box b 170,130 110x64 yellow @disk Bootloader | GRUB
+.link a f>b yellow
+.send f>b yellow load
+= Load the kernel
+The bootloader copies the kernel into RAM and starts it. The kernel sets up memory, drivers and the root file system.
+.box k 320,130 100x64 red Kernel
+.link c b>k red
+.send b>k red load
+= Start the first process
+The kernel starts process **1** (`systemd` or `init`). It starts all services, and then you see the login screen.
+.box i 460,130 160x64 green systemd | process id 1
+.link d k>i green
+.box s 460,250 160x50 blue @user Services, login
+.link e i>s blue
+! Firmware → POST → bootloader → kernel → init. Say it in one breath, then add detail.
+
+# Virtual machines and containers
+> Two ways to run many apps safely on one server
+= One server, many apps
+Two apps need different library versions. Installed side by side, they clash.
+.box a 80,60 180x60 red App A | needs Python 3.8
+.box b 380,60 180x60 red App B | needs Python 3.12
+.box o 80,190 480x50 gray One operating system
+.box h 80,260 480x50 gray @server Hardware
+= Virtual machines
+A **hypervisor** gives each app a complete virtual computer. Each has its own **guest OS**, so isolation is strong. But each OS takes gigabytes and boots slowly.
+.box a 80,30 220x46 blue App A
+.box b 340,30 220x46 violet App B
+.box g1 80,86 220x60 blue Guest OS + kernel | about 2 GB
+.box g2 340,86 220x60 violet Guest OS + kernel | about 2 GB
+.box o 80,190 480x50 yellow Hypervisor
+= Containers
+Containers **share the host kernel**. Each one holds only the app and its libraries, so it is small and starts in about a second.
+.box g1 80,86 220x60 blue Libraries | about 100 MB
+.box g2 340,86 220x60 violet Libraries | about 100 MB
+.box o 80,190 480x50 green Host OS kernel + container engine
+! A VM virtualises the **hardware**. A container virtualises the **operating system**.
+= How isolation works
+Linux **namespaces** decide what a container can *see*. **Cgroups** decide how much CPU and memory it can *use*.
+.clear
+.box c 240,40 160x60 blue @box Container
+.box n 60,190 220x70 green Namespaces | own processes, network, files
+.box g 360,190 220x70 yellow Cgroups | CPU and memory limits
+.link a c>n green can see
+.link b c>g yellow can use
+= Which one?
+Use VMs when you need a different OS or strong isolation, such as different customers. Use containers to pack many services on one machine. Clouds often run containers **inside** VMs.
+.clear
+.table t 90,70 130,160,170 _ | VM | Container // Kernel | own | shared // Start | minutes | about~1~second // Size | gigabytes | megabytes // Isolation | stronger:green | weaker:yellow

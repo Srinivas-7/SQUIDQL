@@ -235,6 +235,46 @@ A: When fields are plain values or immutable objects, because sharing them canno
 Q: What does clone() do in Java?
 A: `Object.clone()` makes a shallow copy. For nested mutable objects you must copy them yourself. Many teams prefer a copy constructor.
 
+# Stack, heap and smart pointers
+| | Stack | Heap |
+| Holds | Local variables, function calls | Objects made with `new` |
+| Freed | Automatically at the end of the scope | By `delete` (C++) or the garbage collector (Java) |
+| Speed | Very fast | Slower |
+| Size | Small, a few MB | Large |
+| Typical error | Stack overflow from deep recursion | Memory leak, out of memory |
+
+In Java, local variables and references are on the stack, and all objects are on the heap.
+
+## Three memory bugs in C++
+- **Leak**: nobody calls `delete`, and the memory is lost until the program ends.
+- **Dangling pointer**: the pointer still holds the address of freed memory.
+- **Double delete**: two pointers free the same memory.
+
+## Smart pointers
+| Pointer | Owners | Use |
+| `unique_ptr` | One; can be moved, not copied | The default choice |
+| `shared_ptr` | Many, with a counter | When several parts really share an object |
+| `weak_ptr` | None; only looks | To break cycles between shared pointers |
+
+```cpp
+auto car = make_unique<Car>();        // freed at the end of the scope
+auto other = move(car);               // car is now empty, other owns it
+
+shared_ptr<Car> a = make_shared<Car>();
+shared_ptr<Car> b = a;                // counter is 2
+```
+
+**RAII**: tie a resource to the life of an object. The constructor takes it and the destructor gives it back, even when an exception is thrown. Smart pointers, `lock_guard` and file streams all work this way.
+
+! Say "I use `unique_ptr` by default, and `shared_ptr` only when ownership is really shared". It shows judgement, not just definitions.
+
+Q: Can Java have a memory leak?
+A: Yes. The garbage collector frees only what nothing can reach. A static list that keeps growing, or a listener that is never removed, keeps objects reachable forever.
+Q: What is the difference between a pointer and a reference in C++?
+A: A pointer can be null and can point to something else later. A reference must be set when it is created, cannot be changed to another object, and should never be null.
+Q: What does std::move do?
+A: By itself it moves nothing. It marks an object as one whose contents may be taken, so the move constructor can take over its memory and not copy it.
+
 # Inheritance
 A child class takes the fields and methods of a parent class, and can add or change behaviour. Use it for an **is-a** relationship: a Car is a Vehicle.
 
@@ -471,6 +511,87 @@ Q: Why is main static in Java?
 A: So the JVM can call it without first creating an object of the class.
 Q: What is the difference between final, finally and finalize?
 A: `final` stops change (variable, method or class). `finally` is a block that runs after try/catch. `finalize` was a cleanup hook before garbage collection and is deprecated.
+
+# Exception handling
+An exception separates the normal path from the error path. Code that finds a problem **throws**, and code that knows what to do **catches**.
+
+## What happens
+1. `throw` stops the normal code.
+2. The runtime checks each caller for a matching `catch`. This is **stack unwinding**.
+3. In C++, destructors of local objects run on the way.
+4. The first matching `catch` runs. If there is none, the program ends.
+
+```java
+try (FileReader r = new FileReader("a.txt")) {   // closed automatically
+    read(r);
+} catch (FileNotFoundException e) {              // specific first
+    showMessage("No such file");
+} catch (IOException e) {                        // general later
+    log(e);
+} finally {
+    System.out.println("always runs");
+}
+```
+
+## Kinds in Java
+| Kind | Example | Must handle? |
+| Checked | IOException, SQLException | Yes, or declare with `throws` |
+| Unchecked | NullPointerException, IllegalArgumentException | No; usually a bug |
+| Error | OutOfMemoryError, StackOverflowError | Do not try to |
+
+| `throw` | `throws` |
+| Throws one exception now | Declares what a method may throw |
+| Inside the body | In the method signature |
+
+In C++, throw by value and catch by `const` reference, so the object is not sliced. A destructor should never throw.
+
+! Never leave a `catch` block empty. Either handle it, add detail and throw again, or let it pass.
+
+Q: When does finally not run?
+A: When the JVM stops first, for example after `System.exit()` or a crash, or when the thread never leaves the try block.
+Q: What happens if both try and finally return a value?
+A: The one in `finally` wins and hides the other, even an exception. That is why you should not return from finally.
+Q: Checked or unchecked for your own exception?
+A: Checked if the caller can really do something about it, unchecked if it is a mistake in the code. Many modern frameworks use unchecked only.
+
+# Comparing objects: equals() and hashCode()
+In Java, `==` on objects compares **references**: is it the same object? `equals()` compares **meaning**, if the class overrides it.
+
+```java
+class Student {
+    final int roll;
+    Student(int roll) { this.roll = roll; }
+
+    @Override public boolean equals(Object o) {
+        return o instanceof Student s && s.roll == roll;
+    }
+    @Override public int hashCode() { return Integer.hashCode(roll); }
+}
+```
+
+## The contract
+- Equal objects must have the **same** hash code.
+- Objects with the same hash code may be different. That is a collision.
+- `equals` must be reflexive, symmetric, transitive and consistent, and `x.equals(null)` is false.
+
+## How a HashMap uses them
+1. `hashCode()` chooses the bucket.
+2. `equals()` finds the right key inside the bucket.
+3. If a bucket gets long (8 or more, in a large enough table), Java 8+ turns it into a tree, so the worst case is O(log n).
+
+| | Comparable | Comparator |
+| Method | `compareTo(o)` | `compare(a, b)` |
+| Where | Inside the class | Outside it |
+| Orders | One, the natural order | As many as you like |
+
+! Always override both, and use the same fields in both. A key whose fields change after it was put in a map can no longer be found.
+
+Q: Why does "hi" == "hi" give true in Java?
+A: Literals are kept once in the string pool, so both names refer to the same object. `new String("hi")` makes a new one, so `==` gives false. Use `equals()`.
+Q: Why is String immutable?
+A: So it can be shared in the pool, used safely by many threads, keep its hash code, and not be changed after a security check.
+Q: What if hashCode always returns 1?
+A: It is still correct, but every key lands in one bucket, so the map becomes slow.
 
 # SOLID and design patterns
 Interviewers often move from the four pillars to design.

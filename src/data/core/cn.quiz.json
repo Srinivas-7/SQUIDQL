@@ -362,5 +362,77 @@
    "Data encryption"
   ],
   "answer": 2
+ },
+ {
+  "section": "Computer networks",
+  "q": "Which order is correct when you open an HTTPS page for the first time?",
+  "options": [
+   "TCP, DNS, TLS, HTTP",
+   "DNS, TLS, TCP, HTTP",
+   "DNS, TCP, TLS, HTTP",
+   "DNS, TCP, HTTP, TLS"
+  ],
+  "answer": 2,
+  "why": "You need the address first, then a connection, then encryption."
+ },
+ {
+  "section": "Computer networks",
+  "q": "A reverse proxy stands in front of the...",
+  "options": [
+   "clients",
+   "servers",
+   "DNS root",
+   "database only"
+  ],
+  "answer": 1,
+  "why": "A forward proxy stands in front of the clients."
+ },
+ {
+  "section": "Computer networks",
+  "q": "Some requests take much longer than others. Which balancing method fits best?",
+  "options": [
+   "Round robin",
+   "Least connections",
+   "Random",
+   "IP hash"
+  ],
+  "answer": 1,
+  "why": "It sends new work to the server with the least open work."
+ },
+ {
+  "section": "Computer networks",
+  "q": "Only the server needs to send updates, such as live scores. What is the simplest good fit?",
+  "options": [
+   "Short polling every 100 ms",
+   "WebSocket",
+   "Server-sent events",
+   "FTP"
+  ],
+  "answer": 2,
+  "why": "SSE is one-way over plain HTTP and reconnects by itself."
+ },
+ {
+  "section": "Computer networks",
+  "q": "Which key creates a digital signature?",
+  "options": [
+   "The sender's private key",
+   "The sender's public key",
+   "The receiver's public key",
+   "A shared key"
+  ],
+  "answer": 0,
+  "why": "Anyone can then check it with the sender's public key."
+ },
+ {
+  "section": "Computer networks",
+  "q": "Who enforces CORS?",
+  "options": [
+   "The router",
+   "The browser",
+   "The DNS server",
+   "The database"
+  ],
+  "answer": 1,
+  "why": "Tools such as curl ignore it, so your API still needs authentication."
  }
 ]
