@@ -1,9 +1,9 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
-import { Check, ChevronDown, ExternalLink, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Clock, ExternalLink, ListOrdered, Sparkles } from 'lucide-react';
 import { DSA_PATTERNS, DSA_SLUGS, DSA_WEEKS, type DsaPattern } from '../../data/dsa';
 import { isStudied } from '../../services/storage';
-import type { Difficulty, UserProgress } from '../../types';
+import type { UserProgress } from '../../types';
+import { Checklist, CourseNav, ProblemFilter, Timeline, type DifficultyFilter } from '../common/CourseNav';
 
 // Loaded when a problem is opened: it brings the code editor and all test cases.
 const DsaWorkspace = lazy(() => import('./DsaWorkspace').then((m) => ({ default: m.DsaWorkspace })));
@@ -22,65 +22,35 @@ const slugFromPath = () => {
   return slug && DSA_SLUGS.includes(slug) ? slug : null;
 };
 
-const Hint: React.FC<{ label: string; children: string }> = ({ label, children }) => (
-  <div>
-    <dt className="nb-label">{label}</dt>
-    <dd className="text-sm leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>{children}</dd>
-  </div>
-);
-
 export const DsaView: React.FC<DsaViewProps> = ({ progress, onToggle, onMark }) => {
   const isDone = (slug: string) => isStudied(progress, keyOf(slug));
   const doneIn = (p: DsaPattern) => p.problems.filter((x) => isDone(x.slug)).length;
+  const complete = (p: DsaPattern) => doneIn(p) === p.problems.length;
 
   const [active, setActive] = useState(slugFromPath);
+  // Start with the pattern of the open problem, or the first unfinished one.
+  const [selected, setSelected] = useState(() => (DSA_PATTERNS.find((p) => p.problems.some((x) => x.slug === active)) ?? DSA_PATTERNS.find((p) => !complete(p)) ?? DSA_PATTERNS[0]).id);
+  const [query, setQuery] = useState('');
+  const [difficulty, setDifficulty] = useState<DifficultyFilter>('All');
+
   useEffect(() => {
     const onPopState = () => setActive(slugFromPath());
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
-  const openProblem = (slug: string | null) => {
+  const openProblem = (slug: string | null, patternId?: string) => {
     window.history.pushState({}, '', slug ? `/dsa/${slug}` : '/dsa');
     setActive(slug);
+    if (patternId) setSelected(patternId);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
-
-  const [tab, setTab] = useState<'problems' | 'plan'>('problems');
-  const [query, setQuery] = useState('');
-  const [difficulty, setDifficulty] = useState<'All' | Difficulty>('All');
-  // Start with the first unfinished pattern open.
-  const [open, setOpen] = useState<string[]>(() => {
-    const next = DSA_PATTERNS.find((p) => doneIn(p) < p.problems.length);
-    return next ? [next.id] : [];
-  });
+  const openPattern = (id: string) => {
+    setSelected(id);
+    setQuery('');
+    setDifficulty('All');
+  };
 
   const total = DSA_SLUGS.length;
-  const solved = DSA_SLUGS.filter(isDone).length;
-  const pct = Math.round((solved / total) * 100);
-
-  const q = query.trim().toLowerCase();
-  const filtering = q !== '' || difficulty !== 'All';
-  const shown = DSA_PATTERNS.map((pattern) => ({
-    pattern,
-    problems: pattern.problems.filter(
-      (x) =>
-        (difficulty === 'All' || x.difficulty === difficulty) &&
-        (x.title.toLowerCase().includes(q) || pattern.name.toLowerCase().includes(q))
-    ),
-  })).filter((x) => x.problems.length > 0);
-
-  const toggleOpen = (id: string) => setOpen((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
-
-  const goToPattern = (id: string) => {
-    // Render the list first, so the pattern exists before we scroll to it.
-    flushSync(() => {
-      setTab('problems');
-      setQuery('');
-      setDifficulty('All');
-      setOpen([id]);
-    });
-    document.getElementById(`dsa-${id}`)?.scrollIntoView({ behavior: 'instant' });
-  };
 
   if (active) {
     const pattern = DSA_PATTERNS.find((p) => p.problems.some((x) => x.slug === active))!;
@@ -96,7 +66,7 @@ export const DsaView: React.FC<DsaViewProps> = ({ progress, onToggle, onMark }) 
           total={total}
           solved={isDone(active)}
           onSolved={() => onMark(keyOf(active), true)}
-          onBack={() => openProblem(null)}
+          onBack={() => openProblem(null, pattern.id)}
           onPrev={step(at - 1)}
           onNext={step(at + 1)}
         />
@@ -104,149 +74,116 @@ export const DsaView: React.FC<DsaViewProps> = ({ progress, onToggle, onMark }) 
     );
   }
 
+  const at = DSA_PATTERNS.findIndex((p) => p.id === selected);
+  const pattern = DSA_PATTERNS[at];
+  const next = DSA_PATTERNS[at + 1];
+  const week = DSA_WEEKS.findIndex((w) => w.week === pattern.week);
+  const ofWeek = (w: number) => DSA_PATTERNS.filter((p) => p.week === w);
+
+  const q = query.trim().toLowerCase();
+  const filtering = q !== '' || difficulty !== 'All';
+  const shown = (filtering ? DSA_PATTERNS : [pattern])
+    .map((p) => ({
+      p,
+      problems: p.problems.filter((x) => (difficulty === 'All' || x.difficulty === difficulty) && (x.title.toLowerCase().includes(q) || p.name.toLowerCase().includes(q))),
+    }))
+    .filter((x) => x.problems.length > 0);
+
   return (
-    <div className="flex-1 py-8 sm:py-12 nb-page">
-      <div className="max-w-4xl mx-auto px-5 sm:px-8 space-y-7">
-        <section className="nb-card overflow-hidden">
-          <div className="nb-head">
-            <span>Pattern-wise roadmap</span>
-            <span className="text-xs">
-              {solved} / {total} solved
-            </span>
-          </div>
-          <div className="p-5 sm:p-6 space-y-4">
-            <h1 className="font-display text-2xl sm:text-[32px] leading-tight nb-text">DSA sheet</h1>
-            <p className="text-base font-medium max-w-xl nb-muted">
-              Learn to spot the pattern, then solve its problems here in the code editor or on LeetCode.
-            </p>
-            <div className="nb-progress">
-              <span style={{ width: `${pct}%` }} />
-            </div>
-          </div>
-        </section>
+    <div className="cs">
+      <CourseNav
+        title="DSA sheet"
+        count={`${total} problems`}
+        groups={DSA_PATTERNS.map((p) => ({ id: p.id, name: p.name, hint: p.spot, done: doneIn(p), total: p.problems.length, items: p.problems.map((x) => ({ key: x.slug, title: x.title, done: isDone(x.slug) })) }))}
+        group={selected}
+        done={DSA_SLUGS.filter(isDone).length}
+        total={total}
+        onGroup={openPattern}
+        onItem={openProblem}
+      />
 
-        <div role="tablist" aria-label="DSA" className="flex items-center gap-2">
-          <button role="tab" aria-selected={tab === 'problems'} onClick={() => setTab('problems')} className="nb-tab">
-            Problems
-          </button>
-          <button role="tab" aria-selected={tab === 'plan'} onClick={() => setTab('plan')} className="nb-tab">
-            Study plan
-          </button>
-        </div>
+      <div className="cs-main">
+        <select className="nb-input cs-select" aria-label="Pattern" value={selected} onChange={(e) => openPattern(e.target.value)}>
+          {DSA_PATTERNS.map((p, n) => <option key={p.id} value={p.id}>{n + 1}. {p.name}</option>)}
+        </select>
 
-        {tab === 'plan' ? (
-          <div className="space-y-4">
-            <p className="text-sm nb-muted">
-              Ten weeks at three to four problems a day. Try each problem for 30 minutes before you look for help, and repeat the ones you missed at the weekend.
+        <header className="cs-head">
+          <p className="cs-crumbs">DSA sheet <i>/</i> Pattern {at + 1} of {DSA_PATTERNS.length}</p>
+          <div className="cs-title">
+            <h1>{pattern.name}</h1>
+            <p className="cs-chips">
+              <span className="cs-chip vz-yellow"><Clock size={14} aria-hidden="true" /> {pattern.cost}</span>
+              <span className="cs-chip vz-violet"><ListOrdered size={14} aria-hidden="true" /> {pattern.problems.length} problems</span>
             </p>
-            {DSA_WEEKS.map(({ week, core }) => (
-              <section key={week} className="nb-card overflow-hidden">
-                <div className="nb-head">
-                  <span>Week {week}</span>
-                  <span className="text-xs nb-muted text-right">{core}</span>
-                </div>
-                {DSA_PATTERNS.filter((p) => p.week === week).map((p) => {
-                  const done = doneIn(p);
-                  const complete = done === p.problems.length;
-                  return (
-                    <button key={p.id} onClick={() => goToPattern(p.id)} className="nb-row w-full text-left">
-                      <span className="flex items-center gap-3 min-w-0">
-                        <span className={`nb-check ${complete ? 'nb-check-on' : ''}`}>{complete && <Check className="w-3.5 h-3.5 stroke-[3]" />}</span>
-                        <span className="text-sm font-medium">{p.name}</span>
-                      </span>
-                      <span className="text-xs nb-muted shrink-0">
-                        {done} / {p.problems.length}
-                      </span>
-                    </button>
-                  );
-                })}
-              </section>
-            ))}
           </div>
-        ) : (
-          <>
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-              <div className="relative flex-1 max-w-sm">
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 z-10 nb-muted" />
-                <input
-                  type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search problems or patterns…"
-                  className="nb-input !pl-10"
-                  aria-label="Search problems or patterns"
-                />
-              </div>
-              <div role="group" aria-label="Difficulty" className="flex items-center gap-2 self-start sm:self-auto">
-                {(['All', 'Easy', 'Medium', 'Hard'] as const).map((d) => (
-                  <button key={d} aria-pressed={difficulty === d} onClick={() => setDifficulty(d)} className="nb-tab">
-                    {d}
-                  </button>
+          <div className="cs-under"><p>Learn to spot the pattern, then solve its problems here or on LeetCode.</p></div>
+        </header>
+
+        <div className="cs-lesson">
+          <div className="cs-visual">
+            <section className="cs-list" aria-label="Problems">
+              <ProblemFilter query={query} difficulty={difficulty} placeholder="Search all problems or patterns…" onQuery={setQuery} onDifficulty={setDifficulty} />
+              <div className="cs-rows">
+                {shown.length === 0 && <p className="cs-empty">No problems match your search.</p>}
+                {shown.map(({ p, problems }) => (
+                  <React.Fragment key={p.id}>
+                    {filtering && <h2>{p.name}</h2>}
+                    {problems.map((x) => {
+                      const done = isDone(x.slug);
+                      return (
+                        <div key={x.slug} className="nb-row !cursor-default">
+                          <button role="checkbox" aria-checked={done} aria-label={`${x.title} solved`} onClick={() => onToggle(keyOf(x.slug))} className={`nb-check ${done ? 'nb-check-on' : ''}`}>
+                            {done && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                          </button>
+                          <button onClick={() => openProblem(x.slug, p.id)} className="flex-1 min-w-0 text-left text-sm font-medium hover:underline underline-offset-4">{x.title}</button>
+                          <a href={`https://leetcode.com/problems/${x.slug}/`} target="_blank" rel="noopener noreferrer" aria-label={`${x.title} on LeetCode`} className="flex items-center gap-1.5 shrink-0 text-xs font-medium nb-muted hover:underline underline-offset-4">
+                            <span className="hidden sm:inline">LeetCode</span><ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                          <span className={`nb-diff nb-diff-${x.difficulty.toLowerCase()} min-w-[64px] justify-center shrink-0`}>{x.difficulty}</span>
+                        </div>
+                      );
+                    })}
+                  </React.Fragment>
                 ))}
               </div>
-            </div>
+            </section>
+            <Timeline
+              title="Ten-week study plan"
+              note={`Week ${pattern.week} of ${DSA_WEEKS.length}`}
+              steps={DSA_WEEKS.map((w) => ({ label: ofWeek(w.week).map((p) => p.name.split(/[,:&(]/)[0].trim()).join(', '), past: ofWeek(w.week).every(complete) }))}
+              current={week}
+              onPick={(n) => openPattern(ofWeek(DSA_WEEKS[n].week)[0].id)}
+            />
+          </div>
 
-            <div className="space-y-4">
-              {shown.length === 0 && <div className="nb-card p-8 text-center text-sm font-medium nb-muted">No problems match your search.</div>}
-              {shown.map(({ pattern, problems }) => {
-                const isOpen = filtering || open.includes(pattern.id);
-                return (
-                  <section key={pattern.id} id={`dsa-${pattern.id}`} className="nb-card overflow-hidden" style={{ scrollMarginTop: 'var(--nav-space)' }}>
-                    <button className="nb-head w-full text-left" aria-expanded={isOpen} disabled={filtering} onClick={() => toggleOpen(pattern.id)}>
-                      <span>{pattern.name}</span>
-                      <span className="flex items-center gap-3 shrink-0 text-xs nb-muted">
-                        {doneIn(pattern)} / {pattern.problems.length}
-                        {!filtering && <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />}
-                      </span>
-                    </button>
-                    {isOpen && (
-                      <>
-                        {!filtering && (
-                          <dl className="grid sm:grid-cols-2 gap-x-8 gap-y-4 p-5" style={{ borderBottom: '1px solid var(--color-stroke-light)' }}>
-                            <Hint label="When to use it">{pattern.spot}</Hint>
-                            <Hint label="Approach">{pattern.approach}</Hint>
-                            <Hint label="Interview tip">{pattern.watch}</Hint>
-                            <Hint label="Typical cost">{pattern.cost}</Hint>
-                          </dl>
-                        )}
-                        {problems.map((x) => {
-                          const done = isDone(x.slug);
-                          return (
-                            <div key={x.slug} className="nb-row !cursor-default">
-                              <button
-                                role="checkbox"
-                                aria-checked={done}
-                                aria-label={`${x.title} solved`}
-                                onClick={() => onToggle(keyOf(x.slug))}
-                                className={`nb-check ${done ? 'nb-check-on' : ''}`}
-                              >
-                                {done && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                              </button>
-                              <button onClick={() => openProblem(x.slug)} className="flex-1 min-w-0 text-left text-sm font-medium truncate hover:underline underline-offset-4">
-                                {x.title}
-                              </button>
-                              <a
-                                href={`https://leetcode.com/problems/${x.slug}/`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={`${x.title} on LeetCode`}
-                                className="flex items-center gap-1.5 shrink-0 text-xs font-medium nb-muted hover:underline underline-offset-4"
-                              >
-                                <span className="hidden sm:inline">LeetCode</span>
-                                <ExternalLink className="w-3.5 h-3.5" />
-                              </a>
-                              <span className={`nb-diff nb-diff-${x.difficulty.toLowerCase()} min-w-[64px] justify-center shrink-0`}>{x.difficulty}</span>
-                            </div>
-                          );
-                        })}
-                      </>
-                    )}
-                  </section>
-                );
+          <aside className="cs-side">
+            <section className="cs-panel cs-explain">
+              <header><span>Pattern {at + 1} / {DSA_PATTERNS.length}</span><b className="cs-chip vz-blue">Week {pattern.week}</b></header>
+              <div className="cs-explain-text" key={pattern.id}>
+                <h2>When to use it</h2>
+                <p>{pattern.spot}</p>
+                <h2>Approach</h2>
+                <p>{pattern.approach}</p>
+                <div className="cs-key"><Sparkles size={18} aria-hidden="true" /><p><b>Interview tip</b>{pattern.watch}</p></div>
+                <h2>This week</h2>
+                <p>Solve three to four problems a day. Try each one for 30 minutes before you look for help, and repeat the ones you missed at the weekend.</p>
+                <p>Core subjects this week: {DSA_WEEKS[week].core}</p>
+              </div>
+              <div className="cs-move">
+                <button className="cs-raised" disabled={at === 0} onClick={() => openPattern(DSA_PATTERNS[at - 1].id)}><ArrowLeft size={16} /> Back</button>
+                {next && <button className="cs-raised cs-go" onClick={() => openPattern(next.id)}><span>Next: {next.name}</span><ArrowRight size={16} /></button>}
+              </div>
+            </section>
+            <Checklist
+              title="Your progress"
+              items={(['Easy', 'Medium', 'Hard'] as const).flatMap((d) => {
+                const all = pattern.problems.filter((x) => x.difficulty === d);
+                const solved = all.filter((x) => isDone(x.slug)).length;
+                return all.length ? [{ text: `${d}: ${solved} of ${all.length} solved`, done: solved === all.length }] : [];
               })}
-            </div>
-          </>
-        )}
+            />
+          </aside>
+        </div>
       </div>
     </div>
   );

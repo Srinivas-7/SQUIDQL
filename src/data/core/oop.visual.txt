@@ -2,6 +2,8 @@
 > From one blueprint to many objects
 = Loose data and functions
 In procedural code, data lies in the open and any function can change it. When something is wrong, every function is a suspect.
+The two red blocks, `balance` and `owner`, are plain variables. The three gray blocks are ordinary functions. Each red arrow is a function reading or changing a variable. Follow the arrows: `printBill()` and `sendMail()` both reach the balance, although printing a bill or sending a mail has no reason to change money.
+Now suppose the balance is wrong one morning. Nothing in the program says who may change it, so you must read every function that can reach it. With three functions that is easy. With three hundred it is a week of work. This is the problem object-oriented programming was created to solve.
 .box d1 60,60 140x50 red balance
 .box d2 60,200 140x50 red owner
 .box f1 420,30 160x50 gray deposit()
@@ -14,6 +16,8 @@ In procedural code, data lies in the open and any function can change it. When s
 .link e f3>d1 red
 = Put them together
 A **class** keeps the data and the functions that work on it in one unit.
+The green platform is the class `Account`. The two blue blocks standing on it are its data, called **fields** or attributes. The green block is a function that belongs to it, called a **method**. They now live on the same platform, and there are no arrows coming in from outside.
+Grouping them gives two benefits. A reader finds everything about an account in one place. And the class can later control who touches its data, because the only code that should change `balance` sits right next to it. This is still only a description. No real account exists yet.
 .clear
 .zone z 210,40 220x250 green class Account
 .box d1 240,80 160x44 blue balance
@@ -21,6 +25,8 @@ A **class** keeps the data and the functions that work on it in one unit.
 .box f1 240,200 160x44 green deposit()
 = The class is a blueprint
 `new` builds an **object** from it. The class exists once. You can make as many objects as you like.
+The green block is the class `Car`. It says that every car has a `color` and can `drive()`. The three green messages marked `new` each travel to a different block: objects `a`, `b` and `c`. Every `new` reserves memory, runs the constructor, and gives you back one finished object.
+Notice that the three objects have different colours, while the class itself has none. The class only says that a colour exists. Think of a house plan: you cannot live in the plan, but you can build many houses from it and paint each one differently. Another word for an object is an **instance** of the class.
 .clear
 .box c 40,120 160x80 green class Car | color, drive()
 .box o1 420,30 170x64 red object a | color = red
@@ -31,11 +37,15 @@ A **class** keeps the data and the functions that work on it in one unit.
 .send c>o3 green new
 = Each object has its own data
 Paint `a` green. `b` and `c` do not change, because each object has its own `color`. The code of `drive()` is shared.
+Only object `a` turned green in the picture. `b` is still blue and `c` is still yellow, because the value of `color` is stored inside each object. If the three objects shared the field, painting one would paint them all.
+The message `drive()` shows the other half. The code of a method exists only once, in the class. When you write `a.drive()`, that single copy runs and is told to work on `a`. So ten thousand cars need ten thousand colours in memory, but only one copy of `drive()`.
 .box o1 420,30 170x64 green object a | color = green
 .send c>o1 green drive()
 ! Class = definition, one. Object = instance with its own values, many.
 = The four pillars
 Everything else in OOP builds on these four ideas.
+The blue block is **encapsulation**: keep data private and let methods guard it. The violet block is **abstraction**: show what something does and hide how. They sound alike, but the first protects data and the second hides complexity.
+The green block is **inheritance**: a new class starts with everything an existing class has. The yellow block is **polymorphism**: the same call does the right thing for each kind of object. In an interview, name all four and give one small example of each from the same project, such as an `Account` class. The next lessons take them one by one.
 .clear
 .box a 40,50 265x90 blue @lock Encapsulation | protect the data
 .box b 335,50 265x90 violet @box Abstraction | hide how it works
@@ -46,28 +56,38 @@ Everything else in OOP builds on these four ideas.
 > Who is allowed to touch this field?
 = private: only the class
 The narrowest circle. Only code inside the same class can use it.
+The yellow block with the lock is a field called `engineNo`. The card lists four kinds of code that might want to use it, from the closest at the top to the farthest at the bottom. Green means allowed and red means the compiler refuses. Only the top row is green, so only one arrow reaches the field.
+Even a subclass is red here. A child object does contain the private field in memory, but the child's own code cannot name it. It must use a public or protected method of the parent. This is why `private` is the safest start: you can rename or remove the field and be certain that no other class breaks.
 .box f 30,130 130x64 yellow @lock engineNo
 .col w 400,60 200x50 Who~asks = Same~class:green Same~package:red Subclass~elsewhere:red Anyone~else:red
 .link a w.0>f green
 .txt t 250,280 gray private
 = default: the package
 In Java, no keyword means the whole **package** may use it. C++ has no packages.
+The second row, "Same package", has turned green and a second arrow has appeared. A package is a folder of related classes. Java assumes that classes in one folder are written by the same team, so it lets them share.
+The two lower rows are still red. A subclass in another package gets nothing, which surprises many people. Remember that this level has no keyword of its own: if you forget to write a modifier in Java, this is what you get. In C++ the default is different: members of a `class` are private, and members of a `struct` are public.
 .col w 400,60 200x50 Who~asks = Same~class:green Same~package:green Subclass~elsewhere:red Anyone~else:red
 .link b w.1>f green
 .txt t 250,280 gray default (no keyword)
 = protected: subclasses too
 Subclasses in other packages can now use it as well. In Java, protected **includes** the package.
+A third row is green now: subclasses, even when they live in another package. Use this level for things a child class needs in order to do its work, but which ordinary code should not see.
+The interview trap is in the second row. In Java, `protected` is **wider** than the default level, because it allows the whole package and also the subclasses. In C++ there are no packages, so `protected` means the class, its children and its friends only. Say which language you are talking about before you answer.
 .col w 400,60 200x50 Who~asks = Same~class:green Same~package:green Subclass~elsewhere:green Anyone~else:red
 .link c w.2>f green
 .txt t 250,280 gray protected
 = public: everyone
 No limit. Good for methods people should call, bad for fields.
+All four rows are green and four arrows reach the field. Any code in the program can use it, so you can no longer know who does.
+For a method, that is the purpose: a public method is a service the class offers. For a field, it is a problem. Any code could set `engineNo` to an empty text, and you cannot add a check later without changing every place that uses it. A common rule is: fields private, helper methods private, and only the few methods that others really need public. Constants, such as `static final` values, are the usual exception.
 .col w 400,60 200x50 Who~asks = Same~class:green Same~package:green Subclass~elsewhere:green Anyone~else:green
 .link d w.3>f green
 .txt t 250,280 gray public
 ! Start with `private`, and open up only when something needs it.
 = friend (C++)
 Car names Mechanic as a friend, so Mechanic can read its private data. It does not work the other way, and Mechanic's children get nothing.
+Three classes are shown. Car is yellow and holds a private `engineNo`. The green arrow from Mechanic says "allowed", because Car has written `friend class Mechanic;` inside itself. The red arrow from MechanicJr says "blocked", although MechanicJr inherits from Mechanic.
+The picture shows the three limits of friendship. Car must **give** it, so Mechanic cannot declare itself a friend. It is not mutual: Car cannot read Mechanic's private data. And it is not inherited, as MechanicJr shows. A typical use is `operator<<`, which must stand outside the class but still needs to print private fields. Use it rarely, because each friend is one more piece of code that depends on the inside of the class.
 .clear
 .box c 40,110 170x70 yellow @lock Car | private engineNo
 .box m 430,50 170x64 green Mechanic | friend
@@ -80,22 +100,30 @@ Car names Mechanic as a friend, so Mechanic can read its private data. It does n
 > One guarded door to the data
 = Open field
 `balance` is public. Any code can set it to -500, and nothing stops it.
+The block called "Any code" stands for every other part of the program: a screen, a report, or a test that someone wrote quickly. The red message `-500` travels straight to the field, and the field accepts it. No method runs on the way, so there is no moment at which the value could be checked.
+The result is an account with a balance of minus 500, which the bank never allowed. The worse part comes later. When you find the wrong number, the program cannot tell you who wrote it, because a public field leaves no trace. Any one of a hundred lines could be guilty.
 .box o 40,130 160x60 red Any code
 .box b 420,130 170x60 red balance = -500
 .send o>b red -500
 = Close it
 Make the field `private`. Direct access is now a compile error.
+The balance now stands on a green platform with a lock. The platform is the `Account` class, and its edge is the wall that outside code cannot cross. The red message is still sent, but it stops at the edge of the class instead of reaching the field.
+It never even runs. The compiler reports an error while you are still writing the code, which is the cheapest moment to find a mistake. But there is now a new problem: nobody can change the balance at all, not even for a good reason. A wall needs a door.
 .zone z 380,70 240x200 green Account
 .box b 415,190 170x54 green @lock balance = 1000
 .send o>z red -500
 = One door with a guard
 Changes go through a method. It checks the rule first, so a bad value never gets in.
+The yellow block `withdraw(x)` with the shield is that door. It stands on the platform because it is a member of the class, so it is allowed to touch the private balance. Outside code sends a request for 5000. The method compares it with the balance of 1000, sees that `x ≤ balance` is false, and sends back "refused".
+Look at the balance: it is still 1000. The bad value never reached it. The caller does not need to know the rule, and cannot forget to apply it, because there is no other way in.
 .box o 40,130 160x60 blue Any code
 .box m 415,105 170x54 yellow @shield withdraw(x) | x ≤ balance?
 .send o>m red 5000
 .send m>o red refused
 = A valid change passes
 The rule lives in **one place**. If it changes tomorrow, you edit one method.
+This time the request is 300. The first message goes from the outside to `withdraw`. The check passes, so a second message goes from the method to the field, and the balance falls from 1000 to 700. Outside code still never touches the field. The method does it on its behalf.
+The real benefit appears when the rules change. Suppose the bank now allows an overdraft of 500, or wants every withdrawal written to a log. You edit `withdraw` and nothing else, and all the code that calls it follows the new rule at once.
 .box b 415,190 170x54 green @lock balance = 700
 .send o>m green 300
 .send m>b green -300
@@ -105,15 +133,21 @@ The rule lives in **one place**. If it changes tomorrow, you edit one method.
 > The life of an object, from first to last line
 = Memory first
 `new Student("Asha")` first takes memory. The fields have no useful value yet.
+The blue block is the line of code `new Student("Asha")`. The arrow marked "1. memory" points to the new object, drawn as a small table of its fields. The question marks say that the space exists, but no useful value has been written into it.
+What the question marks hold depends on the language. Java clears new memory, so the fields would be `null` and `0`. In C++ a simple field such as an `int` can hold whatever was in that memory before, called a garbage value. Either way the object is not ready to be used, so the language does not let you have it yet.
 .box n 30,130 170x60 blue new Student("Asha")
 .table o 380,90 90,130 object = field | value // name | ? // marks | ?
 .link a n>o blue 1. memory
 = Then the constructor
 The constructor has the class name and no return type. It runs **once**, by itself, and sets the first values.
+The same table is now green: `name` holds Asha and `marks` holds 0. The arrow marked "2. constructor" did this. You did not call it by name. `new` calls it for you, exactly once for each object, before you get the object back.
+That gives you a guarantee: no code can ever see a half-finished student. A constructor has no return type, not even `void`. If you write no constructor at all, the compiler gives you a **default constructor** without parameters. As soon as you write one of your own, that free one disappears, which is a common surprise. You can also write several constructors with different parameters.
 .table o 380,90 90,130 object = field | value // name | Asha:green // marks | 0:green
 .link a n>o green 2. constructor
 = this
 The parameter and the field are both called `name`. `this.name` is the field of the **current object**, plain `name` is the parameter.
+There are two things called `name` in this picture. The yellow block is the parameter, holding the text "Asha" that the caller passed. The table is the object being built, with its own field called `name`. The blue block in the middle is the line of code that connects them.
+Read `this.name = name` from right to left: take the parameter, and store it in the field of the current object. If you write only `name = name`, the parameter is copied to itself and the field stays empty, without any error in Java. `this` is always the object on which the method was called. Static methods have no such object, so they have no `this`.
 .clear
 .box p 40,60 180x54 yellow parameter | name = "Asha"
 .box l 40,190 180x54 blue this.name = name
@@ -122,12 +156,16 @@ The parameter and the field are both called `name`. `this.name` is the field of 
 .link b p>l yellow
 = Parent before child
 Creating a Car runs the Vehicle constructor **first**, then the Car one. The child can rely on a finished parent.
+Two constructors run for one `new Car()`. The green one, `Vehicle()`, is marked 1st, and the arrow leads to the blue one, `Car()`, marked 2nd. Only one object is created. The two constructors fill in two parts of it.
+The order has a reason. The Car constructor may want to use the speed that it inherited, so the Vehicle part must be ready first. In Java you can write `super(...)` as the first line to choose which parent constructor runs. If you leave it out, the compiler calls the one without parameters, and you get an error if the parent has none.
 .clear
 .box v 60,40 200x60 green Vehicle() | 1st
 .box c 60,170 200x60 blue Car() | 2nd
 .link a v>c green
 = Destructors go backwards
 In C++, `~Car()` runs first, then `~Vehicle()`. The child cleans up while the parent still exists.
+Follow the arrows around the picture: `Vehicle()` 1st, `Car()` 2nd, the object is used, then `~Car()` 3rd and `~Vehicle()` 4th. It is like getting dressed and undressed. What you put on last comes off first.
+The reason is the same as before, seen from the other side. While the Car is cleaning up, it may still need something from its Vehicle part. If the parent were destroyed first, the child would be using data that is gone. A destructor frees what the object holds: memory, open files and network connections. It takes no parameters, so a class can have only one.
 .box dc 380,170 200x60 blue ~Car() | 3rd
 .box dv 380,40 200x60 green ~Vehicle() | 4th
 .link b c>dc gray object is used
@@ -135,6 +173,8 @@ In C++, `~Car()` runs first, then `~Vehicle()`. The child cleans up while the pa
 ! Constructors: base → derived. Destructors: derived → base.
 = In Java: garbage collection
 Java has no destructor. When nothing can **reach** an object any more, the garbage collector frees it, at a time you cannot choose.
+The variable `s` has an arrow to the green student Asha. Because you can still get to her through a variable, she is **reachable** and stays in memory. The red student Ben has no arrow from any variable. The garbage collector, the yellow block, frees him.
+Reachable means there is a path from a running method, a static field or a live thread. The collector looks at paths, not at counts, so two objects that point only at each other are also removed. You cannot choose the moment, and `System.gc()` is only a request. That is why files and connections must be closed by hand, best with try-with-resources. The old `finalize()` method is deprecated, so do not rely on it.
 .clear
 .box s 40,60 140x54 blue variable s
 .box a 420,50 170x64 green Student Asha | reachable
@@ -147,26 +187,36 @@ Java has no destructor. When nothing can **reach** an object any more, the garba
 > Copy the key, or copy the room?
 = The original
 `s1` has a pointer to marks on the heap. The object holds the **address**, not the number.
+The blue block `s1` is a student object. Look at the label on it: it does not say 90, it says `marks → 0x10`. That is an address, which works like a room number. The arrow leads to the green block, the real memory at address 0x10, and there the value 90 is stored.
+So the student is made of two separate pieces of memory: the object itself, and the marks it points to. Everything in this lesson depends on that. When you copy `s1`, do you copy only the room number, or do you also build a second room?
 .box s1 60,60 160x64 blue s1 | marks → 0x10
 .box m1 420,60 150x64 green 90 | at 0x10
 .link a s1>m1 blue
 = Shallow copy
 The copy takes the address. Now both objects point to the **same** marks.
+The violet block `s2` is the copy. Its label is the same as the one on `s1`: `marks → 0x10`. The copy operation went field by field and copied exactly what it found, which was an address. Two arrows now end at one green block.
+For simple fields, such as a roll number, this is perfectly fine, because the number itself is copied. The trouble comes only with fields that point somewhere else. It is like giving a friend a copy of your room key: you now have two keys, but there is still only one room.
 .box s2 60,210 160x64 violet s2 | marks → 0x10
 .link b s2>m1 violet
 = The surprise
 Change the marks through `s2`, and `s1` changes too.
+Two messages move here. First `s2` writes 50 into the shared memory, and the block turns red. Then `s1` reads its marks and finds 50, although nobody touched `s1`. The question mark in the message is the programmer wondering where the 90 went.
+This kind of bug is hard to find. The line that changed the value uses a different variable, perhaps in a different file, so searching for `s1` will not lead you to it. If you see an object change when you did not change it, ask whether someone else is holding the same address.
 .box m1 420,60 150x64 red 50 | at 0x10
 .send s2>m1 red = 50
 .send m1>s1 red 50?!
 = Double free
 In C++, `s2` is destroyed and frees 0x10. Then `s1` frees it **again**. The program can crash.
+Two messages marked `delete` go to the same red block. When `s2` reaches the end of its life, its destructor frees the memory at 0x10. That is correct. Then `s1` ends too, and its destructor also frees 0x10, because it still holds the address and does not know that the memory is gone.
+Freeing the same memory twice is **undefined behaviour** in C++. The program may crash at once, may crash much later in a different place, or may seem to work on your machine. Java does not have this particular problem, because you never free memory yourself, but the surprise from the previous step happens in Java as well.
 .box m1 420,60 150x64 red freed twice | at 0x10
 .send s2>m1 red delete
 .send s1>m1 red delete
 ! The default copy constructor in C++ and `clone()` in Java are both **shallow**.
 = Deep copy
 A deep copy makes its own memory and copies the value. The objects are now independent.
+There are now two separate blocks of marks. `s1` still points to 0x10 with the value 90. `s2` points to a new block at 0x20, which holds its own value, 50. No arrow is shared, so changing one student can never affect the other, and each destructor frees its own memory.
+To get this, you write the copy yourself: reserve new memory, then copy the **value** into it. A deep copy is slower and uses more memory, so it is not always the right choice. If the shared data never changes, such as a Java `String`, sharing it is safe and a shallow copy is enough.
 .box m1 420,60 150x64 green 90 | at 0x10
 .box m2 420,210 150x64 violet 50 | at 0x20
 .box s2 60,210 160x64 violet s2 | marks → 0x20
@@ -177,10 +227,14 @@ A deep copy makes its own memory and copies the value. The objects are now indep
 > Reuse a parent, and know when not to
 = Copied code
 Car and Bike both have `speed` and `start()`. A fix must be made twice.
+Each card is a class and lists its members. The red rows are the same on both cards: `speed` and `start()`. Only the last row differs: a car can open its boot, and a bike can do a wheelie.
+Now imagine a bug in `start()`. You fix it in Car, the tests for Car pass, and you go home. Bike still has the bug. With ten kinds of vehicle there are ten copies to remember, and sooner or later someone forgets one. The red rows are asking for one shared home.
 .table c 60,80 180 Car = member // speed:red // start():red // openBoot()
 .table b 390,80 180 Bike = member // speed:red // start():red // wheelie()
 = Move it to a parent
 The common part goes to Vehicle. Car **is a** Vehicle, so it gets `speed` and `start()` for free.
+The green block Vehicle now holds `speed` and `start()`. Car and Bike keep only what is special about them. The arrows go **from the child to the parent**, because the child knows its parent, but the parent knows nothing about its children. Read each arrow aloud: a Car *is a* Vehicle.
+A Car object really contains the Vehicle part. You can call `car.start()` as if the method were written in Car. In Java you write `class Car extends Vehicle`, and in C++ `class Car : public Vehicle`. A bug in `start()` is now fixed once, for every vehicle.
 .clear
 .box v 235,30 170x64 green Vehicle | speed, start()
 .box c 70,200 170x64 blue Car | openBoot()
@@ -189,10 +243,14 @@ The common part goes to Vehicle. Car **is a** Vehicle, so it gets `speed` and `s
 .link y b>v violet is a
 = Where is start()?
 Call `car.start()`. Car has none, so the parent's version is used.
+Two messages show the search. Your code calls `start()` on a car. Car has no such method, so the question goes up to its parent. Vehicle has one, so that version runs, using the data of this car.
+If Car had written its own `start()`, the search would have stopped there and Vehicle's version would never have been reached. That is called **overriding**. The child can still use the parent's version inside its own, with `super.start()` in Java or `Vehicle::start()` in C++. If no class on the way up has the method, the compiler reports an error before the program runs.
 .send c>v blue start()?
 .send v>c green start()
 = Types
 Single, multilevel and hierarchical work everywhere. **Multiple** needs C++, or interfaces in Java.
+Read each group from the bottom up, because the arrows go from child to parent. **Single** (blue): one child, one parent. **Multilevel** (green): a chain, where C gets everything from B, and B already has everything from A. **Hierarchical** (violet): two children share one parent.
+**Multiple** (yellow) is the special one: a single class C has two parents, A and B. C++ allows this. Java does not allow it for classes, because of the diamond problem in the next lesson, but a Java class may implement many interfaces. When you mix several of these forms in one design, it is called **hybrid** inheritance.
 .clear
 .txt t1 80,30 gray Single
 .box a1 40,60 80x40 blue A
@@ -211,13 +269,15 @@ Single, multilevel and hierarchical work everywhere. **Multiple** needs C++, or 
 .link l4 c2>c1 violet
 .link l5 c3>c1 violet
 .txt t4 565,30 gray Multiple
-.box d1 510,60 50x40 yellow A
-.box d2 575,60 50x40 yellow B
+.box d1 490,60 50x40 yellow A
+.box d2 590,60 50x40 yellow B
 .box d3 530,240 80x40 yellow C
 .link l6 d3>d1 yellow
 .link l7 d3>d2 yellow
 = Has-a instead of is-a
 A Car is not an Engine. It **has** one. With composition you can swap the part while the program runs.
+The blue arrow does not say "is a". It says "has a". The Car keeps a field of type Engine, and Engine is only an interface: a promise that something can start and stop. The two green blocks, Petrol and Electric, both keep that promise, so either can be put into the car.
+With inheritance you would need a PetrolCar and an ElectricCar, and later a RedPetrolCar, and the number of classes explodes. With composition you write `car.setEngine(new Electric())` and the car changes while the program is running. Try the sentence test: "a Car is an Engine" sounds wrong, so inheritance is wrong.
 .clear
 .box c 50,130 160x64 blue Car | has an Engine
 .box e 280,130 130x64 yellow Engine | interface
@@ -232,6 +292,8 @@ A Car is not an Engine. It **has** one. With composition you can swap the part w
 > Two parents, one grandparent, and one unclear call
 = The shape
 B and C both inherit from A. D inherits from both. Drawn on paper it is a diamond.
+The green block A at the top has a method `show()`. B and C each inherit from A, shown by one blue and one violet arrow. D has two yellow arrows, because it inherits from both B and C. Join the four blocks and you see the diamond.
+Nothing is wrong with the drawing. The question is what a D object contains. B brings an A with it, and C brings an A with it. Are those the same A, or two different ones? Everything in this lesson follows from that question, and C++ and Java answer it differently.
 .box a 250,20 140x56 green A | show()
 .box b 90,130 140x56 blue B
 .box c 410,130 140x56 violet C
@@ -242,6 +304,8 @@ B and C both inherit from A. D inherits from both. Drawn on paper it is a diamon
 .link l4 d>c yellow
 = Two copies of A
 In C++, D really holds **two** A parts: one through B and one through C.
+This is what C++ builds in memory by default. The single A has become two red blocks, "copy 1" and "copy 2". B stands under the first and C under the second. A D object contains all of them, so every field of A exists **twice** inside one D.
+Suppose A holds a `name`. Then D has two names. B's methods change the first one, C's methods change the second one, and they can disagree. That is wasted memory at best, and at worst it is a bug where you set the name and then read back the old one.
 .clear
 .box a1 90,20 140x56 red A | copy 1
 .box a2 410,20 140x56 red A | copy 2
@@ -254,11 +318,15 @@ In C++, D really holds **two** A parts: one through B and one through C.
 .link l4 d>c yellow
 = d.show() is ambiguous
 Which copy should run? The compiler refuses. You could write `d.B::show()`, but there are still two copies of the data.
+D is red now, and two questions leave it at the same time: "show()?" goes to B and "show()?" goes to C. Both have a path to an A with a `show()`, and neither path is better than the other. The compiler does not guess. It stops with the message that the request is **ambiguous**.
+Writing `d.B::show()` tells the compiler which path to take, and the program compiles. But that only fixes this one call. The object still holds two copies of A's data, so the deeper problem from the previous step is still there.
 .box d 250,250 140x56 red D | show() ???
 .send d>b red show()?
 .with d>c red show()?
 = The C++ fix: virtual inheritance
 Write `class B : virtual public A` and the same for C. Now there is **one shared A**, and D itself constructs it.
+There is one green A again, marked "one shared copy". B and C both carry the label "virtual A". The word `virtual` here means: do not bring your own A, agree to share one. D is green, because `show()` has only one possible answer.
+One detail is often asked. If A is shared, who runs its constructor? Not B and not C, since they would both try. The **most derived class**, D, calls A's constructor directly, and the calls written in B and C are skipped. The price is a small cost in speed and memory, because the program needs an extra step to find the shared part.
 .clear
 .box a 250,20 140x56 green A | one shared copy
 .box b 90,130 140x56 blue B | virtual A
@@ -270,6 +338,8 @@ Write `class B : virtual public A` and the same for C. Now there is **one shared
 .link l4 d>c yellow
 = The Java answer
 A class has only one parent, so there is no diamond of data. If two **interfaces** have the same default method, D must write its own and may choose one.
+The two upper blocks are now interfaces, and each offers a default `show()`. An interface has no fields for objects, so there is nothing that could exist twice. The data half of the diamond problem disappears in Java.
+The method half can still happen, since Java 8 allows method bodies in interfaces. When both offer the same default method, the compiler forces class D to write its own `show()`. Inside it, D may choose one of them with `B.super.show()`, as the green block shows. If only one interface has a default body, or a parent **class** already has the method, there is no clash: the class wins.
 .clear
 .box b 60,50 200x60 blue interface B | default show()
 .box c 380,50 200x60 violet interface C | default show()
@@ -282,6 +352,8 @@ A class has only one parent, so there is no diamond of data. If two **interfaces
 > One call, and the right method runs. But who decides?
 = Overloading: the compiler decides
 Same name, different parameters. The compiler looks at the arguments and picks one, before the program runs.
+The blue block is your call, `add(2.5, 1.5)`. Three methods share the name `add`, but their parameters differ: two ints, two doubles, and three ints. The arguments are two doubles, so the arrow goes to the green one, and the other two stay gray.
+The label on the arrow says "compile time". The choice is finished before the program starts, so it costs nothing while it runs. This is also called **static** or early binding. Only the parameters count: their number, types and order. Two methods that differ only in the **return type** do not compile, because the compiler could not tell which one a plain call `add(1, 2)` means.
 .box c 30,130 150x56 blue add(2.5, 1.5)
 .box a1 400,40 200x54 gray int add(int, int)
 .box a2 400,130 200x54 green double add(double, …)
@@ -289,6 +361,8 @@ Same name, different parameters. The compiler looks at the arguments and picks o
 .link l c>a2 green compile time
 = Overriding: the object decides
 The child replaces the parent's method, with the same name **and** the same parameters. The real object decides at runtime.
+The gray block Animal has a method `speak()`. Dog and Cat inherit from it, and each writes its own version: "Woof" and "Meow". From the outside the method looks the same, with the same name and the same parameters. Only the body is different.
+Compare this with overloading. There, one class has several methods and the **arguments** decide. Here, several classes have one method each and the **object** decides, while the program is running. This is called dynamic or late binding. In Java, write `@Override` above the method. If you make a spelling mistake, the compiler tells you, instead of quietly creating a new method. Static, private and final methods cannot be overridden.
 .clear
 .box a 240,20 160x60 gray Animal | speak()
 .box d 90,180 160x60 green Dog | "Woof"
@@ -297,6 +371,8 @@ The child replaces the parent's method, with the same name **and** the same para
 .link y c>a violet
 = One loop, many sounds
 The code only knows Animal. It calls `speak()` and each object answers in its own way. Add a Cow tomorrow and this loop does not change.
+The blue block is a loop that holds a list of animals. It sends the same message, `speak()`, three times. The replies are all different: Woof, Meow and Moo. The loop did not ask "are you a dog?" There is no `if` and no list of types in it.
+This is why polymorphism matters in real projects. When you add a Cow, you write one new class and the loop stays exactly as it is. No old code is touched, so no old code can break. Payments, notifications and file formats are often built in this way: one loop or one call, and many classes behind it.
 .clear
 .box l 30,130 170x64 blue for each Animal a | a.speak()
 .box d 430,30 160x56 green Dog
@@ -310,6 +386,8 @@ The code only knows Animal. It calls `speak()` and each object answers in its ow
 .with w>l yellow Moo
 = Without virtual
 In C++, `Animal* a = new Dog()`. Without `virtual`, the compiler looks only at the **pointer type**, so Animal's version runs.
+The pointer `a` is blue and its type is `Animal*`. The gray arrow shows where it really points: to a green Dog object. You would expect "Woof". But the red arrow, "by pointer type", leads to Animal's version, and Dog's version stays dark and ignored.
+Without the word `virtual`, the C++ compiler fixes the call early, using only what it can see in the code, and what it sees is an Animal pointer. It never looks at the object. The compiler gives no error, so the program runs and does the wrong thing. This is a very common C++ interview question, so be able to say which version runs and why.
 .clear
 .box p 30,130 150x60 blue Animal* a
 .box o 260,130 140x60 green Dog object
@@ -319,6 +397,8 @@ In C++, `Animal* a = new Dog()`. Without `virtual`, the compiler looks only at t
 .link y p>m red by pointer type
 = With virtual: the vtable
 Each class with virtual functions has a **vtable** of addresses. The object holds a hidden **vptr** to its table. One extra lookup finds the right method.
+Follow the chain of arrows. The pointer leads to the Dog object. Inside that object is a hidden field, the **vptr**, and it leads to the table in the middle, Dog's **vtable**. The table has one row for each virtual function. The yellow row `speak` holds the address of `Dog::speak`, so "Woof" is what you get.
+There is one table for each class, not for each object. All dogs share Dog's table, and a cat's vptr leads to Cat's table instead. That is how the same line of code can run different methods. The cost is one extra pointer in every object and one extra lookup for each call, which is small enough to ignore in most programs.
 .clear
 .box p 20,130 120x60 blue Animal* a
 .box o 185,130 130x60 green Dog object | vptr
@@ -330,6 +410,8 @@ Each class with virtual functions has a **vtable** of addresses. The object hold
 ! `virtual` = look in the object's vtable at runtime. In Java, normal methods work this way already.
 = Virtual destructor
 Delete a Dog through `Animal*`. If the base destructor is not virtual, usually only the Animal part is cleaned, and the Dog's memory **leaks**.
+The blue block runs `delete a`, where `a` is an Animal pointer to a Dog. The green arrow shows that `~Animal()` runs. The dashed red line shows what does not happen: `~Dog()` is skipped. If the Dog had reserved memory or opened a file, that is never given back.
+The cause is the same as two steps ago. The destructor is not virtual, so the compiler chooses by the pointer type. Officially the result is undefined behaviour, and a leak is simply what you usually see. Write `virtual ~Animal() {}` in the base class. Then the vtable finds `~Dog()` first, and `~Animal()` runs after it, in the correct order.
 .clear
 .box d 30,130 150x56 blue delete a
 .box a 420,40 180x60 green ~Animal() | runs
@@ -342,6 +424,8 @@ Delete a Dog through `Animal*`. If the base destructor is not virtual, usually o
 > Use it without knowing how it works
 = One button, hidden work
 You press Pay. Behind it there are banks, checks and retries. You see only what you need.
+You are the figure on the left platform, and your only action is one tap. It goes to the green block `pay()`. Behind it is a platform called "Hidden" with three dark blocks: a fraud check, a call to the bank, and retries with a log. No arrow connects you to those blocks, because you do not need to know that they exist.
+That is abstraction: a small, simple surface over complicated work. It helps the person who writes the hidden part, too. They can change to another bank tomorrow, and nothing changes for you, as long as `pay()` still means the same thing. Encapsulation protects the data. Abstraction reduces what you have to think about.
 .box u 30,130 120x60 blue @user You
 .box p 230,130 140x60 green @phone pay()
 .zone z 440,40 180x250 gray Hidden
@@ -351,6 +435,8 @@ You press Pay. Behind it there are banks, checks and retries. You see only what 
 .send u>p blue tap
 = Abstract class
 Shape knows that every shape has an `area()`, but not how to calculate it. So `area()` is **abstract**, and you cannot create a plain Shape.
+The yellow block is `abstract Shape`, and its label says `area() = ?`. The question mark is honest: a circle and a square are calculated in different ways, and "a shape" in general cannot be calculated at all. Each child fills in the missing part, one with π × r × r and the other with side × side.
+Because `area()` has no body in Shape, `new Shape()` is a compile error. If a child forgets to write `area()`, that child is abstract too, so the mistake is found early. An abstract class may still have ordinary fields, a constructor and finished methods, and the children inherit them. In C++ you write `virtual double area() = 0;`, called a **pure virtual** function.
 .clear
 .box s 230,30 180x64 yellow abstract Shape | area() = ?
 .box c 70,200 180x64 green Circle | π × r × r
@@ -359,6 +445,8 @@ Shape knows that every shape has an `area()`, but not how to calculate it. So `a
 .link y q>s blue
 = Interface
 An interface is a **contract**. Bird and Plane are not related at all, but both can fly.
+The violet block `Flyable` contains only a promise: whoever signs this can `fly()`. The dashed arrows say "implements". Bird keeps the promise by flapping its wings, and Plane keeps it by starting its engines. A bird is not a kind of plane, and both do not share any code, so a common parent class would make no sense.
+What they share is an **ability**. Code that needs something that flies can accept a `Flyable`, and it works with both, and with a drone that somebody adds next year. An interface says what a class can do. It does not say what the class is or how it does the work.
 .clear
 .box f 230,30 180x64 violet interface Flyable | fly()
 .box b 70,200 180x64 green Bird | flaps its wings
@@ -367,6 +455,8 @@ An interface is a **contract**. Bird and Plane are not related at all, but both 
 .link y p~f blue implements
 = Side by side
 A class can extend **one** abstract class but implement **many** interfaces.
+Read the table one row at a time. "How many" is the biggest difference: a class can extend one abstract class, but implement as many interfaces as it likes. An abstract class has a constructor, because it has fields that need first values. An interface has neither. Its fields are automatically `public static final`, which means constants.
+The row "Bodies" has changed over the years. Since Java 8 an interface may contain `default` methods with code, so "interfaces have no code" is an outdated answer. The last row is the one to remember. Choose an abstract class when related classes share **state**, and an interface when unrelated classes share an **ability**.
 .clear
 .table t 80,60 160,160,160 Java = _ | Abstract~class | Interface // How~many | one | many:green // Constructor | yes:green | no // Fields | any:green | constants~only // Bodies | yes | default~methods // Use~for | shared~state:yellow | shared~ability:yellow
 ! Need shared fields or a constructor? Abstract class. Need only a promise? Interface.
@@ -375,23 +465,31 @@ A class can extend **one** abstract class but implement **many** interfaces.
 > One value for the whole class
 = Normal fields
 Each object has its own `name`. Changing one does not touch the others.
+Three blue blocks are three student objects. Each one has a field called `name` with a different value inside: Asha, Ben and Cara. They are separate boxes in memory. If `s1` changes its name to Anu, the other two never notice.
+These are called **instance fields**, because each instance has its own. A new copy is created with each `new`, and it disappears together with its object. This is what you want most of the time. But some facts are not about one student. "How many students are there?" is a question about all of them, so where should that number live?
 .box a 30,190 160x64 blue s1 | name = Asha
 .box b 240,190 160x64 blue s2 | name = Ben
 .box c 450,190 160x64 blue s3 | name = Cara
 = A static field
 `count` belongs to the **class**. There is one copy, shared by all, and it exists before any object.
+The green block is the class itself, and the count is stored there, not inside any student. The three arrows show that all three objects lead to the same single place. There is one number, however many students exist.
+A static field is created when the class is loaded, before the first object. That is why you can use it with the class name, as in `Student.count`, even when there are no students at all. Writing `s1.count` also compiles in Java, but it is misleading, because it looks as if the number belonged to `s1`.
 .box k 220,40 200x64 green class Student | static count = 0
 .link x a>k gray
 .link y b>k gray
 .link z c>k gray
 = Count the objects
 Each constructor runs `count++`. After three objects it is 3, whichever object you ask.
+Each student sends a "+1" to the class, and the count goes from 0 to 3. The line `count++` stands inside the constructor. The constructor runs once for each new object, so the number follows the number of objects created.
+Try the same thing with a normal field and you see the difference. Each object would start with its own `count = 0`, add one, and end with 1. You would have three ones and no total. Note that this counts how many were **created**. In C++ you could subtract one in the destructor to know how many exist now.
 .box k 220,40 200x64 green class Student | static count = 3
 .send a>k green +1
 .send b>k green +1
 .send c>k green +1
 = Static methods have no this
 `Student.showCount()` runs without an object. So it cannot use `name`: **whose** name would it be?
+The yellow block is a static method. The green arrow to `count` is allowed, because `count` is static too: there is only one, so there is no doubt which one is meant. The red arrow to `name` is an error, and the block asks the question for you: whose name?
+A normal method is always called on an object, and that object arrives secretly as `this`. A static method is called on the class, so there is no `this`. To use a student's name, it must receive a student as a parameter. For the same reason a static method cannot be overridden. If a child class writes one with the same name, the parent's version is only **hidden**, and the type of the variable decides which one runs.
 .clear
 .box m 40,130 190x64 yellow static showCount() | no this
 .box c 420,50 180x60 green count
@@ -401,6 +499,8 @@ Each constructor runs `count++`. After three objects it is 3, whichever object y
 ! This is why `main` is static: the JVM can call it before any object exists.
 = Two threads
 `count++` is three steps. Two threads can both read 5 and both write 6. Shared static data needs a lock or an atomic type.
+Watch the order of the messages. First the shared count sends 5 to Thread A and 5 to Thread B, at the same time. Then each thread adds one and sends back 6. Two additions happened, but the count went up by only one. One update is lost.
+The reason is that `count++` looks like one action, but the computer does three: read, add, write. The second thread read the value before the first had written it back. This is called a **race condition**. A static field is shared by every thread in the program, so it is a typical place for it. Use a lock (`synchronized`), or an atomic type such as `AtomicInteger`, which does all three steps as one.
 .clear
 .box a 40,60 150x60 blue Thread A
 .box b 40,210 150x60 violet Thread B
@@ -414,6 +514,8 @@ Each constructor runs `count++`. After three objects it is 3, whichever object y
 > Five rules, and four shapes that follow them
 = S: one reason to change
 Invoice calculates, prints and saves. Three teams change the same class. Split it, and each class has one job.
+The red block Invoice does three jobs: it calculates the total, prints the page and saves to the database. The three green blocks are the same work after splitting it, with one class for each job. The arrows show where each part went.
+Count the reasons to change. Finance wants a new tax rule, design wants a new page layout, and another team moves to a new database. Before the split, all three edit the same file, and a layout change can break the tax. This is the **single responsibility principle**. "One job" means one reason to change. It does not mean that a class may have only one method.
 .box i 30,130 170x64 red Invoice | total, print, save
 .box a 420,30 180x56 green InvoiceTotal
 .box b 420,134 180x56 green InvoicePrinter
@@ -423,6 +525,8 @@ Invoice calculates, prints and saves. Three teams change the same class. Split i
 .link z i>c green
 = O: open to extend, closed to edit
 Do not add another `if (type == ...)` each time. Add a **new class**. The old, tested code stays as it is.
+The yellow block Payment is an interface with one method, `pay()`. Card and Cash are gray because they are old, tested and untouched. UPI is green because it is the only new thing. To support it, you wrote one new class and connected it with an arrow to Payment.
+Compare that with one long method full of `if (type == "card") … else if (type == "cash")`. For each new way to pay you would open that method again and risk breaking the others. The **open/closed principle** says: be open to extension, closed to modification. It is really polymorphism used on purpose. You do not have to prepare for every possible change, only for the kind that keeps happening.
 .clear
 .box p 230,30 180x60 yellow Payment | pay()
 .box a 30,200 160x60 gray Card
@@ -433,6 +537,8 @@ Do not add another `if (type == ...)` each time. Add a **new class**. The old, t
 .link z c>p green
 = L: the child must fit
 Square extends Rectangle. Setting the width also changes the height, so code that expects a rectangle gets a wrong area.
+The blue block is code that somebody wrote for rectangles. It sets the width to 5 and the height to 4, and it expects an area of 20. With a real Rectangle it gets 20. With a Square it gets 16, because setting the height to 4 also changed the width to 4.
+In mathematics a square is a rectangle. In code it is not, because it cannot keep the promise that width and height change separately. This is the **Liskov substitution principle**: you must be able to use a child anywhere the parent is expected, without surprises. A warning sign is a child that throws "not supported" for a method it inherited. The usual cure is to give both a common parent `Shape` with only `area()`.
 .clear
 .box c 30,130 200x64 blue setWidth(5) setHeight(4) | expects area 20
 .box r 430,40 180x60 green Rectangle | area = 20
@@ -441,6 +547,8 @@ Square extends Rectangle. Setting the width also changes the height, so code tha
 .link y c>s red
 = I: small interfaces
 A simple printer should not be forced to write an empty `fax()`. Use several small interfaces.
+The large red block is one interface with three methods: print, scan and fax. A simple printer that implements it must also write `scan()` and `fax()`, although it can do neither. Those methods end up empty, or they throw an error, and a caller has no way to know.
+The green blocks show the same abilities as three small interfaces. The simple printer implements only Print. A big office machine implements all three, which a class is allowed to do. This is the **interface segregation principle**: nobody should be forced to depend on methods they do not use. Small interfaces also mean that a change to faxing cannot affect classes that only print.
 .clear
 .box m 40,110 180x90 red Machine | print, scan, fax
 .box a 400,40 100x50 green Print
@@ -451,6 +559,8 @@ A simple printer should not be forced to write an empty `fax()`. Use several sma
 .link z m>c green
 = D: depend on an interface
 OrderService should not create MySQL itself. Both depend on the interface, so a test can pass a fake one.
+Follow the arrows. OrderService points to the yellow block in the middle, Database, which is only an interface. MySQL points to the same interface, from the other side. There is no arrow from OrderService to MySQL, so the important business code knows nothing about the product used to store the data.
+The violet block shows the reward. A test can pass in a fake database that lives in memory, so the test is fast and needs no server. This is the **dependency inversion principle**. The usual way to do it is **dependency injection**: OrderService receives the database through its constructor, instead of writing `new MySQL()` inside. Frameworks such as Spring do this passing for you.
 .clear
 .box o 30,130 160x60 blue OrderService
 .box i 250,130 150x60 yellow Database | interface
@@ -462,6 +572,8 @@ OrderService should not create MySQL itself. Both depend on the interface, so a 
 ! Open/closed and dependency inversion give the best examples from your own project.
 = Singleton and factory
 **Singleton**: everyone gets the same object. **Factory**: one method decides which class to create.
+Two patterns share this picture. In the first, Page A and Page B both point to one green Settings object. A singleton hides its constructor and offers one method, often `getInstance()`, that always returns the same object. It suits settings or a log. It also makes testing harder, because it is a global variable in disguise, and it needs care when two threads ask for it for the first time.
+In the second, the yellow Factory receives the text "pdf" and the green arrow shows that it creates a PdfDoc. For "word" it would create a WordDoc. The caller says **what** it wants and never writes `new` with a class name. When a new document type arrives, only the factory changes.
 .clear
 .box a 20,40 110x50 blue Page A
 .box b 20,200 110x50 blue Page B
@@ -474,6 +586,8 @@ OrderService should not create MySQL itself. Both depend on the interface, so a 
 .link z f>p green
 = Observer and strategy
 **Observer**: one change tells all subscribers. **Strategy**: swap the algorithm at runtime.
+In the first half, a yellow Channel sends "new!" to Asha and Ben at the same moment. The channel keeps a list of subscribers and does not know who they are or what they do with the news. Anyone can join or leave the list while the program runs. Buttons with click listeners work exactly like this.
+In the second half, Maps has a method `route()`. The solid arrow shows the way of calculating it that is in use now, "By car". The dashed line shows another one, "On foot", that could replace it. Both follow the same interface, so Maps does not change when you switch. Observer is about **telling others**, and strategy is about **choosing how**.
 .clear
 .box n 20,125 110x60 yellow @bell Channel
 .box u1 190,40 110x50 blue Asha
@@ -490,6 +604,8 @@ OrderService should not create MySQL itself. Both depend on the interface, so a 
 > Where objects live, and who cleans up
 = Two kinds of memory
 Local variables live on the **stack** and vanish when the function ends. Objects made with `new` live on the **heap** until someone frees them.
+There are two platforms. On the blue one, the stack, are the local variables of the running function: a number `x`, and a pointer `p`. On the green one, the heap, is the Car object itself. The arrow is important: `p` is not the car. It is only the address of the car.
+The two areas follow different rules. The stack is fast and cleans itself: when the function returns, everything on it is gone. It is also small, which is why endless recursion ends in a **stack overflow**. The heap is large and flexible, and an object there can live longer than the function that made it. But in C++ somebody has to free it. In Java, all objects live on the heap and the garbage collector frees them.
 .zone s 40,30 230x280 blue Stack
 .zone h 370,30 230x280 green Heap
 .box x 75,80 160x50 blue int x = 5
@@ -498,23 +614,31 @@ Local variables live on the **stack** and vanish when the function ends. Objects
 .link l p>c blue
 = Memory leak
 The function ends, so `p` is gone. Nobody called `delete`, so the Car stays on the heap and nothing can reach it.
+The function has ended, so the blue platform is empty. `x` and `p` were removed automatically. The Car on the heap is red and marked "lost". No arrow leads to it any more, because the only address was stored in `p`.
+The memory is still reserved, but no line of code can use it or free it. One lost car does no harm. If this function runs for each request on a server, the program grows for hours until it is killed. That is why leaks often show up only in production, after days. Tools such as Valgrind or AddressSanitizer find the line that reserved the memory.
 .del x p
 .box c 405,176 160x58 red Car object | lost
 .txt t 155,180 red function ended
 ! In C++, every `new` needs exactly one `delete`. Forget it and you **leak**. Do it twice and you crash.
 = Dangling pointer
 Here `p` was deleted, but `q` still holds the address. Using `q` now is undefined behaviour.
+The Car is dark now: its memory has been freed. But the red pointer `q` still has a dashed arrow to it, because deleting an object does not change the pointers that hold its address. There were two copies of the address, `p` and `q`, and only the object is gone.
+Reading through `q` is dangerous because it may appear to work. The old data can stay there for a while, until the program gives that memory to something else. Then `q` reads, or even changes, a completely different object. Setting a pointer to `nullptr` after `delete` helps for that one pointer, but not for the other copies. The next steps show the real cure.
 .del t
 .box q 75,180 160x50 red Car* q
 .box c 405,176 160x58 dim freed memory
 .link l q~c red
 = unique_ptr: one owner
 A smart pointer is a small stack object that **owns** the heap object. When it goes out of scope, it deletes it for you. It cannot be copied, only moved.
+On the stack there is now a green `unique_ptr`, and the arrow says "owns". It is a small object that contains the address. Because it stands on the stack, it is destroyed automatically when the function ends, and its destructor calls `delete` on the car. You wrote no `delete`, so you cannot forget it.
+The name says the rule: one owner only. The compiler refuses to copy it, because two owners would delete the same car twice. You can hand it over with `std::move(p)`, and then the old pointer is empty. It costs almost nothing compared with a plain pointer, so it should be your first choice. Create it with `std::make_unique<Car>()`.
 .box q 75,180 160x50 green unique_ptr | one owner
 .box c 405,176 160x58 green Car object
 .link l q>c green owns
 = shared_ptr: count the owners
 Each copy adds one to a counter. When the last owner goes, the count is 0 and the object is deleted.
+Two violet pointers, `a` and `b`, both have an arrow to the same car, and the car shows "owners: 2". That number is the **reference count**, stored next to the object. When `b` ends, it drops to 1 and the car stays. When `a` ends as well, it drops to 0 and the car is deleted.
+Use this when several parts of a program really share an object, and you cannot say which one will finish last. It costs more than `unique_ptr`: extra memory for the counter, and each change to the counter must be safe between threads. Do not use it everywhere just to feel safe, because it hides who is responsible for what.
 .box q 75,80 160x50 violet shared_ptr a
 .box r 75,220 160x50 violet shared_ptr b
 .box c 405,150 160x58 green Car object | owners: 2
@@ -522,6 +646,8 @@ Each copy adds one to a counter. When the last owner goes, the count is 0 and th
 .link m r>c violet
 = The cycle problem
 Two objects own each other, so the count never reaches 0. Make one side a **weak_ptr**: it looks but does not own.
+The parent owns the child with a `shared_ptr`. If the child also owned the parent in the same way, each would keep the other's count at 1. Even when nobody else needs them, neither count reaches 0, and both stay in memory for ever. That is a leak with smart pointers.
+The picture shows the repair. The green message says "owns" and the yellow one says "only looks". A `weak_ptr` knows the address but does not raise the count. Before using it, you call `lock()`, which gives you a real `shared_ptr`, or an empty one if the object is already gone. The rule of thumb: the parent owns the child, and the child only looks back.
 .clear
 .box a 60,130 170x64 green Parent | shared_ptr
 .box b 410,130 170x64 yellow Child | weak_ptr
@@ -533,24 +659,34 @@ Two objects own each other, so the count never reaches 0. Make one side a **weak
 > What happens after something is thrown
 = An error deep inside
 `main` calls `checkout`, which calls `pay`. The card is refused in `pay`, but `pay` does not know what the user should see.
+The card in the middle is the call stack. `main()` is at the bottom because it started first. It called `checkout()`, which called `pay()`, and `pay()` is on top because it is running now. The red block is the event that starts the story: the card is refused.
+`pay()` knows exactly what went wrong, but it cannot decide what to do about it. Perhaps a web page should show a message, or perhaps a phone app should. Only `main()`, two levels down, knows that. Returning an error code would work, but then every function on the way must check it and pass it on, and one forgotten check loses the error.
 .col s 240,60 170x54 Call~stack = pay():red checkout():gray main():gray
 .box e 460,60 150x54 red card refused
 .link a e>s.0 red
 = Throw
 `pay` throws an exception. Normal code stops right there.
+The red message leaves `pay()` and moves down to its caller. In code this is `throw new PaymentException("card refused")` in Java, or `throw PaymentError("card refused");` in C++. The exception is a normal object, and it carries information: a type, a message and, in Java, the list of calls that led here, called the **stack trace**.
+The lines in `pay()` after the `throw` do not run. If the next line was "send the goods", the goods are not sent. This is the first benefit over an error code: you cannot ignore the problem by accident and continue as if nothing had happened.
 .send s.0>s.1 red throw
 = Unwind the stack
 The runtime looks for a matching `catch`, one caller at a time. `checkout` has none, so it ends too. In C++, destructors of local objects run on the way.
+`pay()` is dark now, because it has been removed from the stack. The search has moved to `checkout()`, which is red. It has no matching `catch`, so it says "not here" and is removed as well. The search continues with `main()`. This walk down the stack is called **unwinding**.
+On the way, things must be cleaned up. In C++ the destructor of every local object runs, so a smart pointer frees its memory and a lock is released even though the function did not end normally. In Java the `finally` blocks run. "Matching" means that the type fits: a `catch` for a parent type also catches its children, so put the more specific catch first.
 .col s 240,60 170x54 Call~stack = pay():dim checkout():red main():gray
 .del e
 .send s.1>s.2 red not here
 = Catch
 `main` has a matching `catch`. It shows a message and the program goes on. Without any catch, the program would end.
+The two upper rows are dark, and `main()` is green: it has the right `catch`. The arrow leads to what the user sees, "Try another card". The program then continues after the try/catch block. It does **not** go back to the line in `pay()` that failed.
+The error was found in one place and handled in another, and `checkout()` in between needed no extra code at all. If nobody catches the exception, the thread ends and Java prints the stack trace, while C++ calls `terminate`. Catch an exception only where you can do something useful. An empty `catch {}` hides the problem, and it is one of the worst habits you can show in an interview.
 .col s 240,60 170x54 Call~stack = pay():dim checkout():dim main():green
 .box c 460,172 150x46 green "Try another card"
 .link b s.2>c green
 = finally always runs
 `finally` runs after success **and** after an error. Close files and connections there, or let try-with-resources do it.
+There are two ways through the picture, and both end at the green block. When nothing fails, the path goes from `try` straight to `finally`. When something fails, it goes through the red `catch` first. Either way `finally` runs, even if the `try` block contains a `return`.
+That makes it the right place for work that must happen in every case, such as closing a file. Do not write a `return` inside `finally`, because it silently replaces the earlier result or swallows the exception. In modern Java, `try (var f = new FileReader("a.txt"))` closes the file for you and is shorter and safer. The one case where `finally` does not run is when the program itself is stopped, for example by `System.exit()`.
 .clear
 .box t 30,130 120x60 blue try
 .box c 240,40 140x60 red catch | only on error
@@ -561,6 +697,8 @@ The runtime looks for a matching `catch`, one caller at a time. `checkout` has n
 ! C++ has no `finally`. It uses destructors (**RAII**) instead.
 = Checked and unchecked (Java)
 **Checked**: the compiler makes you handle or declare it. **Unchecked**: usually a bug in the code. **Error**: do not try to catch it.
+Read the tree from the top: everything that can be thrown is a `Throwable`. It has two branches. The red one, `Error`, means the JVM itself is in trouble, for example no memory is left. The yellow one, `Exception`, is for your program.
+Under Exception there is another split. `IOException` is **checked**: the file may be missing even if your code is perfect, so the compiler makes you write a `catch` or add `throws`. `RuntimeException`, in blue, is **unchecked**. Its children, such as `NullPointerException`, usually mean that the code has a bug, and the right answer is to fix the code. C++ has no checked exceptions at all.
 .clear
 .box t 240,20 160x50 gray Throwable
 .box x 90,120 160x50 yellow Exception
@@ -576,6 +714,8 @@ The runtime looks for a matching `catch`, one caller at a time. `checkout` has n
 > Why two equal students are not equal
 = Two objects, same data
 `a` and `b` are two different objects with roll number 7. `a == b` compares **addresses**, so it is false.
+The variables `a` and `b` are on one side, and each has an arrow to its own object. The two objects are at different addresses, 0x10 and 0x20, although both hold roll number 7. The value above the picture shows the result: `a == b` is false.
+For objects in Java, `==` asks one question only: do both variables point to the **same object**? It never looks inside. It is like asking whether two people hold the same book, instead of whether the two books have the same text. For simple types such as `int` there is no address, so `==` compares the values as you would expect.
 @ a == b: false
 .box a 40,60 130x50 blue a
 .box b 40,210 130x50 violet b
@@ -585,10 +725,14 @@ The runtime looks for a matching `catch`, one caller at a time. `checkout` has n
 .link y b>o2 violet
 = equals() compares meaning
 By default `equals()` also compares addresses. Override it to compare the roll number, and the two students are equal.
+A green line now connects the two objects, marked "same roll". The addresses have not changed, so `a == b` is still false. But `a.equals(b)` is true, because you wrote a method that says what "equal" **means** for students: the same roll number.
+If you do not write this method, your class uses the one from `Object`, which compares addresses like `==`. A good version checks three things in order: is it the same object, is the other one a Student at all (and not null), and are the important fields equal. The parameter type must be `Object`. If you write `equals(Student s)`, you have overloaded the method, not overridden it, and collections will not use it.
 @ a == b: false; a.equals(b): true
 .link z o1-o2 green same roll
 = Now put them in a HashSet
 The set uses `hashCode()` to choose a **bucket** first. Only then does it use `equals()` inside that bucket.
+The card is the inside of a HashSet: a row of numbered **buckets**. Student `a` goes to the yellow block `hashCode()`, which turns the roll number into a number, and that leads to bucket 3. The student is stored there.
+The reason for this is speed. Without buckets, the set would have to compare a new student with every student it already holds. With buckets, it calculates one number, jumps to one bucket, and calls `equals()` only for the few items inside. That is why adding and searching take about the same time in a set of ten and in a set of ten million. HashMap works in the same way with its keys.
 .clear
 @
 .box a 30,60 150x56 blue a | roll 7
@@ -598,6 +742,8 @@ The set uses `hashCode()` to choose a **bucket** first. Only then does it use `e
 .link y h>t.3 yellow
 = equals without hashCode
 `b` is equal to `a`, but the default hash is different. It goes to **another bucket**, so the set keeps both. That is the bug.
+Student `b` has the same roll number, so `equals()` would say that it is equal to `a`. But look at the red path: `hashCode()` gives 1, and `b` is put into bucket 1. The set never looks into bucket 3, so it never calls `equals()` at all. The size is 2.
+The hash is different because you did not override `hashCode()`. The version from `Object` does not know about roll numbers, so two separate objects normally get different numbers. The code compiles and gives no warning. You only notice that a set contains duplicates, or that `map.get(key)` returns null for a key you just put in.
 @ Set size: 2
 .box a 30,60 150x56 violet b | roll 7
 .box h 240,60 140x56 red hashCode() | → 1
@@ -605,6 +751,8 @@ The set uses `hashCode()` to choose a **bucket** first. Only then does it use `e
 .link y h>t.1 red
 = Override both
 Calculate the hash from the same field. Now `b` lands in bucket 3, `equals()` says "same", and the set keeps one.
+Now `hashCode()` is green and uses the roll number, the same field that `equals()` uses. Both students give the same hash, so `b` goes to bucket 3 and meets `a` there. The set calls `equals()`, gets true, and does not add a second copy. The size is 1.
+In Java you can write `return Objects.hash(roll);`, or use a `record`, which creates both methods for you. The rule works in one direction only. Two different students may land in the same bucket by chance, called a **collision**, and then `equals()` tells them apart. Also, never change the roll number while the student is in the set: it would sit in the wrong bucket, and you could not find it again.
 @ Set size: 1
 .box h 240,60 140x56 green hashCode() | → 3
 .col t 480,50 120x44 Buckets = 0 1 2 a~=~b:green 4
@@ -612,6 +760,8 @@ Calculate the hash from the same field. Now `b` lands in bucket 3, `equals()` sa
 ! Equal objects **must** have equal hash codes. Equal hash codes do not mean equal objects.
 = The String surprise
 Literals are shared in the **string pool**, so `==` can be true by luck. `new String("hi")` makes a new object. Always use `equals()` for text.
+Two blue variables, `s1` and `s2`, both point to one green object inside the platform called the string pool. Java stores each text literal only once to save memory, so `s1 == s2` is true. The violet variable `s3` was made with `new`, so it points to its own object outside the pool, and `s1 == s3` is false.
+This is dangerous because `==` works in small tests with literals, and then fails when the text comes from a user or a file. `equals()` compares the letters and is right in every case. Sharing is safe here because a `String` can never be changed after it is created, which we call **immutable**. If you know that one value is not null, write `"hi".equals(s)`, which cannot fail when `s` is null.
 .clear
 @
 .box a 30,40 160x50 blue s1 = "hi"

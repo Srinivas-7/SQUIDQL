@@ -2,6 +2,8 @@
 > What sits between your app and the hardware?
 = Apps want the hardware
 Your browser, editor and music player all need the CPU, memory and disk at the same time.
+The three blue blocks are programs you might have open now. The three gray blocks are the hardware: one CPU, one set of RAM chips, one disk. There are no arrows yet, because we have not said how the programs reach the hardware.
+Think about the numbers. A normal computer runs over a hundred programs at once, but it has only a few CPU cores. Each program was written as if it had the machine to itself. The browser does not know that the music player exists. Somebody has to divide the hardware fairly, decide who goes first, and make sure that one program cannot harm another. That somebody is the operating system.
 .box a1 60,30 140x46 blue @globe Browser
 .box a2 250,30 140x46 blue @file Editor
 .box a3 440,30 140x46 blue @bell Music
@@ -10,6 +12,8 @@ Your browser, editor and music player all need the CPU, memory and disk at the s
 .box disk 440,264 140x46 gray @disk Disk
 = Without an OS: chaos
 Each app would need its own hardware code. One app could take the whole CPU, or write over another app's memory.
+Every red arrow is a program touching the hardware directly. The browser and the editor and the music player all point to the same RAM. Nothing tells them which part belongs to whom, so the music player could overwrite the letter you are typing, by accident.
+There are two separate problems here. The first is **conflict**: two programs use the same thing at the same time. The second is **repeated work**: each program would need code for every model of disk, printer and screen ever made. The first computers really worked in this way, with one program at a time. It was possible only because there was never a second one.
 .link l1 a1>cpu red
 .link l2 a1>ram red
 .link l3 a2>ram red
@@ -18,6 +22,8 @@ Each app would need its own hardware code. One app could take the whole CPU, or 
 .link l6 a2>disk red
 = The OS steps in
 The operating system sits in the middle. Apps ask it for what they need, and only the OS touches the hardware.
+The green slab now lies between the programs and the hardware, and there is no direct way past it. Follow the four messages: the browser asks to open a file, the OS tells the disk to read a block, the disk returns the data, and the OS passes the result to the browser.
+The browser never learned what kind of disk it is. It said "open this file", and the same request works with a hard disk, an SSD or a USB stick. That is the OS as a **simplifier**. On the way, the OS also checked whether this user may read this file, and it could let other programs run while the disk was working. That is the OS as a **manager**.
 .del l1 l2 l3 l4 l5 l6
 .box os 60,136 520x62 green Operating system | processes, memory, files, devices, security
 .send a1>os blue open file
@@ -27,6 +33,8 @@ The operating system sits in the middle. Apps ask it for what they need, and onl
 ! The OS does two jobs: it **shares** the hardware and it **protects** programs from each other.
 = The kernel is the core
 The kernel is the part of the OS that runs with full rights. In a **monolithic** kernel, all services live inside it. It is fast, but one faulty driver can bring everything down.
+The red platform is the kernel. Scheduler, memory, file system and drivers stand on it together, so they can call each other like normal functions, without any detour. The programs in the blue block stay outside and must ask.
+Speed is the big advantage. The danger is that everything on the platform shares the same memory and the same full rights. Drivers are often written by hardware companies, and a mistake in one can overwrite the scheduler's data. Then not one program but the whole machine stops. On Linux this is a **kernel panic**, and on Windows it is the famous blue screen. Note the difference: the kernel is only the core. The operating system also includes the tools, libraries and usually the desktop around it.
 .clear
 .zone k 60,120 520x130 red Kernel mode: monolithic (Linux)
 .box app 250,30 140x46 blue Apps
@@ -37,6 +45,8 @@ The kernel is the part of the OS that runs with full rights. In a **monolithic**
 .link l app>s2 gray
 = Microkernel: move services out
 A **microkernel** keeps only the essentials. File system and drivers run as normal programs, so a crash there is survivable. The price is more messages between parts.
+There are two platforms now. On the red one, in kernel mode, only the scheduler, the memory manager and the message system (IPC) remain. The file system and the drivers have moved to the blue platform and run like ordinary programs.
+Follow the yellow messages. The file system wants data from a driver, so it sends a message to the kernel, and the kernel delivers it. In a monolithic kernel this would be a simple function call. That detour costs time. The reward is safety: if a driver crashes, the system can restart it, just as you restart a program. MINIX and QNX, which is used in cars, work this way. Windows and macOS mix both ideas, and their kernels are called **hybrid**.
 .del k app
 .zone u 60,30 520x120 blue User mode
 .zone k 60,190 520x120 red Kernel mode: microkernel (MINIX)
@@ -52,6 +62,8 @@ A **microkernel** keeps only the essentials. File system and drivers run as norm
 > What really happens when a program calls read()?
 = Two modes
 The CPU runs in one of two modes. Your program runs in **user mode** with limited rights. The kernel runs in **kernel mode** with full rights.
+The blue platform is user mode, with your program and the C library. The red one is kernel mode, with the system call handler, the file system code and the disk. The gap between the two platforms is real: the CPU itself keeps one bit that says which mode is active.
+In user mode, some instructions are forbidden. A program cannot talk to a device, change the memory tables or switch off interrupts. If it tries, the CPU stops it and calls the kernel. This is not a rule that programs are asked to follow. It is enforced by the hardware, so even a harmful program cannot ignore it. That one bit is the foundation of all protection in an operating system.
 .zone u 30,20 580x110 blue User mode
 .zone k 30,160 580x160 red Kernel mode
 .box app 60,56 160x54 blue @file Your program
@@ -61,21 +73,29 @@ The CPU runs in one of two modes. Your program runs in **user mode** with limite
 .box fs 60,196 160x54 red File system code
 = The program calls the library
 `read()` looks like a normal function. It is a thin wrapper that puts the system call number in a register.
+The blue message goes from your program to the C library, and both are on the same platform. Nothing special has happened so far. It is an ordinary function call, in user mode.
+The library prepares the request. Every service of the kernel has a number: on 64-bit Linux, `read` is 0 and `write` is 1. The library puts this number and the arguments into registers: which file, where to store the data, and how many bytes. You could do this yourself, but the library saves you the trouble, and it hides the differences between processors. Not every library function needs the kernel. `strlen()` only counts letters and never leaves user mode.
 .send app>lib blue read(fd)
 = The trap
 A special instruction, the **trap**, switches the CPU to kernel mode and jumps to a fixed kernel address. The program cannot choose where it lands.
+The yellow message crosses from the blue platform to the red one. On modern processors, the instruction is called `syscall`. It does two things in one step: it sets the mode to kernel, and it jumps to an address that the kernel fixed when the computer started.
+These two must happen together. If a program could switch to kernel mode and then continue with its own code, it would have full rights, and all protection would be gone. If it could choose the address, it could jump to a place **after** the security check. So it gets the rights only at the very moment when it gives up control. Inside, the handler uses the number to look up the right function in a table.
 .tone yellow sys
 .link t lib>sys yellow trap
 .send lib>sys yellow syscall 0
 ! The trap is the only door from user mode to kernel mode that a program can open itself.
 = The kernel checks and works
 The kernel checks that the file is open and the memory address belongs to you. Only then does it read the disk.
+Now everything happens on the red platform. The handler passes the request to the file system code, which goes to the disk, and the green message brings the data back. The first message is called "check", and it is important.
+The kernel trusts nothing that comes from user mode. Is this file number really open in this process? May it be read? Does the address of the buffer belong to the program, or is it trying to make the kernel overwrite somebody else's memory? Any "no" ends in an error code. If the data is not in memory yet, the disk needs a long time, so the kernel usually puts the process to sleep and lets another one run.
 .tone red sys
 .send sys>fs red check
 .send fs>disk red read
 .send disk>fs green data
 = Back to user mode
 The data is copied into your buffer and the CPU returns to user mode. Your program continues with the next line.
+The two green messages lead back over the border: from the kernel to the library, and from there to your program. The value 512 is the number of bytes that were read. If something had gone wrong, the library would return -1 and store the reason in `errno`.
+One such trip costs somewhere around a hundred nanoseconds or more, much more than a normal function call. That is why good programs do not read a file one byte at a time. Functions such as `fread` fetch several kilobytes with one system call and then hand them out in small pieces. This is called **buffering**, and it explains why the same program can be many times faster with a small change.
 .send sys>lib green bytes read
 .send lib>app green 512
 ! A **mode switch** is not a **context switch**. The same process was running the whole time.
@@ -84,6 +104,8 @@ The data is copied into your buffer and the CPU returns to user mode. Your progr
 > Follow one process from start to finish
 = Program or process?
 A **program** is a file on disk. When you run it, the OS creates a **process** with its own memory. Run it twice and you get two processes.
+The gray block is a file, `chrome.exe`. It lies on the disk and does nothing, like a recipe in a book. The two arrows show it being started twice. The blue and the violet block are two processes: two meals cooked from one recipe, each in its own pot.
+Each has its own memory, its own number, called the **process ID** or PID, and its own open files. If process 101 changes a variable, 102 does not notice. If 101 crashes, 102 continues. The kernel keeps a record for each process, the **process control block** (PCB), with everything it must remember: the PID, the state, the registers, the memory tables and the open files.
 .box prog 40,140 150x64 gray @file chrome.exe | on disk
 .box p1 400,60 170x64 blue @cpu Process 101 | own memory
 .box p2 400,220 170x64 violet @cpu Process 102 | own memory
@@ -91,6 +113,8 @@ A **program** is a file on disk. When you run it, the OS creates a **process** w
 .link b prog>p2 violet run again
 = Inside its memory
 **Text** holds code, **data** holds globals, the **heap** grows when you ask for memory, and the **stack** grows with each function call. Heap and stack grow towards each other.
+The card is the memory of one process, with high addresses at the top. At the bottom lies the **text**, the machine code. It is read-only, so a program cannot overwrite its own instructions, and two copies of the program can share it. Above it is the data: global and static variables. Those that start at zero are kept in a separate part called BSS.
+The two empty rows in the middle are free space. The heap grows up into it, and the stack grows down into it, so either can use what the other does not need. Endless recursion pushes the stack too far and causes a **stack overflow**. Forgetting to free memory makes the heap grow without end, and that is a **memory leak**.
 .clear
 .col mem 240,40 160x44 Memory~of~one~process = Stack:blue _ _ Heap:green Data:yellow Text:violet
 .txt t1 510,62 blue calls, local variables
@@ -101,6 +125,8 @@ A **program** is a file on disk. When you run it, the OS creates a **process** w
 .txt t6 130,150 green grows up
 = States: born and ready
 A new process joins the **ready** queue. It has everything it needs except the CPU.
+There are five states, and a process is always in exactly one of them. P1 has just been created. The OS has made its PCB and loaded what it needs. The yellow message moves it from New to Ready.
+Ready means: "I could run right now, if somebody gave me the CPU." It is like standing in a queue at a counter. There may be hundreds of processes in this state, and only as many can run as there are cores. On Unix, a new process is made with `fork()`, which copies the parent, and `exec()` then replaces the copy with a different program. After the fork, the parent sees the child's PID, and the child sees 0.
 .clear
 .box new 30,40 100x50 gray New
 .box ready 180,140 120x54 yellow Ready
@@ -111,12 +137,16 @@ A new process joins the **ready** queue. It has everything it needs except the C
 .send new>ready yellow P1
 = Running, then waiting
 The scheduler gives it the CPU. When it asks for disk data, it cannot continue, so it moves to **waiting** and another process gets the CPU.
+Two messages follow P1. First it goes from Ready to Running. This step is called **dispatch**. Then its code asks for data from the disk, and it goes from Running to Waiting.
+Why not let it stay on the CPU? A disk needs perhaps several milliseconds. In that time the CPU could carry out millions of instructions for someone else. So the kernel moves P1 aside and gives the core to the next process. A process can also leave the CPU without asking for anything: when its time slice is over, a timer interrupt sends it back to Ready. The difference is that such a process could go on, while a waiting one could not, even if the CPU were free.
 .link d ready>run green dispatch
 .link w run>wait red needs I/O
 .send ready>run green P1
 .send run>wait red P1
 = Back to ready, not to running
 When the data arrives, the process goes to **ready** and queues again. It does not jump straight back onto the CPU. When all its work is done, it terminates.
+The yellow message shows the important path: from Waiting to **Ready**. The disk has finished, and P1 now has what it needs. But another process is using the CPU, so P1 stands in the queue again. When its turn comes, it goes to Running, and at the end to Terminated.
+After it ends, one thing remains: its exit code, which the parent should collect with `wait()`. Until the parent does this, the entry stays in the process table, and the child is called a **zombie**. It uses no CPU and almost no memory. The opposite case is an **orphan**: the parent ended first, and the child is adopted by process 1.
 .link i wait>ready yellow I/O done
 .link e run>end gray exit
 .send wait>ready yellow P1
@@ -125,6 +155,8 @@ When the data arrives, the process goes to **ready** and queues again. It does n
 ! Waiting → Ready → Running. "Waiting → Running" is the classic wrong answer.
 = Context switch
 To change process, the kernel **saves** the registers of P1 into its PCB, then **loads** those of P2. No user work happens in between.
+The CPU has only one set of registers, and they contain P1's work. The blue message saves them into P1's PCB, including the program counter, `pc`, which tells where to continue. Then the violet message loads the registers of P2. When P1's turn comes again, it continues at exactly the same instruction and does not know that anything happened.
+The saving takes a few microseconds at most. The larger price comes afterwards. The caches are full of P1's data, so P2 is slow until it has loaded its own. Switching between two **threads** of one process is cheaper, because the memory stays the same. A computer that switches too often is busy with switching and gets little work done.
 .clear
 .box p1 40,40 150x60 blue PCB of P1 | pc = 0x40, regs
 .box p2 450,40 150x60 violet PCB of P2 | pc = 0x88, regs
@@ -137,6 +169,8 @@ To change process, the kernel **saves** the registers of P1 into its PCB, then *
 > What do threads share, and what is their own?
 = One process, one thread
 A process has code, data, heap and open files. With one thread, there is one stack and one flow of work.
+The blue platform is one process. The three gray blocks at the back are what it owns: the code, the heap with the global variables, and the open files. The green block is its only thread, which has a stack, registers and a program counter.
+It helps to separate the two ideas. The process is the **container**: it owns the resources. The thread is the **worker**: it carries out instructions. A process with one thread can do only one thing at a time. If it waits for a slow download, the whole program stands still, and the window does not react to your clicks. That is the reason why nearly every program with a window uses more than one thread.
 .zone p 60,20 520x300 blue Process
 .box code 90,50 140x46 gray Code
 .box heap 250,50 140x46 gray Heap + globals
@@ -144,25 +178,35 @@ A process has code, data, heap and open files. With one thread, there is one sta
 .box t1 90,150 140x140 green Thread 1 | stack, registers, pc
 = Add more threads
 New threads share code, heap and files. Each one only needs its own **stack**, **registers** and **program counter**, so creating one is cheap.
+Three workers are now on the same platform. The gray blocks were not copied. All three use the same code, the same heap and the same files. What each has of its own is written on its block: a stack, registers and a program counter.
+Why must these three be separate? Each thread is at a different line of the code, so it needs its own program counter. Each has called different functions, so it needs its own stack for the local variables. Creating a process means setting up a whole new memory space. Creating a thread needs only a new stack and a small record, so it is often ten times faster or more. A server can start hundreds of them.
 .box t1 80,150 150x140 green Thread 1 | stack, regs, pc
 .box t2 245,150 150x140 blue Thread 2 | stack, regs, pc
 .box t3 410,150 150x140 violet Thread 3 | stack, regs, pc
 = Talking is easy
 Threads pass data by writing to the shared heap. No kernel call is needed. This is also the danger: two threads can write at once.
+The heap is yellow because it is busy. Thread 1 writes a value there, and Thread 2 reads it straight away. For two processes, the same exchange would need help from the kernel.
+But look at it from the other side. Nothing stops Thread 3 from writing to the same place at the same moment. The result then depends on tiny differences in timing. The program may work a thousand times in tests and fail once for a customer. Such errors are among the hardest to find, because they often disappear when you look for them. The next lessons are about locks, which are the usual cure. A safer design is to share as little as possible.
 .tone yellow heap
 .send t1>heap green write
 .send heap>t2 blue read
 ! Shared memory makes threads fast **and** makes locks necessary.
 = One crash ends them all
 If one thread makes a bad memory access, the OS ends the whole process. That is why Chrome puts sites in separate **processes**.
+Thread 2 read an address that does not belong to the process. All blocks have turned red, including the two threads that did nothing wrong. The whole platform goes down.
+The OS cannot remove only the guilty thread, because the threads share the heap. Perhaps Thread 2 damaged something there before it failed, and the others would continue with broken data. So protection exists between processes, not between threads. This is why Chrome uses a separate process for each site: a crashed tab leaves the others alive, and a harmful page cannot read the memory of your bank's page. It pays for that with more memory. In an interview, always mention this trade-off: threads are light, processes are safe.
 .tone red t2 heap t1 t3
 .txt x 320,308 red segmentation fault in thread 2
 = One core: concurrency
 On one core, threads take turns. Both make progress, but only one runs at any instant.
+The row of blocks is time, from start to end, on one core. T1 runs for two units, then T2, then T1 again, then T2 again. At any single moment only one of them is running. Together they need 8 units.
+For a person, it looks as if both run at the same time, because the core switches many times per second. So is it useful at all? For pure calculation, no: it even costs a little for the switching. But it is very useful when threads **wait**. While T1 waits for the network, T2 can use the core, and no time is lost. That is why a web server with a single core can still serve many users.
 .clear
 .gantt c 60,80 60 One~core = T1:2:green T2:2:blue T1:2:green T2:2:blue
 = Two cores: parallelism
 On two cores, they truly run at the same time and finish in half the time.
+Below, each thread has a core of its own. T1 and T2 both run from 0 to 4 and are finished after 4 units, not 8. This is parallelism, and it needs hardware with at least two cores.
+Do not expect that eight cores always make a program eight times faster. Some parts cannot be divided. If a quarter of the work must be done step by step, then even with endless cores the program becomes at most four times faster. This is **Amdahl's law**. Threads also wait for each other's locks. A picture to remember: one cook who prepares two dishes in turns is concurrency, and two cooks at two stoves are parallelism.
 .gantt d 60,180 60 Core~1 = T1:4:green
 .gantt e 60,264 60 Core~2 = T2:4:blue
 ! **Concurrency** is dealing with many things. **Parallelism** is doing them at the same instant.
@@ -171,6 +215,8 @@ On two cores, they truly run at the same time and finish in half the time.
 > Who gets the CPU next?
 = Three schedulers
 The **long-term** scheduler lets jobs into memory. The **short-term** one picks who gets the CPU, many times a second. The **medium-term** one moves processes out to disk when memory is tight.
+Follow the three arrows. The gray one is the long-term scheduler: it takes a job from the disk and brings it into the ready queue. The green one is the short-term scheduler: it picks a process from the queue and gives it the CPU. The violet one is the medium-term scheduler: it moves a process out of memory and back in later.
+The names tell you how often they work. The short-term scheduler runs every few milliseconds, so it must be very fast. The long-term one decides how many processes are in memory at all, called the **degree of multiprogramming**. Phones and laptops do not really have a long-term scheduler, because everything you start is admitted at once. When people say "the scheduler", they mean the short-term one.
 .box job 20,60 130x54 gray @disk Job queue
 .cells rq 220,64 50x46 Ready~queue = P1:yellow P2:yellow P3:yellow
 .box cpu 480,60 130x54 green @cpu CPU
@@ -182,20 +228,28 @@ The **long-term** scheduler lets jobs into memory. The **short-term** one picks 
 .send rq>cpu green P1
 = First come, first served
 P1 needs 8 units and arrived first. Three short jobs wait behind it. This is the **convoy effect**.
+The blocks show who has the CPU, and the numbers below are the time. P1 is long and red, from 0 to 8. The other three wait behind it, although together they need only 7 units. The last one, P4, needs a single unit and gets its turn at 14.
+It is like standing behind a full shopping trolley with one bottle of water in your hand. The method is simple and fair in one sense: nobody can be overtaken, so nobody waits for ever. It is also **non-preemptive**, which means that a process keeps the CPU until it finishes or waits by itself. For a computer with a screen it is a bad choice, because one long calculation would freeze everything.
 .clear
 @ Average wait: 7
 .gantt g 50,70 36 FCFS = P1:8:red P2:4:blue P3:2:green P4:1:violet
 = Shortest job first
 When the CPU is free, pick the shortest job. Average waiting falls. But you must know the burst times, and a long job can **starve**.
+The upper row is FCFS, and the lower one is the new order. P1 still goes first, because at time 0 it is the only process that has arrived. But at time 8 the CPU is free, and the shortest one goes next: P4 with 1, P3 with 2, then P2 with 4. The average wait falls from 7 to 5.5.
+Why does this help? If a short job goes before a long one, the short one saves a lot of waiting and the long one loses only a little. For jobs that are all present at the start, this gives the smallest possible average. The weak point is that nobody knows how long a job will take. Real systems estimate it from how long the process ran the last few times.
 @ FCFS wait: 7; SJF wait: 5.5
 .gantt h 50,164 36 SJF = P1:8:red P4:1:violet P3:2:green P2:4:blue
 = Round robin
 Everyone gets a small slice, then goes to the back of the queue. The first response comes quickly, so it feels fair and interactive.
+In the third row, every process gets at most 2 units, called the **time quantum** or slice. P1 runs from 0 to 2 and is then interrupted, although it is not finished. It appears three times in the row. P2, P3 and P4 all get their first turn early.
+Look at how fast each gets a first reaction: P4 has to wait until 14 in the first row, and until 8 here. On a screen, this is what people notice. It works because a timer interrupt returns control to the kernel, so no program can keep the CPU. Choosing the slice is the difficult part. It should be much longer than a context switch, and long enough for most short tasks to finish in one go. Typical values are between 10 and 100 milliseconds.
 @ FCFS wait: 7; SJF wait: 5.5; Round robin wait: 5
-.gantt i 50,258 36 Round~robin,~slice~2 = P1:2:red P2:2:blue P3:2:green P1:2:red P4:1:violet P2:2:blue P1:4:red
+.gantt i 50,258 36 Round~robin = P1:2:red P2:2:blue P3:2:green P1:2:red P4:1:violet P2:2:blue P1:4:red
 ! A very small slice wastes time on switching. A very large one turns round robin into FCFS.
 = Priority and starvation
 High priority runs first. If high-priority work keeps arriving, a low-priority process may never run.
+The queue is sorted by importance. The three red ones at the front have a high priority, and P1 at the back is dark, with a low one. Two messages show P7 and P5 going to the CPU. If new important processes arrive all the time, P1 never moves.
+Priorities make sense: moving the mouse is more urgent than a backup. They come in two kinds. In the **preemptive** kind, a new important process pushes the running one off the CPU at once. In the **non-preemptive** kind, it waits until the CPU is free. Starvation is different from deadlock. Here the system is working normally and other processes make progress. Only this one is unlucky, and in theory it could still run one day.
 .clear
 @
 .col q 60,50 170x40 Ready~queue = High~P7:red High~P5:red High~P4:red Low~P1:dim
@@ -205,6 +259,8 @@ High priority runs first. If high-priority work keeps arriving, a low-priority p
 .send q.1>cpu red P5
 = The fix: aging
 Raise the priority a little for every moment spent waiting. Sooner or later the old process reaches the top.
+P1 is green now and stands at the front, before three processes that used to be more important. Its priority rose a little for every moment it spent in the queue, and in the end it was the highest.
+For example, add 1 to the priority for every second of waiting. A process that starts at 1, among others at 50, then gets its turn after about 50 seconds at the latest. The wait can be long, but it has an end, and that is the point. After it has run, its priority goes back to the old value. There is a famous story of a low-priority job that was found still waiting in an old computer when it was switched off after years. It is probably only a legend, but it is easy to remember.
 .del a
 .col q 60,50 170x40 Ready~queue = Aged~P1:green High~P5:red High~P4:red High~P9:red
 .link a q.0>cpu green
@@ -212,6 +268,8 @@ Raise the priority a little for every moment spent waiting. Sooner or later the 
 ! Starvation is waiting forever while others run. **Aging** is the standard answer.
 = Multilevel feedback queue
 A new process starts in the top queue with a short slice. If it uses the whole slice, it drops a level. Short, interactive work stays on top without the OS knowing burst times.
+There are three queues. Queue 1 is green, has the highest priority and the shortest slice, 8 ms. A new process begins there. If it is finished within 8 ms, or waits for the keyboard, it stays on that level. If it used the whole slice, it is probably a long calculation, so the arrow "used it all" moves it down to Queue 2, and later to Queue 3.
+The clever part is that nobody has to say how long a process will take. The system watches what it **does** and learns from it. Lower queues run only when the upper ones are empty, so long jobs could starve. For that reason all processes are moved back to the top from time to time. Windows uses a scheduler of this kind. Linux follows a different idea and tries to give every process a fair share of CPU time.
 .clear
 .box q1 60,40 260x54 green Queue 1 | slice 8 ms, highest priority
 .box q2 60,140 260x54 yellow Queue 2 | slice 16 ms
@@ -229,30 +287,42 @@ A new process starts in the top queue with a short slice. If it uses the whole s
 > The same four processes, run through four algorithms
 = The input
 P1 arrives first and is long. The others arrive one after another and are short.
+The table has three columns. **Arrival** is the moment when the process enters the ready queue. **Burst** is how much CPU time it needs. P1 arrives at 0 and needs 8. P2 comes at 1 and needs 4, P3 comes at 2 and needs 2, and P4 comes at 3 and needs only 1.
+Add up the bursts first: 8 + 4 + 2 + 1 = 15. Every chart in this lesson must end at 15, as long as the CPU is never idle. That is a quick way to find mistakes. Draw the chart first, then read off when each process finishes, and only then calculate. Most errors in exams come from forgetting that a process cannot run before it has arrived.
 .table in 190,60 90,85,85 Input = Process | Arrival | Burst // P1:red | 0 | 8 // P2:blue | 1 | 4 // P3:green | 2 | 2 // P4:violet | 3 | 1
 = FCFS
 Run in order of arrival. For P4: turnaround = 15 - 3 = 12, and waiting = 12 - 1 = 11.
+The chart below the table is easy: P1, P2, P3, P4, one after the other. P1 ends at 8, P2 at 12, P3 at 14, and P4 at 15. Those are the **completion times**.
+Now two calculations for each. Turnaround is completion minus arrival, the whole time from arriving to being done. P2: 12 - 1 = 11. Waiting is turnaround minus burst, the time it only stood in the queue. P2: 11 - 4 = 7. The average wait is (0 + 7 + 10 + 11) / 4 = 7. Look at P4: it needs one unit of work and waits for eleven. That number is the convoy effect.
 @ Average turnaround: 10.75; Average wait: 7
 .gantt g 50,250 36 FCFS = P1:8:red P2:4:blue P3:2:green P4:1:violet
 .table in 160,40 90,100,120 Result = Process | Turnaround | Waiting // P1:red | 8 | 0 // P2:blue | 11 | 7 // P3:green | 12 | 10 // P4:violet | 12 | 11
 = SJF, non-preemptive
 At time 8 all three short jobs are waiting. The shortest goes first: P4, then P3, then P2.
+P1 still runs first and is not interrupted, because at time 0 nobody else is there. When it finishes at 8, the scheduler looks at the queue: P2 needs 4, P3 needs 2, P4 needs 1. It takes them in the order 1, 2, 4.
+P4 ends at 9, so its turnaround is 9 - 3 = 6 and its wait is 5, not 11. P2 now goes last and waits 10, which is 3 more than before. Overall, the average drops to (0 + 10 + 7 + 5) / 4 = 5.5. "Non-preemptive" is the important word: the choice is made only when the CPU becomes free. The big delay is still there, because nobody may interrupt P1.
 @ Average turnaround: 9.25; Average wait: 5.5
 .gantt g 50,250 36 SJF = P1:8:red P4:1:violet P3:2:green P2:4:blue
 .table in 160,40 90,100,120 Result = Process | Turnaround | Waiting // P1:red | 8 | 0 // P2:blue | 14 | 10 // P3:green | 9 | 7 // P4:violet | 6 | 5
 = SRTF: preempt when shorter
 At time 1, P2 needs 4 and P1 still needs 7, so P2 takes over. At time 2, P3 needs only 2, so it takes over again.
+The chart begins with small pieces, because now a running process can be replaced. At time 1, P2 arrives with 4 units. P1 still needs 7, so P2 takes the CPU. At time 2, P3 arrives with 2, less than the 3 that P2 has left. At time 4, P3 is done, and P4 needs only 1. Then P2 finishes its 3, and P1 gets the rest.
+At each arrival, compare the time **left**, not the full burst. That is what the R in Shortest **Remaining** Time First means. The average wait falls to (7 + 3 + 0 + 1) / 4 = 2.75. P1 pays: it finishes at 15 and waits 7 units, where it did not wait at all before. For the calculation nothing changes. Use the last end time of each process.
 @ Average turnaround: 6.5; Average wait: 2.75
 .gantt g 50,250 36 SRTF = P1:1:red P2:1:blue P3:2:green P4:1:violet P2:3:blue P1:7:red
 .table in 160,40 90,100,120 Result = Process | Turnaround | Waiting // P1:red | 15 | 7 // P2:blue | 7 | 3 // P3:green | 2 | 0 // P4:violet | 2 | 1
 ! SRTF gives the lowest average waiting time, and the long job pays for it.
 = Round robin, slice 2
 After each slice the process goes to the back of the queue. Waiting is not the lowest, but every process gets an early first turn.
+Keep a queue on paper while you follow this. P1 runs from 0 to 2. Meanwhile P2 and P3 have arrived, so the queue is P2, P3, P1. P2 runs until 4, and during that time P4 joined, behind P1. So the order goes on: P3, P1, P4, P2, P1.
+One detail decides the whole chart. At time 2, P3 arrives at the same moment as P1 is sent back. The usual rule is that the new one goes into the queue first. Say this rule aloud, because the other one gives a different answer. P4 needs only 1 unit, so it does not use its whole slice, and the next process starts at once. The average wait is (7 + 6 + 2 + 5) / 4 = 5.
 @ Average turnaround: 8.75; Average wait: 5
 .gantt g 50,250 36 Round~robin = P1:2:red P2:2:blue P3:2:green P1:2:red P4:1:violet P2:2:blue P1:4:red
 .table in 160,40 90,100,120 Result = Process | Turnaround | Waiting // P1:red | 15 | 7 // P2:blue | 10 | 6 // P3:green | 4 | 2 // P4:violet | 6 | 5
 = Compare
 SRTF wins on waiting time. Round robin is the practical choice when users are waiting for a response.
+The four bars show the average wait: the shorter, the better. SRTF wins clearly with 2.75, and FCFS is last with 7. But the waiting time is not the only thing that matters.
+SRTF needs to know the future, it switches often, and long jobs may starve. Round robin has an average of 5, but nobody has to wait long for the first turn. That is the **response time**, and it is what a person in front of a screen feels. So the answer to "which is best?" is always "for what?" For a computer that works through a pile of jobs at night, use shortest job first. For people, use round robin, usually combined with priorities. Mention both numbers: average waiting time and response time.
 .clear
 @
 .bar a 200,60 233x20 100 red FCFS: wait 7
@@ -265,18 +335,24 @@ SRTF wins on waiting time. Round robin is the practical choice when users are wa
 > How two threads lose an update, and how a lock stops it
 = Shared data
 Two threads each run `count++`. The value starts at 5, so the answer should be 7.
+The green block is one place in memory with the value 5. The two threads, A and B, both want to add 1. Each thread has its own register, a small store inside the CPU, and both are still empty.
+The code is one short line, and it looks as if nothing could go wrong. If A did its work and then B did its own, the result would be 7. That is what everyone expects. But nobody told the threads to wait for each other. They may run on two cores at exactly the same time, or the scheduler may stop one in the middle. The next two steps show an unlucky order.
 @ count: 5; Expected: 7
 .box a 40,60 150x60 blue Thread A | register: -
 .box b 450,60 150x60 violet Thread B | register: -
 .box m 245,220 150x64 green @memory count = 5
 = Both read
 `count++` is really three steps: read, add, write. A reads 5. Before A writes, B also reads 5.
+Both registers now contain 5. The computer cannot add directly in memory. It loads the value into a register, adds there, and stores the result. Between these three steps, anything can happen.
+Thread A has read 5, but has not written anything yet. At this moment B reads too, and it also sees 5, because the memory has not changed. From now on the mistake can no longer be avoided. B is working with a value that will soon be old, and it does not know. Notice that no single line in the code is wrong. It is the **order** of the steps that causes the damage, and you cannot see that by reading the program.
 .box a 40,60 150x60 blue Thread A | register: 5
 .box b 450,60 150x60 violet Thread B | register: 5
 .send m>a blue 5
 .send m>b violet 5
 = Both write 6
 Each adds one to its own 5 and writes 6. One update is lost, and no error appears.
+Both threads calculated 5 + 1 = 6 and wrote 6. The memory is red: it holds 6, and it should be 7. Two additions were done, and one has disappeared.
+What makes it so bad is the silence. There is no crash and no message. And it does not happen every time, only when the two overlap in this way. The program could be right ten thousand times and wrong once. If `count` is the number of seats sold, one seat has now been sold twice. To prevent it, only one thread at a time may be inside the critical section. This is called **mutual exclusion**. A good solution also guarantees that somebody can always enter, and that nobody waits for ever.
 @ count: 6; Expected: 7
 .box a 40,60 150x60 blue Thread A | register: 6
 .box b 450,60 150x60 violet Thread B | register: 6
@@ -286,6 +362,8 @@ Each adds one to its own 5 and writes 6. One update is lost, and no error appear
 ! A **race condition**: the result depends on who runs first. The code touching `count` is the **critical section**.
 = Add a mutex
 A must take the lock before it touches `count`. B asks for the same lock and is put to sleep.
+The yellow block is a mutex, a lock that only one thread can hold. A asked first and is green. B asked too, but the lock is taken, so B sleeps and is dark. The count is untouched, and only A may work with it.
+Is the lock itself not a shared variable with the same problem? It would be, but the CPU offers special instructions, such as **test-and-set** or **compare-and-swap**, that read and write in one step that cannot be divided. Mutexes are built on them. A sleeping thread uses no CPU. The alternative is a **spinlock**, where the thread keeps asking in a loop. That wastes time, but it is faster if the wait is very short, so kernels use it.
 @ count: 5
 .box a 40,60 150x60 green Thread A | holds the lock
 .box b 450,60 150x60 dim Thread B | sleeping
@@ -295,6 +373,8 @@ A must take the lock before it touches `count`. B asks for the same lock and is 
 .send b>l red lock?
 = Unlock and take turns
 A finishes all three steps and unlocks. B wakes, reads 6 and writes 7. No update is lost.
+Three messages in order. A unlocks. B takes the lock. B writes 7. When B read the value, A had finished completely, so B saw 6 and not the old 5. The two did their work one after the other, although they started together.
+In Java you write `synchronized`, and in C++ `std::lock_guard`, which unlocks by itself when the block ends, even after an exception. Forgetting to unlock would leave B asleep for ever. Keep the locked part short, because all others wait during that time. Calculate first, then lock, then store. And every piece of code that touches `count` must use the **same** lock. A single place without it is enough to bring the error back.
 @ count: 7; Expected: 7
 .box a 40,60 150x60 dim Thread A | done
 .box b 450,60 150x60 green Thread B | holds the lock
@@ -305,6 +385,8 @@ A finishes all three steps and unlocks. B wakes, reads 6 and writes 7. No update
 .send b>m violet 7
 = Semaphore: a counter
 A semaphore lets up to N threads in. With 2 printers it starts at 2. The third thread finds 0 and waits for a `signal`.
+Three threads want to print, and there are two printers. The semaphore begins at 2, one for each free printer. T1 calls `wait`, and the number drops to 1. T2 does the same, and it drops to 0. T3 finds 0 and is blocked, shown in red. When T1 has finished printing, it calls `signal`, and T3 is woken.
+You will also see the names P and V, or acquire and release. A semaphore that only has the values 0 and 1 is called **binary**. It looks like a mutex, but there is one difference: a mutex must be unlocked by the thread that locked it. Any thread may signal a semaphore. That makes it useful for messages such as "the data is ready, you can start now".
 .clear
 @ Semaphore: 0
 .col t 60,60 130x50 Threads = T1:green T2:green T3:red
@@ -320,6 +402,8 @@ A semaphore lets up to N threads in. With 2 printers it starts at 2. The third t
 > Three small stories that every interviewer knows
 = Producer and consumer
 A producer adds items and a consumer takes them. The buffer has 4 slots. `empty` counts free slots and `full` counts filled ones.
+The row of blocks in the middle is the buffer, a small store with 4 places. Two are filled with A and B, and two are free. The producer puts items in, and the consumer takes them out. Think of a kitchen and a waiter with a shelf between them.
+There are three rules. The producer must not add to a full buffer. The consumer must not take from an empty one. And both must not change the buffer at the same moment. One semaphore for each rule solves it: `empty` starts at 4, `full` starts at 0, and `mutex` starts at 1. The producer calls `wait(empty)`, `wait(mutex)`, adds the item, then `signal(mutex)`, `signal(full)`. The consumer does the same with empty and full exchanged.
 @ empty: 2; full: 2; mutex: 1
 .box p 20,120 120x60 blue Producer
 .cells buf 200,125 60x50 Buffer = A:green B:green _ _
@@ -328,12 +412,16 @@ A producer adds items and a consumer takes them. The buffer has 4 slots. `empty`
 .send buf>c violet item
 = Buffer full
 `wait(empty)` finds 0, so the producer sleeps. It cannot overwrite data. A `signal(empty)` from the consumer wakes it.
+All four places are green, so `empty` is 0. The producer called `wait(empty)`, found nothing free, and is now asleep. It does not go round in a loop asking "is there space now?" It uses no CPU time at all.
+The violet message shows the consumer taking an item. It then calls `signal(empty)`, and that wakes the producer. The two regulate each other without speaking directly. If the producer is too fast, the full buffer slows it down. If the consumer is too fast, the empty one does. You meet this pattern everywhere: a video player that loads ahead, a print queue, or message systems such as Kafka between two servers. In Java, `BlockingQueue` has it built in.
 @ empty: 0; full: 4; mutex: 1
 .cells buf 200,125 60x50 Buffer = A:green B:green C:green D:green
 .box p 20,120 120x60 red Producer | asleep
 .send c>buf violet take
 = The famous bug
 Swap the two waits and the producer takes `mutex` first, then sleeps on `empty`. The consumer needs `mutex` to make room. Nobody can move.
+The producer is red and holds the mutex, but it is sleeping, because the buffer is full. The consumer is red as well. It wants to take an item, which would make space, but for that it needs the mutex. So one waits for space, the other for the lock, and neither can give what the other needs.
+The cause is two lines in the wrong order. With `wait(mutex)` first, the producer locks the room and then falls asleep inside. The general lesson is worth remembering: do not go to sleep while you hold a lock that someone else needs to wake you up. The order of the two `signal` calls at the end is harmless, because signalling never makes anyone wait.
 @ empty: 0; full: 4; mutex: 0
 .box p 20,120 120x60 red Producer | holds mutex
 .box c 500,120 120x60 red Consumer | wants mutex
@@ -341,6 +429,8 @@ Swap the two waits and the producer takes `mutex` first, then sleeps on `empty`.
 ! Wait on the counting semaphore first, and take the mutex last.
 = Dining philosophers
 Five philosophers, five forks. Each needs two forks. If all pick up the left fork at once, each waits for a neighbour, forever.
+Five philosophers sit around a table, with one fork between each two. The label on every block shows which fork they hold, and each arrow shows which one they want. Follow the arrows: P1 waits for P2, P2 for P3, and so on, and P5 waits for P1. The circle is closed.
+All did the same reasonable thing: take the left fork, then the right one. It goes wrong only if all of them start at the same moment. In real programs the philosophers are threads and the forks are locks. A transfer between two bank accounts locks both accounts. If two people send money to each other at the same time, you have a table with two philosophers. The problem shows that each part can be correct and the whole can still get stuck.
 .clear
 @
 .box p1 270,10 100x44 red P1 | holds F1
@@ -355,6 +445,8 @@ Five philosophers, five forks. Each needs two forks. If all pick up the left for
 .link e p5>p1 red wants F1
 = Break the circle
 Let one philosopher pick up the other fork first. P5 now reaches for F1 before F5. The circle cannot close, so someone always eats.
+P5 is yellow. It now asks for fork F1 first. P1 already has F1, so P5 waits with **empty hands**. Because of that, F5 is free, and P4 can take it as its second fork. P4 is green: it eats, puts down both forks, and then P3 can eat, and so on.
+One single different rule was enough. In general terms: number the forks, and always take the smaller number first. For P5 that is F1, not F5. There are other good solutions. Let only four people sit at the table, so at least one always gets two forks. Or pick up both forks at once or none. In your code, the numbered version is the easiest: lock the account with the smaller id first.
 .del e
 .box p5 80,100 100x44 yellow P5 | wants F1
 .box p4 140,260 100x44 green P4 | eating
@@ -363,6 +455,8 @@ Let one philosopher pick up the other fork first. P5 now reaches for F1 before F
 ! Any fix works if it breaks one of the four deadlock conditions. This one breaks **circular wait**.
 = Readers and writers
 Many readers may read together. A writer needs to be alone. The first reader locks writers out, and the last one lets them in.
+Three readers are connected to the data at the same time. That is safe, because reading changes nothing. The writer is red and waits. If it changed the data now, a reader could see half of the old and half of the new.
+The number `readCount` controls this. The first reader raises it from 0 to 1 and locks the writer out. The others just walk in. When the last one leaves and it drops to 0, the writer may enter. The counter itself is shared, so it needs its own small mutex. This pattern is worth using when there are many reads and few writes, such as with settings or a price list. In Java it is called `ReadWriteLock`. If there are many writes, a normal mutex is simpler and often faster.
 .clear
 @ readCount: 3
 .col r 50,60 130x46 Readers = R1:green R2:green R3:green
@@ -378,6 +472,8 @@ Many readers may read together. A writer needs to be alone. The first reader loc
 > Four processes stuck forever, and how to avoid it
 = Two locks, two processes
 P1 holds the printer. P2 holds the scanner. So far everything is fine.
+Two processes and two devices. The arrow from the printer to P1 says "held by P1". The arrow from the scanner to P2 says "held by P2". Each process has one device, and nobody is waiting.
+This kind of drawing is a **resource allocation graph**. An arrow from a resource to a process means that the process has it. An arrow in the other direction means that the process wants it. Printers and scanners are only the traditional examples. In your programs, the resources are locks, rows in a database, or places in a connection pool. The situation is still harmless. But both processes hold something and may ask for more, and that is how it begins.
 .box p1 60,60 140x56 blue P1
 .box p2 440,220 140x56 violet P2
 .box r1 440,60 140x56 yellow @printer Printer
@@ -386,12 +482,16 @@ P1 holds the printer. P2 holds the scanner. So far everything is fine.
 .link b r2>p2 green held by P2
 = Each wants the other
 Now P1 asks for the scanner and P2 asks for the printer. The arrows form a **cycle**, and nobody can move.
+Two new red arrows. P1 wants the scanner, which P2 has. P2 wants the printer, which P1 has. Follow the arrows from P1: scanner, P2, printer, and back to P1. You can go round for ever, and that is what a cycle means.
+P1 will give back the printer only after it has got the scanner. P2 will give back the scanner only after it has got the printer. So both wait for something that will never happen. No error is shown, and the CPU is idle. The program is simply "frozen". One detail: if there were **two** scanners, a cycle would not always mean a deadlock, because another process could give the second one back.
 .tone red p1 p2
 .link c p1>r2 red wants
 .link d p2>r1 red wants
 ! P → R is a request. R → P is an assignment. With one instance of each resource, a cycle **is** a deadlock.
 = Four conditions, all needed
 Deadlock needs all four at once. Break any one and it cannot happen.
+The four red blocks are the four conditions. **Mutual exclusion**: only one can use the resource. **Hold and wait**: a process keeps what it has while it asks for more. **No preemption**: nobody can take it away. **Circular wait**: the waiting forms a closed chain.
+They must all be true together, so you need to remove only one. The first is often impossible to remove, because two people cannot print on the same page. The second: ask for everything at once, which wastes resources. The third: if you cannot get the next lock, give up those you have and try again later. The fourth: always take locks in a fixed order. That last one costs almost nothing, and it is what people really use.
 .clear
 .box a 40,60 260x70 red Mutual exclusion | cannot be shared
 .box b 340,60 260x70 red Hold and wait | keeps one, asks for another
@@ -399,6 +499,8 @@ Deadlock needs all four at once. Break any one and it cannot happen.
 .box d 340,190 260x70 red Circular wait | a closed chain
 = Prevention: lock in order
 Give every lock a number and always take the lower one first. Both processes now ask for lock 1 first, so no circle can form.
+The locks have numbers. P1 took lock 1 and then lock 2, so it is green and can work. P2 also starts with lock 1. It is taken, so P2 waits, but it holds nothing that P1 could need.
+Why can there be no circle? Everyone moves only from smaller to larger numbers. In a circle, somebody would have to go from a larger number back to a smaller one. For bank accounts, use the account number: whether you send money from 7 to 3 or from 3 to 7, always lock 3 first. The difficulty in large programs is that all programmers must know the order and keep it. A second safety net is `tryLock` with a time limit: give up after one second, release everything, and try again.
 .clear
 .box p1 40,60 140x56 green P1 | holds 1 and 2
 .box p2 40,220 140x56 dim P2 | waits for 1
@@ -413,15 +515,21 @@ Give every lock a number and always take the lower one first. Both processes now
 ! This is the answer to "how do you avoid deadlock in **your** code?"
 = Avoidance: Banker's algorithm
 `Need = Max - Allocation`. With 3 units free, look for a process whose need fits. Only P2 needs 3 or less.
+Each row of the table is a process. It has already received some units, it announced its maximum at the start, and the last column is the difference. There are 12 units in total. 5 + 2 + 2 = 9 are lent, so 3 are free.
+The bank asks: "If everybody suddenly wants the maximum, can I still get out of this?" P1 needs 5 more, and that is too much. P3 needs 7, also too much. P2 needs only 2, and we have 3. So there is at least one who can be served completely. The name comes from a banker who lends money only as long as he is sure that all customers can be paid in some order.
 .clear
 @ Available: 3
 .table t 130,60 95,95,95,95 One~resource~type,~12~units = Process | Allocated | Max | Need // P1 | 5 | 10 | 5 // P2:green | 2 | 4 | 2:green // P3 | 2 | 9 | 7
 = Let P2 finish
 Lend 2 to P2. It finishes and returns everything, so 5 units are free. Now P1 fits.
+P2 got its 2 units, reached its maximum of 4, finished, and returned everything. The free amount is now 3 - 2 + 4 = 5. A quicker way to calculate: add what it held before, 3 + 2 = 5.
+Now look at the table again with 5 free units. P1 needs exactly 5, so its row is green. P3 still needs 7 and has to wait. This is how the algorithm works: find someone who fits, let them finish, take back what they had, and repeat. Important: nothing of this really happens. The bank only plays it through **in its head**, before it agrees to a request. If no safe order can be found, the process must wait, even though enough units are free at that moment.
 @ Available: 5; Safe order: P2
 .table t 130,60 95,95,95,95 One~resource~type,~12~units = Process | Allocated | Max | Need // P1:green | 5 | 10 | 5:green // P2:dim | done:dim | 4:dim | 0:dim // P3 | 2 | 9 | 7
 = The state is safe
 P1 finishes and 10 units are free. P3 can finish too. Everyone can end in the order P2, P1, P3, so the state is **safe**.
+All three rows are done. P1 returned its 5, which makes 10 free units. P3 needed 7, got them, and returned everything, so all 12 are back. The order P2, P1, P3 is a **safe sequence**. There may be more than one, and one is enough.
+Real operating systems hardly ever use this method. Nobody knows in advance how much a process will need, the number of processes changes all the time, and the check costs time at each request. Most systems, including Linux and Windows, simply ignore the problem and leave it to the programmer. This is called the **ostrich algorithm**. Databases do something else: they detect the circle, stop one transaction, and let it start again.
 @ Available: 12; Safe order: P2, P1, P3
 .table t 130,60 95,95,95,95 One~resource~type,~12~units = Process | Allocated | Max | Need // P1:dim | done:dim | 10:dim | 0:dim // P2:dim | done:dim | 4:dim | 0:dim // P3:green | done:green | 9 | 0:green
 ! Unsafe does not mean deadlock. It means a deadlock **could** happen.
@@ -430,16 +538,22 @@ P1 finishes and 10 units are free. P3 can finish too. Everyone can end in the or
 > Two processes cannot see each other's memory. How do they talk?
 = Separate worlds
 Each process has its own address space. A normal write in A can never be seen by B.
+Process A and Process B are two separate blocks, and the kernel lies between them. If A writes something to address 1000, and B reads address 1000, B does not see it. The same number leads to two different places in RAM.
+This separation is intended. It protects your bank's program from your game. But sometimes processes must work together: the browser needs the network service, and the shell connects two commands. So there must be controlled ways through the wall, and only the kernel can open them. The next steps show the most important ones. Threads of the same process do not have this problem, because they share their memory from the beginning.
 .box a 40,120 150x70 blue @cpu Process A
 .box b 450,120 150x70 violet @cpu Process B
 .zone k 220,60 200x200 gray Kernel
 = Message passing
 A sends a message to the kernel and B receives it. It is simple and safe, but the data is copied twice, with a system call each time.
+The yellow block is a message queue inside the kernel. A places a message there, which is copy 1. B fetches it, which is copy 2. The two never touch each other's memory.
+That has pleasant consequences. A can continue its work while the message is waiting. If B is slow, messages collect in the queue. Two processes cannot destroy each other's data, because each has its own copy. The price is time: two system calls and two copies for every message. For short messages, such as "job 7 is done", you will not notice. For video images, with several megabytes each and sixty per second, it would be too slow.
 .box q 250,130 140x50 yellow @mail Message queue
 .send a>q blue copy 1
 .send q>b violet copy 2
 = Shared memory
 The kernel maps the same piece of RAM into both processes. After that, no system call is needed. It is the **fastest** method, but you must add your own locks.
+The green block is one piece of RAM that appears in the address space of both processes. The kernel was needed only once, to set it up. After that, A writes and B reads as if it were their own memory. Nothing is copied, and the kernel is not involved.
+The freedom has a price. How does B know that A has finished writing? If it reads too early, it gets half of the data. The processes must agree on this themselves, usually with a semaphore. So the race conditions known from threads are back. Databases use this method: in PostgreSQL, all the server processes share one large memory area for the table pages. On Linux, the calls are `shm_open` and `mmap`.
 .del k q
 .box s 235,120 170x70 green @memory Shared memory
 .send a>s blue write
@@ -447,6 +561,8 @@ The kernel maps the same piece of RAM into both processes. After that, no system
 ! Fastest is shared memory. Safest is message passing. That trade-off is the usual question.
 = Pipe
 `ls | grep txt` connects the output of one process to the input of the next. A pipe goes **one way**.
+The row in the middle is the pipe, a small buffer in the kernel, usually 64 KB on Linux. `ls` writes file names into it, and `grep txt` reads them at the other end. Data comes out in the same order as it went in.
+Both programs run at the same time. If the pipe is full, `ls` is paused. If it is empty, `grep` waits. It is the producer and consumer problem, and the kernel solves it for you. Neither program knows about the other. `ls` thinks it is writing to the screen. A normal pipe works only between related processes, such as two children of the same shell. A **named pipe** (FIFO) has a name in the file system, so any two processes can use it.
 .clear
 .box a 40,120 140x60 blue ls
 .cells p 230,128 45x44 Pipe = a:yellow b:yellow c:yellow d:yellow
@@ -457,6 +573,8 @@ The kernel maps the same piece of RAM into both processes. After that, no system
 .send p>b violet text
 = Socket
 A socket works both ways, and also between machines. Web servers and chat apps use it.
+The two platforms are two machines. The chat app and the server send messages in both directions. A socket is the end point of such a connection. It is found by an IP address and a port number, for example 443 for a website.
+For the program, it looks almost like a file: open, write, read, close. Whether the other side is in the same room or on another continent makes no difference to the code. If both processes are on the same machine, there are **Unix domain sockets**, which skip the network part and are faster. Databases and Docker use them. If you do not know which method to choose for a new project, a socket is a good choice, because you can move one side to another machine later.
 .clear
 .zone m1 20,60 230x200 blue Machine 1
 .zone m2 390,60 230x200 violet Machine 2
@@ -466,6 +584,8 @@ A socket works both ways, and also between machines. Web servers and chat apps u
 .send b>a violet hi!
 = Signal
 A signal is only a small notice. `SIGTERM` asks a process to stop, and it can clean up first. `SIGKILL` cannot be caught.
+The gray block is you, typing `kill 101`. Two messages go to the process. The yellow SIGTERM is a polite request. The process can catch it, save its files, close its connections and then end. The red SIGKILL is carried out by the kernel, and the process never gets to see it.
+A signal carries no data except its number. Ctrl+C sends SIGINT. An access to forbidden memory causes SIGSEGV. When a child process ends, its parent receives SIGCHLD. When Docker stops a container, it sends SIGTERM, waits ten seconds, and then sends SIGKILL. So your server should react to SIGTERM and finish the open requests. This is called a **graceful shutdown**, and it is a good example to mention.
 .clear
 .box u 40,120 150x60 gray @user kill 101
 .box p 420,120 170x60 blue Process 101
@@ -477,6 +597,8 @@ A signal is only a small notice. `SIGTERM` asks a process to stop, and it can cl
 > How the OS places programs in RAM
 = Logical and physical addresses
 The program uses **logical** addresses that start at 0. The **MMU** adds the base to get the real one, and checks the limit.
+The CPU asks for address 120. The yellow MMU adds the base, 5000, and the RAM receives 5120. The program knows nothing about it. It thinks that its memory starts at 0.
+This is practical for several reasons. The program does not have to know where it will be placed. The same program can lie at 5000 today and at 80000 tomorrow, and the OS can even move it while it is running, by changing only the base. Two programs can both use address 120 and still get different places. The MMU is part of the processor, because the translation is needed for every single access and must not cost any time.
 @ Base: 5000; Limit: 1000
 .box c 30,120 130x60 blue @cpu CPU | address 120
 .box m 240,110 160x80 yellow @shield MMU | + 5000, check limit
@@ -485,6 +607,8 @@ The program uses **logical** addresses that start at 0. The **MMU** adds the bas
 .send m>r green 5120
 = A bad address
 The program asks for address 4000, but its limit is 1000. The MMU raises a trap and the OS ends the process.
+Now the program asks for 4000. The MMU first compares it with the limit of 1000. It is too large, so nothing is added and nothing is sent to the RAM, which stays dark. Instead, a red message goes to the OS. On your screen you read "Segmentation fault" or "Access violation".
+The typical reasons in C are a loop that runs past the end of an array, or a pointer that contains nonsense. The OS ends the program, and that is good. Otherwise it would write into the memory of another program, and **that** program would crash later, without having done anything wrong. The base and limit registers can only be changed in kernel mode. Otherwise a program could simply give itself more.
 .box c 30,120 130x60 red @cpu CPU | address 4000
 .box r 480,120 130x60 dim @memory RAM | not touched
 .box o 240,250 160x54 red Trap to the OS
@@ -493,22 +617,30 @@ The program asks for address 4000, but its limit is 1000. The MMU raises a trap 
 ! The check is done by hardware on **every** access. That is how processes are kept apart.
 = External fragmentation
 Programs came and went. There are 3 free units, but they are in separate places, so a program that needs 3 does not fit.
+The row is the RAM. The dark blocks are free, one here and one there, three in total. P4 needs three units next to each other, and there is no such place. So a program cannot be started although there is enough memory.
+This happens over time. Programs of different sizes come and go, and each leaves a hole of its own size. The next program rarely fits exactly, so the holes become smaller and more numerous. It is like a car park where the cars stand carelessly: ten metres are free in total, but there is no space for a bus. The waste lies **outside** the used areas, between them. That is where the name external fragmentation comes from.
 .clear
 @ Free: 3; Needed: 3
 .cells ram 40,120 70x54 RAM = P1:blue free:dim P2:violet P2:violet free:dim P3:green P3:green free:dim
 .box n 230,240 180x50 red P4 needs 3 together
 = Compaction
 Move the programs together to make one large hole. It works, but copying memory is slow.
+All programs have moved to the front, the three holes have become one, and P4 fits. It is like asking everyone in a cinema row to move up by one seat.
+It is possible only because of the MMU: a program does not notice that it has been moved, since only its base changes. But while a program is being copied, it cannot run. Moving several gigabytes takes a noticeable time, so an OS avoids it. Java's garbage collector does the same thing with objects on the heap, and that causes some of its short pauses. The better solution is not to need connected memory in the first place. That is the idea of **paging**, in the next lesson.
 .cells ram 40,120 70x54 RAM = P1:blue P2:violet P2:violet P3:green P3:green P4:yellow P4:yellow P4:yellow
 .box n 230,240 180x50 green P4 fits now
 = Internal fragmentation
 Here the waste is **inside** the block. The process got 8 KB but uses 6 KB, and nobody else can use the rest.
+One block of 8 KB is shown. Six parts are blue and used. Two are red and wasted. The process owns the whole block, so nobody else may use the rest.
+It happens when memory is given out in fixed sizes. That makes the management simple and fast, but the request is always rounded up. With pages of 4 KB, a process that needs 9 KB gets three pages, and 3 KB remain unused. On average, half a page is lost for each area. If the pages were larger, the waste would grow. If they were smaller, the tables that describe them would grow. To remember the difference: internal is the empty half of your own suitcase, external is the space between suitcases.
 .clear
 @ Given: 8 KB; Used: 6 KB
 .cells b 80,130 60x54 One~block = used:blue used:blue used:blue used:blue used:blue used:blue waste:red waste:red
 ! **Internal** waste is inside a block. **External** waste is between blocks.
 = First, best and worst fit
 The request is 12 KB. First fit takes 20, the first hole that is big enough. Best fit takes 15, the smallest that fits. Worst fit takes 20, the largest.
+There are three holes: 10, 20 and 15 KB. The request is 12. The first hole is too small for everyone, so it is dark. First fit takes the first one that is large enough, 20, and 8 KB remain. Best fit searches all holes and takes 15, and only 3 KB remain. Worst fit takes the largest, here also 20.
+Best fit sounds the most sensible, but it has two problems. It must look at all the holes, and it leaves many tiny pieces that nobody can use. Worst fit wants to leave large pieces, but it uses up the large holes that big programs need. In tests, first fit is usually about as good as best fit, and faster. So it is the common choice.
 .clear
 @ Request: 12 KB
 .box h1 60,170 110x54 dim 10 KB
@@ -525,6 +657,8 @@ The request is 12 KB. First fit takes 20, the first hole that is big enough. Bes
 > Turn a virtual address into a real one
 = Cut memory into equal pieces
 The program is cut into **pages** and RAM into **frames** of the same size. Any page can go in any free frame, so there are no useless gaps between them.
+One card is the program with four pages, and the other is the RAM with eight frames. The arrows show where each page went: page 0 to frame 3, page 1 to frame 1, page 2 to frame 5, and page 3 to frame 7. They are scattered and not in order.
+And that is the trick. Because all pieces have the same size, each fits into each free place. A program no longer needs one connected area, so external fragmentation disappears, and nothing has to be moved. The usual size is 4 KB. Only the last page of an area is not completely filled, and that small waste is internal fragmentation. The question is now: how does the CPU find page 2 again?
 .col pg 60,60 110x46 Pages = Page~0:blue Page~1:green Page~2:violet Page~3:yellow
 .col fr 460,40 120x34 Frames~in~RAM = 0 1:green 2 3:blue 4 5:violet 6 7:yellow
 .link a pg.0>fr.3 blue
@@ -533,22 +667,30 @@ The program is cut into **pages** and RAM into **frames** of the same size. Any 
 .link d pg.3>fr.7 yellow
 = The page table remembers
 The page table says which frame holds each page. The OS keeps one table per process.
+The table is the answer: page 0 is in frame 3, page 1 in frame 1, and so on. For the program, its memory looks like one connected piece. The table hides that it is scattered.
+Every process has its own table, so page 0 of the browser and page 0 of the editor lead to different frames. That is how they are separated: a process cannot even name a frame that is not in its table. Each row also holds some bits: is the page in memory (**valid**), may it be written, has it been changed (**dirty**)? With 64-bit addresses, a single table would be gigantic, so it is divided into levels, and only the parts in use are stored. On today's processors there are usually four.
 .clear
 .table pt 230,80 80,80 Page~table = Page | Frame // 0 | 3 // 1 | 1 // 2 | 5 // 3 | 7
 = Split the address
 Pages are 4 KB, so the last 12 bits are the **offset**. The rest is the page number. Address 8292 is page 2, offset 100.
+The address 8292 is split into two parts. Divide by the page size: 8292 / 4096 is 2, and the remainder is 100. So we are on page 2, at place 100. The violet part is used to look up the table, and the arrow leads to the row for page 2.
+The computer does not really divide. 4096 is 2 to the power of 12, so the last 12 bits are the remainder, and the bits before them are the page number. It only has to cut the number in two, which costs no time. That is why page sizes are always powers of two. It is like a page in a book: "page 2, line 100". If the page size is 1 KB, the offset has 10 bits.
 @ Address: 8292; Page size: 4096
 .cells va 30,20 90x36 page~2:violet offset~100:yellow
 .table pt 230,100 80,80 Page~table = Page | Frame // 0 | 3 // 1 | 1 // 2:violet | 5:violet // 3 | 7
 .link a va.0>pt.3 violet
 = Swap the page number for the frame
 Page 2 is in frame 5. The offset does not change. The real address is 5 × 4096 + 100 = 20580.
+The row says that page 2 lies in frame 5. The new address is put together from the frame number and the old offset. 5 × 4096 = 20480, plus 100 is 20580.
+Why does the offset stay the same? Page and frame have the same size, and the page was copied as a whole. What was at place 100 of the page is at place 100 of the frame. An exam question usually goes like this: you get an address, the page size and a table. First divide, then look up the frame, then multiply and add the remainder. If the page is marked as not present in the table, there is a page fault, and that is the topic of the next lesson.
 @ Virtual: 8292; Physical: 20580
 .cells pa 440,280 90x36 frame~5:violet offset~100:yellow
 .link b pt.3>pa.0 violet
 ! Only the page number is translated. The **offset stays the same**.
 = The cost
 The page table is in RAM. So one read becomes two: first the table, then the data.
+Two yellow and green messages, 100 nanoseconds each. The first fetches the row from the page table, which is itself in RAM. Only with it can the CPU fetch the real data. So each access takes twice as long: 200 instead of 100.
+With four table levels, it would even be five accesses instead of one. And this concerns every variable, every array element and every single instruction, because the code lies in memory as well. Without help, paging would make a computer several times slower, and nobody would use it. But programs have a useful habit: they use the same few pages again and again. This is called **locality**, and the next step makes use of it.
 .clear
 @ Without TLB: 200 ns
 .box c 40,130 130x60 blue @cpu CPU
@@ -558,6 +700,8 @@ The page table is in RAM. So one read becomes two: first the table, then the dat
 .send p>r green 100 ns
 = TLB hit
 The **TLB** is a tiny, very fast cache of recent translations. On a hit, the page table is skipped.
+The green block is the TLB. It remembers "page 2 → 5" from the last time. The question to it takes only 10 nanoseconds, and the CPU can go straight to the data. The page table is dark, because it was not needed. 110 instead of 200.
+The TLB is part of the processor and very small, often with room for only 64 entries at the first level. That sounds like little, but each entry covers a whole page of 4 KB. A loop over an array has 1024 numbers of 4 bytes on one page, so there is one miss and then 1023 hits. In reality, more than 99 per cent of the accesses are hits. That is why paging works at all.
 @ TLB hit: 110 ns; Without TLB: 200 ns
 .box t 240,215 150x60 green @cpu TLB | page 2 → 5
 .tone dim p
@@ -565,6 +709,8 @@ The **TLB** is a tiny, very fast cache of recent translations. On a hit, the pag
 .send t>r green 100 ns
 = TLB miss
 On a miss, read the page table, save the entry in the TLB, then read the data. With an 80% hit rate the average is 0.8 × 110 + 0.2 × 210 = **130 ns**.
+The TLB does not know this page and is red. The 10 nanoseconds were lost. Now comes the long way: 100 for the page table and 100 for the data, 210 in total. After that, the entry is stored, and next time it will be a hit.
+The formula mixes the two cases by how often they occur. 80 per cent take 110, and 20 per cent take 210. That gives 88 + 42 = 130. At 98 per cent, it would be 112. When another process gets the CPU, the entries no longer fit, because each process has its own table. Older processors deleted everything, and newer ones mark each entry with a number for the process. Those misses at the beginning are a large part of the price of a context switch.
 @ Hit: 110 ns; Miss: 210 ns; Average: 130 ns
 .tone yellow p
 .tone red t
@@ -574,6 +720,8 @@ On a miss, read the page table, save the entry in the TLB, then read the data. W
 ! Average = hit × (TLB + memory) + miss × (TLB + 2 × memory).
 = Segmentation
 Here the program is cut by **meaning**, not size: code, stack, data. It fits how programs are built, but pieces of different sizes leave gaps again.
+The program is cut into code, data and stack, and the pieces have different sizes: 80, 30 and 100 KB. The segment table holds a base and a limit for each. An address consists of the segment number and an offset. If the offset is larger than the limit, there is an error.
+This is closer to how a programmer thinks. One can say "code may only be read and executed" for a whole piece, and two processes can share it. But since the sizes differ, holes appear again, as in the lesson before. Real systems used to combine both: first segments, then each segment in pages. Today, 64-bit processors use almost only paging. The name "segmentation fault" has remained.
 .clear
 @
 .box s1 60,40 130x80 blue Code | 80 KB
@@ -589,16 +737,22 @@ Here the program is cut by **meaning**, not size: code, stack, data. It fits how
 > Run a program that is bigger than RAM
 = Only some pages are in RAM
 The program has 5 pages but RAM has 3 free frames. The rest wait on disk until they are needed.
+The program has pages 1 to 5. Three of them are green and lie in RAM. Pages 4 and 5 are dark and wait on the disk. The program can still start and run, as long as it needs only the first three.
+Why is that enough? You never use a whole program at once. The code for printing is not needed until you print. So the OS loads a page only when it is really used, which is called **demand paging**. Programs start faster, more of them fit into memory, and a single one may be larger than the RAM. The area on the disk for pages that had to leave is called **swap** space, or the paging file on Windows.
 .cells pr 40,60 60x46 Program = 1:green 2:green 3:green 4:dim 5:dim
 .col ram 440,60 130x50 RAM,~3~frames = page~1:green page~2:green page~3:green
 .box d 40,230 150x60 gray @disk Disk | pages 4, 5
 = Page fault
 The program touches page 4. It is not in RAM, so the MMU raises a **page fault** and the OS takes over.
+The program wants to read something on page 4. In the page table, the valid bit of this page is 0, so the MMU cannot translate the address. It stops the instruction and calls the OS, shown by the red message.
+The word "fault" sounds like an error, but it is the normal way to load a page. The OS first checks whether the address belongs to the program at all. If not, it ends the program with a segmentation fault. If yes, the page is simply not here at the moment, and the OS fetches it. There are also cheaper cases: if the page is already somewhere in memory, for example because another process uses the same library, no disk is needed. That is a **minor** fault.
 .cells pr 40,60 60x46 Program = 1:green 2:green 3:green 4:red 5:dim
 .box os 230,225 150x70 red Operating system
 .send pr.3>os red page fault
 = Load and retry
 The OS picks a frame, loads page 4 from disk, updates the page table and runs the same instruction again.
+The OS needs a free frame. There is none, so page 1 has to leave, and it is dark now. If page 1 was changed, it must first be written to the disk. If it was not, it can simply be forgotten. Then page 4 is loaded, the table is updated, and the program repeats the instruction. This time it works.
+The program noticed nothing, except for the time. Reading from RAM takes about 100 nanoseconds. Reading from an SSD takes around 100 microseconds, a thousand times longer, and from an old hard disk even much more. So a single fault among a thousand accesses makes the program roughly twice as slow. That is why the choice of the page to remove is so important.
 .cells pr 40,60 60x46 Program = 1:dim 2:green 3:green 4:green 5:dim
 .col ram 440,60 130x50 RAM,~3~frames = page~4:yellow page~2:green page~3:green
 .send d>os yellow page 4
@@ -606,16 +760,22 @@ The OS picks a frame, loads page 4 from disk, updates the page table and runs th
 ! A page fault is normal. A **segmentation fault** is an address the program must never touch.
 = Which page should leave? FIFO
 FIFO removes the oldest page. The string is 1 2 3 4 1 2 5. Pages 1 and 2 are removed just before they are needed again.
+Read the table by columns, from the first request to the last. The top row is the requested page, and below are the three frames. A red cell is a page that has just been loaded. There is one in every column: 7 requests and 7 faults, not a single hit.
+See what happens at the fourth request. Page 4 comes, and page 1 leaves, because it has been there the longest. And the very next request is for page 1. FIFO knows only how old a page is, and not whether it is popular. It has one more strange property: with **more** frames, it can sometimes produce more faults. This is **Belady's anomaly**. The standard example is 1 2 3 4 1 2 5 1 2 3 4 5: 9 faults with three frames, and 10 with four.
 .clear
 @ FIFO faults: 7
 .table f 70,60 80,60,60,60,60,60,60,60 FIFO = Page | 1 | 2 | 3 | 4 | 1 | 2 | 5 // Frame~1 | 1:red | 1 | 1 | 4:red | 4 | 4 | 5:red // Frame~2 | _ | 2:red | 2 | 2 | 1:red | 1 | 1 // Frame~3 | _ | _ | 3:red | 3 | 3 | 2:red | 2
 .txt k 320,190 gray red = page fault
 = Optimal: look into the future
 Remove the page that will not be used for the longest time. At step 4 that is page 3. It has the fewest faults, but no real system knows the future.
+The second table shows the best possible result for the same requests. When page 4 comes, look at what follows: 1, 2, 5. Page 3 does not appear again, so it leaves. The next two requests, 1 and 2, are green: they are still there. In total there are only 5 faults.
+You cannot build this, because a computer does not know which page will be needed next. It is still useful as a measure. If your method has 6 faults and the best possible is 5, there is not much left to improve. If the best possible is 2, there is. In an exam, look to the right in the row of requests and remove the page whose next use is farthest away or does not come at all.
 @ FIFO faults: 7; Optimal faults: 5
 .table o 70,220 80,60,60,60,60,60,60,60 Optimal = Page | 1 | 2 | 3 | 4 | 1 | 2 | 5 // Frame~1 | 1:red | 1 | 1 | 1 | 1:green | 1 | 1 // Frame~2 | _ | 2:red | 2 | 2 | 2 | 2:green | 2 // Frame~3 | _ | _ | 3:red | 4:red | 4 | 4 | 5:red
 = LRU: use the past
 LRU removes the page not used for the longest time. It guesses the future from the past. Here pages 7, 0 and 1 are used, then 0 again, so 7 is the one to go.
+Each row of blocks is sorted: the most recently used page is at the front. First only 7 is there. After 0 and 1, the order is 1, 0, 7. Then page 0 is used again, so it moves to the front: 0, 1, 7. Page 7 is at the end, marked in red, and it would be the next to leave.
+Because of locality, "not used for a long time" usually means "not needed soon". LRU does not have Belady's anomaly. But keeping the exact order at each memory access would be too expensive, so real systems use an approximation. Each page has a bit that is set when it is used, and a pointer goes round like the hand of a clock. If the bit is 1, it is set to 0 and the page gets a **second chance**. If it is 0, the page leaves.
 .clear
 @
 .cells a 210,60 70x46 Most~recent~first = 7:green _ _
@@ -625,6 +785,8 @@ LRU removes the page not used for the longest time. It guesses the future from t
 ! LRU cache in code = **hash map + doubly linked list**, O(1) for get and put.
 = Thrashing
 Too many processes share too little RAM. Every one keeps faulting, so all of them wait for the disk and **CPU use falls**.
+Two bars tell the story. The disk is 96 per cent busy, and the CPU is only 18 per cent busy. There are 40 processes, and each of them has too few frames. As soon as one loads its page, it takes a frame that another needs a moment later. All of them wait for the disk.
+It can get worse by itself. The OS sees an idle CPU and thinks "I could start more processes". Each new one takes even more memory. Every process has a **working set**, the pages it needs at the moment. If the sum of all working sets is larger than the RAM, thrashing begins. The cure is to pause some processes completely, so that the others can work, or to buy more RAM. A faster CPU would not help at all.
 .clear
 @ Processes: 40
 .bar a 130,80 380x24 18 red CPU use: 18%
@@ -636,6 +798,8 @@ Too many processes share too little RAM. Every one keeps faulting, so all of the
 > From a file name to the blocks on disk
 = A name points to an inode
 A directory is a small table of names and **inode** numbers. The inode holds the size, owner, rights and block addresses, but **not the name**.
+The first card is a directory. It is really only a list: the name `a.txt` belongs to inode 12. The blue arrow leads to the inode, and from there three green arrows lead to the blocks 7, 9 and 20, where the contents lie. Opening a file means following exactly this path.
+It is a surprise for many that the name is not in the inode. Because of that, renaming is quick, no matter how large the file is: only one line in the directory changes. Moving a file within the same disk is equally fast. The command `ls -i` shows the inode numbers. Every disk has a limited number of inodes, so with millions of tiny files you can get the message "disk full" although there is space.
 .table d 30,90 100,60 Directory = Name | Inode // a.txt:blue | 12 // b.txt | 31
 .box i 260,100 140x90 blue @file Inode 12 | links: 1
 .col b 510,70 100x44 Data~blocks = blk~7:green blk~9:green blk~20:green
@@ -645,11 +809,15 @@ A directory is a small table of names and **inode** numbers. The inode holds the
 .link w i>b.2 green
 = Hard link
 A hard link is a second name for the **same inode**. Delete one name and the file is still there, because the link count is not zero.
+The directory now has two names, and both show the number 12. Two arrows lead to the same inode, and its label says "links: 2". There is no original and no copy. Both names are equal.
+If you write to `b.txt`, you see the change in `a.txt`, because it is the same content. If you delete `a.txt`, only this line disappears, and the counter falls to 1. The blocks are released only when it reaches 0 and no program still has the file open. The command is `ln a.txt b.txt`. There are two limits: a hard link works only within the same file system, because the inode numbers of another disk mean something else, and normally it is not allowed for directories, since loops could appear.
 .table d 30,90 100,60 Directory = Name | Inode // a.txt:blue | 12 // b.txt:blue | 12
 .box i 260,100 140x90 blue @file Inode 12 | links: 2
 .link v d.2>i blue
 = Soft link
 A soft link is a small file that holds a **path**. Delete the target and the link points to nothing.
+The red block is a file of its own. It has its own inode, and its content is only the text "a.txt". When you open it, the OS reads the path and goes there. Now the target has been deleted, so the arrow is broken, and you get "No such file or directory". This is called a **dangling link**.
+A soft link does not raise the counter in the inode, so it cannot keep the file alive. In return, it can point to directories and to other disks, which a hard link cannot. The command is `ln -s a.txt shortcut`. It is used a lot: `/usr/bin/python` often points to the installed version, and changing the version only means changing the link. It is similar to a shortcut on Windows.
 .del d
 .box a 30,80 140x46 dim a.txt | deleted
 .box s 30,200 140x46 red shortcut | "a.txt"
@@ -658,10 +826,14 @@ A soft link is a small file that holds a **path**. Delete the target and the lin
 ! **Hard link** = another name for the inode. **Soft link** = a note with a path.
 = Contiguous allocation
 All blocks sit together. Reading is fast and you can jump anywhere. Growing the file is hard, and gaps appear on disk.
+The file begins at block 2 and has a length of 4, so it uses 2, 3, 4 and 5. The directory needs to store only two numbers. To find the third block, calculate 2 + 2 = 4 and go there directly. On a hard disk, the head hardly has to move, so reading is very fast.
+Block 6 is red: it belongs to someone else. If your file grows by one block, there is no space, and the whole file must be moved. You would have to know at the beginning how large it will become. And as files come and go, holes appear, which is external fragmentation again. For a DVD this method is ideal, because nothing changes there after it has been written.
 .clear
 .cells k 50,120 54x50 Contiguous:~start~2,~length~4 = 0 1 2:green 3:green 4:green 5:green 6:red 7 8 9
 = Linked allocation
 Each block points to the next one, so a file grows easily. To reach the last block you must read all the others.
+Three green blocks, connected by arrows: 1 points to 4, and 4 points to 8. The blocks can lie anywhere, so there are no useless holes, and the file grows by simply adding one more block at the end.
+The weakness is jumping. If you want the thousandth block, you must read the 999 before it, because only each block knows the next. Going back to the middle of a film would take ages. And if one block is damaged, everything behind it is lost. The **FAT** file system on USB sticks and memory cards improves this: it takes all the pointers out of the blocks and collects them in one table, which can be kept in memory. Following the chain is then quick.
 .clear
 .cells k 50,120 54x50 Linked:~1,~then~4,~then~8 = 0 1:green 2 3 4:green 5 6 7 8:green 9
 .box a 60,240 90x44 green blk 1
@@ -671,6 +843,8 @@ Each block points to the next one, so a file grows easily. To reach the last blo
 .link y b>c green
 = Indexed allocation
 One index block lists every data block. You can jump directly, and there are no gaps. Unix inodes work this way.
+The yellow card is a block that contains only addresses: 1, 4, 8. Three arrows lead directly to the data. For the third block, look at the third line and go there. No chain and no calculation, and the blocks may be scattered.
+The price is one additional block for each file, even if it is tiny. And what about huge files, whose list does not fit into one block? Unix solves this in a clever way. The inode holds 12 direct addresses, enough for small files. Then comes one address of a block full of addresses, called **single indirect**, then one with two levels and one with three. Small files stay fast, and large ones can grow to terabytes. Newer systems such as ext4 store ranges instead, for example "1000 blocks from here", called **extents**.
 .clear
 .col ix 90,60 100x44 Index~block = 1:yellow 4:yellow 8:yellow _:dim _:dim
 .box a 430,40 120x46 green blk 1
@@ -685,26 +859,38 @@ One index block lists every data block. You can jump directly, and there are no 
 > Move the disk head as little as possible
 = The problem
 The head is at 50. Requests are waiting at 82, 170, 43, 140, 24, 16 and 190. Moving the head is the slow part.
+The top row shows the tracks where requests are waiting, sorted from low to high. The green cell marks the head, which is above track 50. In the order of arrival, the requests are 82, 170, 43, 140, 24, 16 and 190.
+A hard disk is a turning plate with an arm above it. Moving the arm to another track is called the **seek**, and it takes several milliseconds. In that time the CPU carries out millions of instructions. After that you still have to wait until the right place comes round, called rotational latency. The OS can hardly influence the turning, but it can influence the order of the requests. In the calculations, only the number of tracks that the head passes is counted.
 @ Head: 50
 .table t 60,120 65,65,65,65,65,65,65,65 Tracks,~from~low~to~high = 16 | 24 | 43 | 50 | 82 | 140 | 170 | 190 // _ | _ | _ | head:green | _ | _ | _ | _
 = FCFS: in order of arrival
 The head runs back and forth across the disk. It is fair, but the total movement is 642 tracks.
+The lower row shows the order in which the tracks are visited: 82 is first, 170 second, 43 third. Follow the numbers with your finger, and you jump from one side to the other and back.
+The calculation: 50 to 82 is 32, to 170 is 88, to 43 is 127, to 140 is 97, to 24 is 116, to 16 is 8, and to 190 is 174. Together that makes 642. Only the distances count, never their direction, so all numbers are positive. This order is fair, and nobody is forgotten. But the head passed tracks 82, 140 and 43 several times without stopping there at the right moment. The following methods serve what lies on the way.
 @ FCFS: 642
 .table t 60,120 65,65,65,65,65,65,65,65 Visit~order = 16 | 24 | 43 | 50 | 82 | 140 | 170 | 190 // 6 | 5 | 3 | head:green | 1 | 4 | 2 | 7
 = SSTF: nearest first
 Always go to the closest request. Movement falls to 208, but far requests can starve if close ones keep coming.
+From 50, the nearest request is 43, only 7 away. Then come 24 and 16. Only when nothing is left on this side does the head move to the other: 82, 140, 170, 190. That is 34 tracks down and 174 up, 208 together. Less than a third of the first method.
+It resembles shortest job first, and it has the same weakness. Imagine that new requests keep arriving around track 40. The head stays there, because they are always nearer, and the request at 190 waits and waits. This is starvation. Also, the nearest step is not always the best plan for the whole way. It usually gives a good result, but not guaranteed the smallest.
 @ FCFS: 642; SSTF: 208
 .table t 60,120 65,65,65,65,65,65,65,65 Visit~order = 16 | 24 | 43 | 50 | 82 | 140 | 170 | 190 // 3 | 2 | 1 | head:green | 4 | 5 | 6 | 7
 = SCAN: like a lift
 Go up to the end of the disk (199), serving requests on the way, then turn back.
+The head goes up from 50 and serves 82, 140, 170 and 190 on the way. It continues to the edge at 199, although nobody is waiting there. Then it turns and serves 43, 24 and 16 on the way down. The way is 149 up and 183 down, 332 together.
+It is exactly the behaviour of a lift: it does not turn round for each call but finishes one direction first. Nobody can starve, because it passes every track again and again. In an exam, two details must be given: the direction at the beginning, and the number of the last track. If they are missing, say what you assume. The tracks near the edge have one disadvantage: right after a pass they may have to wait for almost two whole trips.
 @ FCFS: 642; SSTF: 208; SCAN: 332
 .table t 60,120 65,65,65,65,65,65,65,65 Visit~order = 16 | 24 | 43 | 50 | 82 | 140 | 170 | 190 // 7 | 6 | 5 | head:green | 1 | 2 | 3 | 4
 = C-SCAN: one direction only
 Go up to the end, jump back to 0, then go up again. Waiting time is more even for everyone.
+The beginning is the same: up to 190 and to the edge at 199. But then the head jumps back to 0 without serving anyone, and starts from the bottom: 16, 24, 43. The way: 149 + 199 + 43 = 391. That is more than with SCAN.
+Why should one accept more movement? Because of fairness. With SCAN, a track in the middle is visited twice in quick succession, and one at the edge only rarely. Here, every track is visited once per round, so everyone waits for a similar time. Think of a bus on a circular route instead of one that goes back and forth. Whether the jump back is counted differs from book to book. Here we count it. Say so in your answer.
 @ FCFS: 642; SSTF: 208; SCAN: 332; C-SCAN: 391
 .table t 60,120 65,65,65,65,65,65,65,65 Visit~order = 16 | 24 | 43 | 50 | 82 | 140 | 170 | 190 // 5 | 6 | 7 | head:green | 1 | 2 | 3 | 4
 = LOOK: turn at the last request
 LOOK does the same as SCAN but turns at 190, not at 199. That saves the empty trip to the edge.
+The bars compare all methods, and the shorter ones are better. LOOK is SCAN with common sense: at 190 there is no further request, so it turns there. 140 + 174 = 314, instead of 332. C-LOOK is the same idea for C-SCAN: from 190 it jumps directly to 16, the lowest request, not to 0. 140 + 174 + 27 = 341.
+SSTF has the smallest number here, but it can let requests starve. So LOOK and C-LOOK are the practical choice for hard disks. With an **SSD** there is no arm, and every place can be reached equally fast. Linux often uses no reordering at all there, and that is a good final sentence for this topic.
 .clear
 @
 .bar a 150,40 321x18 100 red FCFS: 642
@@ -719,6 +905,8 @@ LOOK does the same as SCAN but turns at 190, not at 199. That saves the empty tr
 > How the CPU learns that a device is ready
 = Polling
 The CPU asks the device again and again: "are you ready?" It is simple, but the CPU does nothing useful meanwhile.
+Four messages: "ready?" – "no" – "ready?" – "no". The CPU is red, because it is fully occupied with asking. It is like a child in the back of the car: "Are we there yet?"
+A disk needs milliseconds. In that time the CPU could ask thousands of times, and it would get the same answer each time. No other program makes progress meanwhile. Still, polling is not always bad. If the answer comes within a very short time, asking is faster than being interrupted. Very fast network cards and modern SSDs use it for exactly this reason: under heavy load, there is always something ready. For a keyboard, on which someone presses a key only from time to time, it would be a waste.
 .box c 60,130 160x70 red @cpu CPU | busy asking
 .box d 420,130 160x70 gray @disk Disk | working
 .send c>d red ready?
@@ -727,12 +915,16 @@ The CPU asks the device again and again: "are you ready?" It is simple, but the 
 .send d>c gray no
 = Interrupt
 With an interrupt, the CPU starts the work and runs another process. The device **interrupts** it when the data is ready.
+The CPU sends one message, "read", and is green: it now works on process P2. Some time later the disk sends the yellow message "interrupt". The CPU did not have to ask even once.
+It is like a doorbell. You do not stand at the door all day to see whether someone is coming. You do your work, and it rings. Technically it is an electrical signal, and the processor checks after each instruction whether there is one. The process that wanted the data was put into the Waiting state in the meantime. When the interrupt comes, the kernel moves it back to Ready. This is how the topics fit together: process states work only because devices can report by themselves.
 .box c 60,130 160x70 green @cpu CPU | runs P2
 .box d 420,130 160x70 yellow @disk Disk | working
 .send c>d blue read
 .send d>c yellow interrupt
 = What the CPU does then
 It finishes the current instruction, saves its place, and looks up the handler in the **interrupt vector table**. After the handler ends, the old work continues.
+Follow the chain. P2 is running when the signal arrives. The CPU finishes the current instruction and saves its place, so that it can come back later. Then it looks in the table: line 14 belongs to the disk. It jumps to this handler, and when that is finished, it restores everything. P2 continues and noticed nothing.
+The handler should be very short, because other interrupts may have to wait during this time. So it does only what is urgent, such as fetching the data from the device, and leaves the rest for later. Linux calls these two parts the **top half** and the **bottom half**. Some interrupts are more important than others, and an important one may interrupt the handler of a less important one.
 .clear
 .box a 20,130 130x60 blue P2 running
 .box s 180,130 120x60 gray Save state
@@ -745,6 +937,8 @@ It finishes the current instruction, saves its place, and looks up the handler i
 .link w h>r blue
 = DMA: skip the CPU
 For large transfers, a **DMA controller** moves the data straight into RAM. The CPU gets one interrupt at the end, not one per byte.
+The green message gives the job to the blue DMA controller: "move 1 MB". Then the data flows from the disk through the controller into the RAM, along the yellow messages, and the CPU has no part in it. At the end comes a single "done".
+Without DMA, the CPU would have to copy every piece itself: load it from the device, write it to memory, and so on. For 1 MB in steps of 4 bytes, that is over 250,000 times. With DMA, it only gives the start address, the length and the direction. There is a small disadvantage: the controller uses the same path to memory, so the CPU sometimes waits briefly. This is called **cycle stealing**. Disks, network cards and graphics cards all work in this way.
 .clear
 .box c 240,30 160x60 green @cpu CPU | free for other work
 .box m 240,220 160x60 blue DMA controller
@@ -757,6 +951,8 @@ For large transfers, a **DMA controller** moves the data straight into RAM. The 
 ! Polling: CPU asks. Interrupt: device tells. DMA: device writes to memory by itself.
 = Interrupt or trap?
 A hardware **interrupt** comes from outside, at any time. A **trap** or exception comes from the running instruction itself, such as a system call or division by zero.
+Three arrows lead into the kernel, and the difference is where they come from. The yellow one comes from a device and can arrive at any time, no matter what the program is doing. That is why it is called **asynchronous**. The two others come from the current instruction and are **synchronous**: run the program again, and they happen at the same place.
+A system call is on purpose. An exception is not, and what happens next depends on the case. A page fault is repaired, and the program continues. A division by zero usually ends the program. What they have in common is the mechanism: the CPU switches to kernel mode, saves the state and uses the table to find the right code. So interrupts, traps and exceptions are the only ways into the kernel.
 .clear
 .box k 235,130 170x64 red Kernel
 .box h 40,40 170x60 yellow @disk Hardware interrupt | asynchronous
@@ -770,9 +966,13 @@ A hardware **interrupt** comes from outside, at any time. A **trap** or exceptio
 > From the power button to the login screen
 = Firmware wakes first
 RAM is empty when the power comes on. The CPU starts code stored on a chip on the motherboard: the **BIOS** or the newer **UEFI**.
+The yellow block is the firmware, and at first it is the only thing there. When the power comes on, RAM contains nothing useful, and the CPU knows nothing about disks or files. But it is built so that it always begins at one fixed address, and there lies a small program on a chip that keeps its contents without power.
+**BIOS** is the old kind, from the 1980s. It can start only from disks up to 2 TB with the old partition table. **UEFI** is its successor. It supports larger disks, starts faster and has **Secure Boot**: it checks a signature, so that no manipulated program can start before the operating system. Both have the same task: prepare the hardware and find something to start.
 .box f 30,120 110x70 yellow @cpu Firmware | BIOS / UEFI
 = POST: check the hardware
 The **power-on self-test** checks the CPU, memory and keyboard. If something is wrong, you hear beeps or see an error.
+Three arrows go from the firmware to CPU, RAM and disk, and all three are green: everything is in order. Only then does it continue. The test takes a second or less today.
+Why test at all? If the memory were broken, the operating system would crash later at some random place, and nobody would find the reason. So it is better to stop now with a clear message. At this moment, the graphics card may not work yet, and so there are beep codes: a certain number of beeps means "no memory found", for example. Many modern boards have small lights or a number display for this. If a computer turns on but shows nothing at all, the error is usually found here.
 .box p 180,40 110x54 green @check CPU
 .box q 180,130 110x54 green @check RAM
 .box r 180,220 110x54 green @check Disk
@@ -781,6 +981,8 @@ The **power-on self-test** checks the CPU, memory and keyboard. If something is 
 .link c f>r green
 = Find the bootloader
 The firmware finds a boot disk and loads a small program from it, such as **GRUB**.
+The firmware goes through a list of devices, called the boot order: perhaps USB first, then the SSD. On the first one that can be started, it finds a small program and loads it. The yellow message shows this step.
+With BIOS, this program must fit into the first 512 bytes of the disk, the **MBR**. That is far too little for a real operating system, so it only loads the next, larger part. With UEFI, it is a normal file on a special partition. A bootloader such as GRUB can show a menu, for example when Linux and Windows are installed side by side. The reason for this extra step: the firmware should not have to know every operating system in the world.
 .clear
 .box f 30,130 100x64 gray Firmware
 .box b 170,130 110x64 yellow @disk Bootloader | GRUB
@@ -788,11 +990,15 @@ The firmware finds a boot disk and loads a small program from it, such as **GRUB
 .send f>b yellow load
 = Load the kernel
 The bootloader copies the kernel into RAM and starts it. The kernel sets up memory, drivers and the root file system.
+The red block, the kernel, has been added. The bootloader copies it from the disk into RAM and jumps to its first instruction. From here on, the operating system is in charge.
+The kernel unpacks itself, sets up the page tables, starts the scheduler and looks for hardware. Then it has a problem: to read the disk, it needs a driver, and the driver may be on that disk. Linux solves this with a small file system in memory, the **initramfs**, which is loaded together with the kernel and contains the most important drivers. With its help, the kernel mounts the real root file system. If you see "kernel panic: unable to mount root fs", it failed at exactly this point.
 .box k 320,130 100x64 red Kernel
 .link c b>k red
 .send b>k red load
 = Start the first process
 The kernel starts process **1** (`systemd` or `init`). It starts all services, and then you see the login screen.
+The kernel starts one single normal program: number 1. On most Linux systems it is `systemd`. The kernel is now ready and only reacts to requests. Everything else happens in user mode.
+systemd reads its list and starts the services: network, sound, time, printing. Whatever does not depend on something else is started at the same time, and that makes booting faster. At the end comes the login screen. All other processes come from process 1, directly or indirectly, so the processes form a tree. You can look at it with `pstree`. Process 1 also adopts orphans, whose parents have ended. If it ended itself, the kernel would stop the whole system.
 .box i 460,130 160x64 green systemd | process id 1
 .link d k>i green
 .box s 460,250 160x50 blue @user Services, login
@@ -803,12 +1009,16 @@ The kernel starts process **1** (`systemd` or `init`). It starts all services, a
 > Two ways to run many apps safely on one server
 = One server, many apps
 Two apps need different library versions. Installed side by side, they clash.
+App A needs Python 3.8, and App B needs 3.12. Both are red, because they stand on the same operating system, which offers one place for the standard version. If you install one, the other may stop working.
+The simple solution is one server for each app. But then most of these servers are bored: often they use only 5 or 10 per cent of their power, and still cost electricity, space and maintenance. There is also the well-known sentence "it works on my machine", which means that the developer's computer has different versions from the server. So we want something that separates apps from each other, and carries everything they need along with them, without needing new hardware each time.
 .box a 80,60 180x60 red App A | needs Python 3.8
 .box b 380,60 180x60 red App B | needs Python 3.12
 .box o 80,190 480x50 gray One operating system
 .box h 80,260 480x50 gray @server Hardware
 = Virtual machines
 A **hypervisor** gives each app a complete virtual computer. Each has its own **guest OS**, so isolation is strong. But each OS takes gigabytes and boots slowly.
+The yellow slab is the hypervisor. It pretends to each guest that there is a complete computer: with a processor, memory, a disk and a network card. On it, each has its own complete operating system with its own kernel. App A can run on Linux, and App B on Windows.
+There are two kinds. **Type 1** runs directly on the hardware, such as VMware ESXi or KVM, and is used in data centres. **Type 2** runs as a program on your normal system, such as VirtualBox. If an attacker takes over App A, they are still inside the virtual machine. The price is visible in the labels: 2 GB for every guest, only for the operating system, before the app has done anything.
 .box a 80,30 220x46 blue App A
 .box b 340,30 220x46 violet App B
 .box g1 80,86 220x60 blue Guest OS + kernel | about 2 GB
@@ -816,12 +1026,16 @@ A **hypervisor** gives each app a complete virtual computer. Each has its own **
 .box o 80,190 480x50 yellow Hypervisor
 = Containers
 Containers **share the host kernel**. Each one holds only the app and its libraries, so it is small and starts in about a second.
+Compare it with the picture before. The guest systems have gone, and in their place there are only libraries, about 100 MB. The green slab at the bottom is the one kernel, and both containers use it. For the computer, a container is just a normal process that has been given a limited view.
+So starting one takes about as long as starting a program, and hundreds fit on one server. **Docker** packs an app with its libraries into an **image**, and this image runs in the same way everywhere. That ends the sentence "it works on my machine". The limit: a Linux container needs a Linux kernel. When you use Docker on Windows or a Mac, a small Linux virtual machine runs in the background.
 .box g1 80,86 220x60 blue Libraries | about 100 MB
 .box g2 340,86 220x60 violet Libraries | about 100 MB
 .box o 80,190 480x50 green Host OS kernel + container engine
 ! A VM virtualises the **hardware**. A container virtualises the **operating system**.
 = How isolation works
 Linux **namespaces** decide what a container can *see*. **Cgroups** decide how much CPU and memory it can *use*.
+Two arrows lead from the container to the two tools of the Linux kernel. The green one: **namespaces**. The container sees its own list of processes, in which its app has number 1, its own network address and its own files. It does not know that there are others.
+The yellow one: **cgroups**. Without limits, one container with an error could take all the memory and bring down its neighbours. A cgroup says, for example, "at most 512 MB and half a core". If a container needs more memory than that, the kernel ends a process inside it, and you read "OOMKilled". So Docker did not invent the separation. It made existing features of the kernel easy to use. A container is not a small computer but a well-guarded process.
 .clear
 .box c 240,40 160x60 blue @box Container
 .box n 60,190 220x70 green Namespaces | own processes, network, files
@@ -830,5 +1044,7 @@ Linux **namespaces** decide what a container can *see*. **Cgroups** decide how m
 .link b c>g yellow can use
 = Which one?
 Use VMs when you need a different OS or strong isolation, such as different customers. Use containers to pack many services on one machine. Clouds often run containers **inside** VMs.
+Read the table line by line. The first line explains all the others: a VM has its own kernel, a container shares it. Because of that, it starts faster and is smaller. And because of that, the separation is weaker: an error in the shared kernel could affect all containers.
+Take a virtual machine if you need another operating system, or if customers who do not trust each other run on the same machine. Take containers for your own services, especially if you have many and update them often. Usually you do not have to choose. At a cloud provider, your containers run on virtual machines, with the strong wall outside and the light one inside. If there are hundreds of containers, **Kubernetes** decides where each one runs.
 .clear
 .table t 90,70 130,160,170 _ | VM | Container // Kernel | own | shared // Start | minutes | about~1~second // Size | gigabytes | megabytes // Isolation | stronger:green | weaker:yellow

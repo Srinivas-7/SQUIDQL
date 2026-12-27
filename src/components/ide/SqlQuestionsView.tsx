@@ -1,20 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import Editor from '@monaco-editor/react';
-import type { QueryResult, SubmissionResult, UserProgress, UserProfile, Difficulty, Challenge, TestCaseRun } from '../../types';
+import type { QueryResult, SubmissionResult, UserProgress, UserProfile, TestCaseRun } from '../../types';
 import { CHALLENGES, ALL_CHALLENGES } from '../../data/challenges';
 import { executeQuery, submitChallengeQuery, getChallengeTestCases } from '../../services/sqlEngine';
 import { ProblemStatement, SampleTable, ExpectedOutputCard, TestCasesPanel, ResultTable } from './WorkspaceParts';
 import { recordChallengeSolved, saveQueryDraft, getQueryDraft } from '../../services/storage';
 import { EDITOR_OPTIONS, defineEditorTheme, remeasureEditorFont } from './editorSetup';
-import { PlanCard } from '../common/PlanCard';
-import { SqlTabs } from '../layout/SqlTabs';
+import { SqlSheet } from '../resources/SqlSheet';
 import confetti from 'canvas-confetti';
 import {
   Play,
   RotateCcw,
   ChevronLeft,
   ChevronRight,
-  Search,
   Check,
   Zap,
   ArrowLeft,
@@ -23,12 +21,6 @@ import {
   AlertTriangle,
   Terminal,
   Database,
-  Layers,
-  Sparkles,
-  Link2,
-  Trophy,
-  Wrench,
-  type LucideIcon
 } from 'lucide-react';
 
 interface SqlQuestionsViewProps {
@@ -41,20 +33,6 @@ interface SqlQuestionsViewProps {
   onOpenGoogleAuth?: () => void;
 }
 
-/** The five SQL 50 levels. `section` is the value used in the problem data. */
-const LEVELS: { section: string; title: string; description: string; icon: LucideIcon; tag?: string }[] = [
-  { section: 'LEVEL 1: Foundation Mode', title: 'Foundation Mode', description: 'Filter rows, group them and find totals, averages and the highest salary.', icon: Sparkles, tag: 'Recommended start' },
-  { section: 'LEVEL 2: JOIN Detective', title: 'JOIN Detective', description: 'Combine tables with inner, left and self joins, and find the rows that have no match.', icon: Link2 },
-  { section: 'LEVEL 3: Subquery Sense', title: 'Subquery Sense', description: 'Put one query inside another to compare rows with averages and check what exists.', icon: Layers },
-  { section: 'LEVEL 4: Query Builder', title: 'Query Builder', description: 'Mix joins, groups and subqueries to answer real sales and staff questions.', icon: Wrench },
-  { section: 'LEVEL 5: Interview Arena', title: 'Interview Arena', description: 'Harder questions in interview style: ranking, first and latest rows, and login streaks.', icon: Trophy, tag: 'Hardest' },
-];
-
-const difficultyRange = (questions: Challenge[]) => {
-  const found = (['Easy', 'Medium', 'Hard'] as const).filter((d) => questions.some((q) => q.difficulty === d));
-  return found.length > 1 ? `${found[0]} to ${found[found.length - 1]}` : found[0];
-};
-
 export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   initialQuestionId = null,
   initialTrackId: _initialTrackId = null,
@@ -65,10 +43,6 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
 }) => {
   // Active selected question ID: if null, shows the problem list!
   const [activeQuestionId, setActiveQuestionId] = useState<number | null>(initialQuestionId);
-  // Open level of SQL 50. Null shows the level cards.
-  const [openSection, setOpenSection] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedDifficulty, setSelectedDifficulty] = useState<'All' | Difficulty>('All');
 
   useEffect(() => {
     if (initialQuestionId) {
@@ -137,7 +111,6 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
     if (activeQuestion?.track && activeQuestion.track !== 'workout-50' && onNavigate) {
       onNavigate('resources', undefined, activeQuestion.track);
     } else {
-      setOpenSection(activeQuestion?.section ?? null);
       setActiveQuestionId(null);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -222,174 +195,12 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
     setSubmissionResult(null);
   };
 
-  // Filter 50 challenges by search and difficulty
-  const filteredQuestions = CHALLENGES.filter((c) => {
-    const matchesSearch =
-      c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (c.section || '').toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesDifficulty =
-      selectedDifficulty === 'All' || c.difficulty === selectedDifficulty;
-    return matchesSearch && matchesDifficulty && (!openSection || c.section === openSection);
-  });
-
-  // Group filtered questions by section
-  const sectionsMap = React.useMemo(() => {
-    const map: Record<string, Challenge[]> = {};
-    filteredQuestions.forEach((q) => {
-      const sec = q.section || 'General';
-      if (!map[sec]) map[sec] = [];
-      map[sec].push(q);
-    });
-    return map;
-  }, [filteredQuestions]);
-
-  const solvedCount = CHALLENGES.filter((c) => !!progress.completedChallenges[c.id]).length;
-  const totalCount = CHALLENGES.length;
-  const solvedPct = Math.round((solvedCount / totalCount) * 100);
-
-  // -------------------------------------------------------------
-  // VIEW 1: PROBLEM LIST (When no problem is active)
-  // -------------------------------------------------------------
   if (!activeQuestion) {
-    const level = LEVELS.find((l) => l.section === openSection);
-    const showCards = !level && searchQuery.trim() === '' && selectedDifficulty === 'All';
-    const solvedIn = (questions: Challenge[]) => questions.filter((q) => !!progress.completedChallenges[q.id]).length;
-    const changeLevel = (section: string | null) => {
-      setOpenSection(section);
-      setSearchQuery('');
-      setSelectedDifficulty('All');
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    };
-    return (
-      <div className="flex-1 py-8 sm:py-12 nb-page">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-7">
-          {onNavigate && <SqlTabs active="questions" onNavigate={onNavigate} />}
-          {/* Header */}
-          <section className="nb-card overflow-hidden">
-            <div className="nb-head">
-              <span>Implementation workout</span>
-              <span className="text-xs">
-                {solvedCount} / {totalCount} solved
-              </span>
-            </div>
-            <div className="p-5 sm:p-6 space-y-4">
-              <h1 className="font-display text-2xl sm:text-[32px] leading-tight nb-text">SQL 50</h1>
-              <p className="text-base font-medium max-w-xl nb-muted">
-                Stop knowing SQL only in theory. Start recognizing the right approach and writing it.
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="nb-tag">
-                  <Layers className="w-3 h-3" /> 50 problems
-                </span>
-                <span className="nb-tag">
-                  <Sparkles className="w-3 h-3" /> 5 levels
-                </span>
-                <span className="nb-tag">Expected output shown</span>
-                <span className="nb-tag">Up to 10 test cases</span>
-              </div>
-              <div className="nb-progress">
-                <span style={{ width: `${solvedPct}%` }} />
-              </div>
-            </div>
-          </section>
-
-          {level && (
-            <div className="flex flex-wrap items-center gap-4">
-              <button onClick={() => changeLevel(null)} className="nb-btn nb-btn-sm">
-                <ArrowLeft className="w-4 h-4 stroke-[3]" /> All levels
-              </button>
-              <p className="text-sm font-medium flex-1 min-w-60 nb-muted">{level.description}</p>
-            </div>
-          )}
-
-          {/* Search & difficulty filter */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 z-10 nb-muted" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={level ? `Search ${level.title}…` : `Search ${totalCount} problems…`}
-                className="nb-input !pl-10"
-                aria-label="Search problems"
-              />
-            </div>
-            <div role="tablist" aria-label="Difficulty" className="flex items-center gap-2 self-start sm:self-auto">
-              {(['All', 'Easy', 'Medium', 'Hard'] as const).map((diff) => (
-                <button key={diff} role="tab" aria-selected={selectedDifficulty === diff} onClick={() => setSelectedDifficulty(diff)} className="nb-tab">
-                  {diff}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Level cards, or the matching problems when a level or a filter is on */}
-          {showCards ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-              {LEVELS.map((l, i) => {
-                const questions = CHALLENGES.filter((c) => c.section === l.section);
-                return (
-                  <PlanCard
-                    key={l.section}
-                    label={`Level ${i + 1}`}
-                    title={l.title}
-                    description={l.description}
-                    icon={l.icon}
-                    tag={l.tag}
-                    level={difficultyRange(questions)}
-                    solved={solvedIn(questions)}
-                    total={questions.length}
-                    onOpen={() => changeLevel(l.section)}
-                  />
-                );
-              })}
-            </div>
-          ) : (
-          <div className="space-y-7">
-            {Object.keys(sectionsMap).length === 0 ? (
-              <div className="nb-card p-8 text-center text-sm font-medium nb-muted">No problems match your search.</div>
-            ) : (
-              Object.entries(sectionsMap).map(([sectionTitle, questions]) => (
-                <section key={sectionTitle} className="nb-card overflow-hidden">
-                  <div className="nb-head">
-                    <span>{sectionTitle}</span>
-                    <span className="text-xs nb-muted">
-                      {solvedIn(questions)} / {questions.length} solved
-                    </span>
-                  </div>
-                  <div>
-                    {questions.map((c) => {
-                      const isSolved = !!progress.completedChallenges[c.id];
-                      return (
-                        <div key={c.id} onClick={() => handleSelectQuestion(c.id)} className="nb-row group">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <span className={`nb-check ${isSolved ? 'nb-check-on' : ''}`}>
-                              {isSolved && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                            </span>
-                            <span className="text-xs font-medium nb-muted w-6 shrink-0">{String(CHALLENGES.indexOf(c) + 1).padStart(2, '0')}</span>
-                            <span className="text-sm font-medium truncate nb-text group-hover:translate-x-0.5 transition-transform">
-                              {c.title}
-                            </span>
-                          </div>
-                          <span className={`nb-diff nb-diff-${c.difficulty.toLowerCase()} min-w-[64px] justify-center shrink-0`}>{c.difficulty}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              ))
-            )}
-          </div>
-          )}
-        </div>
-      </div>
-    );
+    return <SqlSheet initialTrackId="workout-50" progress={progress} onOpen={(p) => handleSelectQuestion(p.id)} />;
   }
 
   // -------------------------------------------------------------
-  // VIEW 2: TWO-PANEL PROBLEM-SOLVING WORKSPACE
+  // Two-panel workspace for one problem
   // -------------------------------------------------------------
   const currentTrackList = activeQuestion.track
     ? ALL_CHALLENGES.filter((c) => c.track === activeQuestion.track)

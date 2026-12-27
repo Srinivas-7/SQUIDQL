@@ -133,6 +133,8 @@
   /* The band is centred and never wider than the window */
   .tn-outer { padding-inline: 0; }
 }
+/* As wide as the three-panel pages (.cs in course.css) */
+.tn-outer.is-wide { --band: 1892px; padding-inline: 14px; }
 @media (max-width: 1023px) {
   .tn-inner { grid-template-columns: auto minmax(0, 1fr) auto; }
   .tn-links { gap: 4px; }

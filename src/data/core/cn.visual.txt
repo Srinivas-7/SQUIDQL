@@ -2,12 +2,16 @@
 > Who can talk, in which direction, and to how many
 = Two devices, one link
 A network starts with two **nodes** and a **link**. A **protocol** is the set of rules both follow, so the message makes sense on the other side.
+The blue laptop and the green printer are the two nodes. The line between them is the link, which can be a cable or a radio signal. The message "print this" travels along it as a row of electrical or radio signals.
+For the printer to understand it, both must agree on many small things: how fast the bits come, where a message begins and ends, and what to do if something is damaged. That agreement is the protocol. It is like a conversation: if one person speaks French and the other only Tamil, a good telephone line does not help. The internet is the same idea on a huge scale: millions of networks, joined together, all following the same protocols.
 .box a 60,130 140x60 blue @laptop Laptop
 .box b 440,130 140x60 green @printer Printer
 .link l a-b gray
 .send a>b blue print this
 = Simplex, half and full duplex
 **Simplex** goes one way, like a keyboard. **Half duplex** goes both ways, one at a time, like a walkie-talkie. **Full duplex** goes both ways together, like a phone call.
+Three pairs, one below the other in the scene. The blue keyboard sends to the PC, and nothing ever comes back on that path. The two yellow radios take turns: first "over", then "roger". The two green phones send "hi" and "hello" at the same moment.
+The difference has practical results. With half duplex, someone must decide whose turn it is, and time is lost while changing direction. Wi-Fi works like this, because all devices share the same radio channel. A modern network cable is full duplex: it has separate wires for each direction, so 1 Gbps means 1 Gbps down and 1 Gbps up at the same time.
 .clear
 .box a1 60,30 130x46 blue Keyboard
 .box b1 450,30 130x46 blue PC
@@ -25,6 +29,8 @@ A network starts with two **nodes** and a **link**. A **protocol** is the set of
 .send b2>a2 yellow roger
 = Client-server
 Many clients ask one server. It is easy to manage and secure. If the server fails, everyone is stuck.
+Three blue clients send "ask" to one green server, and it sends a "reply" to each. The clients never talk to each other. If client 1 wants to send something to client 2, it goes through the server.
+The benefit is that everything important is in one place. You make one backup, check permissions once, and update one program. The disadvantage is just as clear. The server carries the whole load, and if it fails, all clients are left with nothing. That is why large services put many servers behind one address, which you will see in the lesson on load balancers. Websites, email and nearly all mobile apps follow this model.
 .clear
 .box s 400,125 150x70 green @server Server
 .box c1 60,40 130x50 blue @laptop Client 1
@@ -38,6 +44,8 @@ Many clients ask one server. It is easy to manage and secure. If the server fail
 .with s>c3 green reply
 = Peer-to-peer
 Every node is both client and server. Each new peer adds capacity, which is why BitTorrent works well. It is harder to control and secure.
+Four violet laptops are connected in a ring, and all four are sending at the same time: part 1, 2, 3 and 4 of a file. There is no server. Each one downloads the pieces it is missing and passes on the pieces it already has.
+With a server, every additional user makes the service slower. Here it is the other way round, because each new user also brings its own upload capacity. And if one laptop is switched off, the others continue. The difficulty is finding each other and trusting each other: who has the file, and is the piece genuine? BitTorrent compares a hash for each piece. Blockchains are peer-to-peer too.
 .clear
 .box a 255,20 130x50 violet @laptop Peer A
 .box b 470,135 130x50 violet @laptop Peer B
@@ -53,6 +61,8 @@ Every node is both client and server. Each new peer adds capacity, which is why 
 .with d>a violet part 4
 = One to whom?
 **Unicast** reaches one, **multicast** a chosen group, **broadcast** everyone on the LAN, and **anycast** the nearest of several.
+The sender sends one multicast message, and it reaches devices 2 and 3, the green ones. They have joined the group. Devices 1 and 4 are dark, because they are not interested and receive nothing.
+Compare the four kinds with everyday life. Unicast is a letter to one person. Broadcast is a shout through the whole building, and a router does not let it leave the building. Multicast is a magazine for its subscribers, used for example for television inside a provider's network. Anycast means "the nearest branch": several servers around the world share the same address, and the network leads you to the closest one. The DNS server 8.8.8.8 works in this way. IPv6 has no broadcast and uses multicast instead.
 .clear
 .box s 60,130 120x60 blue Sender
 .box r1 460,20 130x50 dim Device 1
@@ -67,6 +77,8 @@ Every node is both client and server. Each new peer adds capacity, which is why 
 > Shape of the network, and how data crosses it
 = Bus and star
 In a **bus**, all share one cable. If it breaks, everyone stops. In a **star**, all connect to a central switch. One broken cable affects one device.
+On the red bus, three PCs hang on one long cable. When PC 1 speaks, the signal runs past all the others, and only one may speak at a time. If the cable is cut anywhere, the whole network is dead, and nobody can see at once where the break is.
+On the star, each PC has its own cable to the green switch. If the cable of PC 3 breaks, only PC 3 is offline, and you know immediately where to look. The switch itself is the weak point: if it fails, all are offline. Still, it is far easier to protect one device in a cupboard than a cable that runs through the whole building. It needs more cable, but cable is cheap.
 .txt t1 160,24 gray Bus
 .box b1 30,60 80x40 red PC 1
 .box b2 125,60 80x40 red PC 2
@@ -87,6 +99,8 @@ In a **bus**, all share one cable. If it breaks, everyone stops. In a **star**, 
 .link m4 s4-sw green
 = Ring and mesh
 In a **ring**, data passes round a loop. In a full **mesh**, everyone connects to everyone, so many links can fail. It needs `n(n - 1) / 2` links: 4 devices need 6.
+In the yellow ring, the arrows go in one direction only. If PC 1 wants to reach PC 4, the data passes PC 2 and PC 3 first. One broken link interrupts the whole circle, so important rings have a second one in the opposite direction.
+In the green mesh, count the lines: there are six. Each PC has three, one to each of the others. If one line breaks, there is a way round it. But look at how fast it grows: with 10 devices it is 10 × 9 / 2 = 45 links, and with 100 it is 4950. So a full mesh is only used for a few very important points, such as the core routers of a provider. The internet as a whole is a partial mesh.
 .clear
 @ Mesh links for n = 4: 6
 .txt t1 160,24 gray Ring
@@ -112,6 +126,8 @@ In a **ring**, data passes round a loop. In a full **mesh**, everyone connects t
 ! Offices and homes use a star: cheap, and easy to find faults.
 = Circuit switching
 A full path is reserved before any data moves, like old phone calls. Quality is steady, but the path is wasted when nobody speaks.
+The yellow path goes from the caller through Node 1 and Node 3 to the receiver. It was reserved before the first word, and it belongs only to these two until they hang up. The lower path is dark and not used.
+The three messages with "voice" show the benefit: everything takes the same way, arrives in order, and always takes the same time. The bad side is the silence. In a conversation, one person is usually listening, and there are pauses, but nobody else may use the reserved capacity. For computers it would be even worse: when you read a web page, nothing at all is transferred for minutes. Also, if Node 1 fails, the call is cut off.
 .clear
 @
 .box a 20,130 100x54 blue Caller
@@ -131,6 +147,8 @@ A full path is reserved before any data moves, like old phone calls. Quality is 
 .send r3>b blue voice
 = Packet switching
 The message is cut into packets. Each one finds its own way, so links are shared and a broken link can be avoided. Packets may arrive **out of order**.
+All nodes are yellow now, because both paths are used. Packet 1 goes through nodes 1 and 3, and packet 2 through nodes 2 and 4. In this picture, packet 2 arrives **before** packet 1.
+How does the receiver cope? Each packet carries the full address and a number, so TCP can put them in the right order again. No path is reserved. When you are reading, others use the lines, and so the same cable serves many more people. The price is uncertainty: a packet may have to wait in a queue at a node, or it is dropped when the queue is full. So the delay changes all the time, which is called **jitter**. Today even telephone calls travel as packets.
 .tone yellow r2 r4 l4 l5 l6
 .send a>r1 blue 1
 .with a>r2 violet 2
@@ -144,6 +162,8 @@ The message is cut into packets. Each one finds its own way, so links are shared
 > Hub, switch and router: who gets the message?
 = Hub: shout to everyone
 A hub works with signals only. It repeats every frame to **all** ports, so everyone sees everything and devices can collide.
+PC A sends one frame, meant only for B. The red hub sends it out on all other ports, so B, C and D all receive it. C and D look at the address, see that it is not for them, and throw it away.
+There are two problems. First, everyone sees everything, so anyone in the network can read along. Second, only one device can speak at a time. If A and D send at the same moment, their signals mix. All devices together form one **collision domain**, and the more there are, the slower it gets. A hub does not understand addresses at all. It works on layer 1 and is really only a cable with many ends. Today you find it only in exam questions.
 .box h 260,130 120x60 red Hub
 .box a 60,30 130x50 blue @laptop PC A
 .box b 450,30 130x50 blue @laptop PC B
@@ -159,6 +179,8 @@ A hub works with signals only. It repeats every frame to **all** ports, so every
 .with h>d red to B
 = Switch: learn the address
 A switch reads the **source MAC** of each frame and remembers the port. A sent a frame, so A is on port 1. It does not know B yet, so it **floods**.
+The table in the switch has one line: MAC address A is on port 1. The switch learned this from the frame that A just sent, by looking at the **sender**. It did not have to be configured.
+Where B is, it does not yet know, because B has not sent anything. So it does the only sensible thing and sends the frame out on all ports except the one it came from. That looks like a hub, but it happens only for unknown addresses. Remember the rule in two halves: it **learns** from the source address and **decides** by the destination address. An entry is deleted again after some minutes without traffic, so that a device can be moved to another port.
 .box h 260,130 120x60 green Switch
 .table m 255,225 60,60 MAC~table = MAC | Port // A | 1
 .send a>h blue to B
@@ -167,12 +189,16 @@ A switch reads the **source MAC** of each frame and remembers the port. A sent a
 .with h>d yellow flood
 = Switch: send to one port
 B replied, so the switch knows B is on port 2. From now on, only B gets the frame.
+The table now has two lines. B answered, and the switch noted port 2. The green message goes only to B, and C and D hear nothing.
+That means A can talk to B while C talks to D, both at full speed. Each port is its own collision domain, and with full duplex there are no collisions at all any more. It is also harder to listen in. Something remains, however: if a device sends a **broadcast**, the switch passes it to everyone, because all of them belong to the same network. If this becomes too much in a large company, the switch can be divided into several virtual networks, called **VLANs**. To get from one to another, you need a router again.
 .table m 255,225 60,60 MAC~table = MAC | Port // A | 1 // B | 2
 .send a>h blue to B
 .send h>b green to B
 ! Hub: one collision domain for all. Switch: one **per port**. Both are one broadcast domain.
 = Router: join networks
 A router works with **IP addresses**. It connects different networks and picks the next hop. It does not pass broadcasts on.
+There are two networks, shown as platforms: 192.168.1.0/24 and 10.0.0.0/8. The yellow router stands between them and has one leg in each. The PC wants to reach 10.0.0.9, and that is not in its own network. So it gives the packet to the router, and the router passes it on.
+A switch thinks in MAC addresses: they are tied to the device and say nothing about the place. An IP address is more like a postal address: from its first part, you can see where it belongs. That is why the router needs only one line per network and not one for each of billions of devices. Because it does not pass on broadcasts, each side has its peace. Your router at home is really several devices in one: router, switch, Wi-Fi access point and firewall.
 .clear
 .zone n1 20,60 210x200 blue 192.168.1.0/24
 .zone n2 410,60 210x200 violet 10.0.0.0/8
@@ -183,6 +209,8 @@ A router works with **IP addresses**. It connects different networks and picks t
 .send r>b violet to 10.0.0.9
 = Firewall
 A firewall checks traffic against rules and blocks what is not allowed. An **IDS** only watches and alerts. An **IPS** can also block.
+Two requests reach the yellow firewall. The green one is for port 443, the port for secure websites. The rule allows it, and it goes on to the server. The red one is for port 23, the old, unencrypted remote access Telnet. No rule allows it, so it ends here.
+A good firewall works according to the principle "everything is forbidden unless it is allowed". A simple one looks only at addresses and ports of single packets. A **stateful** one remembers connections: it lets an answer in only if someone inside asked for it. Modern ones also look into the content. An IDS is like a camera that records and raises the alarm. An IPS is like a guard who also closes the door.
 .clear
 .box u 30,50 130x54 green @user User | port 443
 .box x 30,220 130x54 red @bug Attacker | port 23
@@ -197,27 +225,39 @@ A firewall checks traffic against rules and blocks what is not allowed. An **IDS
 > One message going down the layers and up again
 = Seven layers
 Each layer has one job and only talks to the layers next to it. You can change the cable without changing the browser.
+The card is one computer, with seven layers from the program at the top to the cable at the bottom. The three blue ones at the top belong to the application. **Transport** connects programs, **network** finds the way across networks, **data link** brings a frame to the next device, and **physical** sends the bits as signals.
+The great benefit is that the layers can be replaced separately. When you change from cable to Wi-Fi, only the two lowest layers change. Your browser notices nothing. In practice, the internet uses the **TCP/IP model** with four layers: application, transport, internet and link. The OSI model is mainly a shared language. When someone says "that is a layer 3 problem", everyone knows that it is about IP addresses.
 .col s 230,40 180x38 Sender = 7~Application:blue 6~Presentation:blue 5~Session:blue 4~Transport:green 3~Network:yellow 2~Data~link:violet 1~Physical:gray
 = Application: the data
 Your browser creates a message, such as an HTTP request. The top three OSI layers are one layer in TCP/IP.
+There is only one blue block, `GET /`. That is the message itself, in plain text: "please give me the start page". This layer cares only about the meaning, not about how it travels.
+OSI divides the work here into three. Layer 7 is the protocol of the application, such as HTTP, DNS or SMTP. Layer 6 is the form of the data: character sets, compression and encryption. Layer 5 opens and closes conversations. In real programs these three cannot be separated cleanly, so TCP/IP treats them as one. If you are asked "on which layer is TLS?", there is no perfect answer: it sits between transport and application. Say exactly that.
 .clear
 .box l 30,130 150x60 blue Application
 .cells d 220,138 80x44 GET~/:blue
 = Transport: which program?
 TCP adds a header with **port numbers** and sequence numbers. The result is a **segment**.
+A green block is now in front of the blue one: the TCP header. It says, for example, "from port 51000 to port 443". The IP address brings the data to the right computer, and the port brings it to the right **program** on that computer. It is like a house number and a flat number.
+Port 443 is known in advance, because web servers wait there. Port 51000 was chosen at random by your computer, so that several tabs do not get mixed up. If the message is too long, TCP cuts it into several segments and gives them numbers, so that they can be put together in the correct order. The four values source IP, source port, destination IP and destination port together identify a connection.
 .box l 30,130 150x60 green Transport
 .cells d 220,138 80x44 TCP:green GET~/:blue
 = Network: which machine?
 IP adds the source and destination **IP addresses**. The result is a **packet**.
+A yellow block has come to the front: the IP header, with your address as the sender and the server's address as the destination. These two stay the same on the whole journey, except where NAT changes them.
+For IP, everything behind it is just contents. It does not look inside and does not know that a TCP segment is there, just as the post office does not read your letter. IP makes no promises: a packet can be lost, arrive twice or arrive in the wrong order. This is called **best effort**. Whoever needs more reliability must take care of it one layer higher, and TCP does that. Because IP is so simple, the internet could grow so large.
 .box l 30,130 150x60 yellow Network
 .cells d 220,138 80x44 IP:yellow TCP:green GET~/:blue
 = Data link: which next hop?
 Ethernet adds the **MAC addresses** and a check at the end. The result is a **frame**. Then it leaves as bits.
+The violet block in front holds the MAC addresses, and at the very end there is a second violet block, the CRC, to detect damage. In total there are five blocks now, although you only wanted to say `GET /`.
+The MAC address at the front is not that of the server. It belongs to the **next** device on the way, usually your router. Think of a journey with several trains: the final destination on your ticket stays the same (IP), but on each platform you look for the next train (MAC). For a tiny request, the headers together make up more than 50 bytes. That is why it is better to send data in large packets, usually up to 1500 bytes.
 .box l 30,130 150x60 violet Data link
 .cells d 220,138 80x44 MAC:violet IP:yellow TCP:green GET~/:blue CRC:violet
 ! This wrapping is **encapsulation**: data → segment → packet → frame → bits.
 = At the router
 The router removes the MAC header, reads the IP address, and adds a **new** MAC header for the next hop. It normally never looks at the TCP part.
+Look at the labels of the two messages. On the first part of the way, the frame carries the MAC of the router. On the second part, it carries the MAC of the server. The frame was unpacked and packed again. The IP packet inside remained the same, except that the router lowered the TTL by one and calculated the checksum again.
+The router works up to layer 3. It opens the frame, looks at the destination IP, searches its table for the next step, and builds a new frame. It does not need to know anything about TCP or HTTP. The usual question is: "Which address changes on the way, and which does not?" The MAC changes at every hop, and the IP stays the same. The exception is NAT, which also changes IP and port.
 .clear
 .box a 20,130 120x60 blue @laptop You
 .box r 260,125 120x70 yellow @router Router | layers 1 to 3
@@ -226,6 +266,8 @@ The router removes the MAC header, reads the IP address, and adds a **new** MAC 
 .send r>b violet MAC: server
 = At the server
 Each layer reads and removes its own header, from the bottom up. At the end the web server gets exactly `GET /`.
+On your side, the message goes down through all layers, and each adds its header. As bits, it crosses the cable at the very bottom. At the server it goes up, and each layer removes exactly the header that its partner on the other side added.
+The data link layer checks the CRC and removes the MAC part. The network layer checks: is this my IP? The transport layer looks at the port, confirms the receipt, and hands the contents to the right program. The web server receives `GET /` as if it had come directly from your browser. So each layer behaves as if it were talking to the same layer on the other side. In fact, everything goes all the way down and all the way up again. The answer takes the same path back.
 .clear
 .col s 60,40 160x44 You = Application:blue Transport:green Network:yellow Data~link:violet Physical:gray
 .col d 420,40 160x44 Server = Application:blue Transport:green Network:yellow Data~link:violet Physical:gray
@@ -239,20 +281,28 @@ Each layer reads and removes its own header, from the bottom up. At the end the 
 > Find a wrong bit before it causes trouble
 = Bits become a frame
 The physical layer sends bits as signals. The data link layer groups them into **frames** and adds addresses and an error check.
+The table is a frame, from the first to the last part, with sizes in bytes. The preamble is a pattern that wakes the receiver and lets it adjust its clock. Then come the two MAC addresses: first the destination, so that a switch can decide early, and then the sender.
+The type says what is inside, for example IPv4 or IPv6. Then comes the data itself, between 46 and 1500 bytes. Shorter contents are filled up. The upper limit is called the **MTU**. At the end stands the CRC, with which the receiver checks whether anything was damaged. A MAC address has 48 bits and is written like `AA:BB:CC:11:22:33`. Its first half shows the manufacturer.
 .table f 25,140 90,90,90,60,120,80 Ethernet~frame,~sizes~in~bytes = Preamble | To~MAC | From~MAC | Type | Data | CRC // 8 | 6:blue | 6:violet | 2 | 46~to~1500:green | 4:yellow
 = Noise flips a bit
 Interference on the cable changes one bit. The receiver needs a way to notice.
+Sent was 1 0 1 1, and received was 1 0 0 1. The third bit is red: a one has become a zero. This happens because of a motor near the cable, a weak radio signal, or another device on the same frequency.
+A single bit sounds harmless, but it can turn an amount of 1000 into 488, or make a program unusable. And the receiver sees only the ones and zeros. All of them look valid. It cannot know what was originally sent, unless the sender adds some **extra information**. All the methods in this lesson work according to this principle: send a little more than necessary, so that errors become visible. The question is how much more, and what can be achieved with it.
 .clear
 .cells a 60,60 50x46 Sent = 1 0 1 1
 .cells b 380,220 50x46 Received = 1 0 0:red 1
 .link l a>b red noise
 = Parity bit
 Add one bit so the number of 1s is even. 1011 has three 1s, so the parity bit is 1. After the flip the count is odd, so the error is noticed.
+The sender counts the ones: 1, 0, 1, 1 are three. For an even number, it adds a green 1, and then there are four. The receiver counts again. Because of the wrong bit, it finds only three, an odd number, and so it knows that something is wrong.
+It does not know **which** bit it is. Each of the five could be wrong, even the parity bit itself. So all it can do is ask for the data again. If two bits are wrong, the number is even again, and nobody notices. Unfortunately, errors on cables often come in groups. That is why parity alone is used only where errors are rare and single, for example on simple serial connections or in some memory chips.
 .cells a 60,60 50x46 Sent,~four~1s = 1 0 1 1 1:green
 .cells b 330,220 50x46 Received,~three~1s = 1 0 0:red 1 1:green
 ! One parity bit misses errors when **two** bits flip, because the count is even again.
 = Hamming code finds the place
 Extra bits at positions 1, 2, 4 each check a different group. The checks that fail add up to the wrong position: here 1 + 4 = **5**.
+There are seven positions. The yellow ones, 1, 2 and 4, are the check bits, and the others carry data. Check 1 looks at positions 1, 3, 5 and 7. Check 2 looks at 2, 3, 6 and 7. Check 4 looks at 4, 5, 6 and 7.
+Checks 1 and 4 fail, and check 2 is fine. Only position 5 is in groups 1 and 4 but not in 2. So exactly there is the error, and the receiver can turn the bit round itself without asking again. The clever part: just add the numbers of the failed checks. How many check bits do you need? With `r` check bits and `m` data bits, 2^r ≥ m + r + 1 must be true. For 4 data bits that is 3. Server memory (ECC) works in a similar way.
 .clear
 .cells p 110,40 60x36 1:dim 2:dim 3:dim 4:dim 5:dim 6:dim 7:dim
 .cells b 110,80 60x46 P1:yellow P2:yellow 1 P4:yellow 1:red 0 1
@@ -262,6 +312,8 @@ Extra bits at positions 1, 2, 4 each check a different group. The checks that fa
 .txt t 320,290 red 1 + 4 = 5, so flip bit 5 back
 = CRC
 The sender divides the data by an agreed number and attaches the remainder. The receiver divides again. If the remainder is not zero, the frame is dropped. Ethernet uses this.
+The sender treats the data as one very long number and divides it by a fixed number that both know, called the **generator**. The remainder is attached as the CRC. The receiver calculates in the same way with data and remainder together, and the result must be zero.
+Even a small change gives a different remainder. With 32 bits, as in Ethernet, CRC finds all single and double errors, and all groups of errors up to 32 bits long. The hardware does this at full speed. If the check fails, Ethernet simply throws the frame away and says nothing. TCP notices later that something is missing and sends it again. One warning: CRC protects against accidents, not against attackers, who could simply calculate a new one.
 .clear
 .box s 40,120 140x60 blue Sender | divide
 .box r 460,120 140x60 green Receiver | divide again
@@ -272,6 +324,8 @@ The sender divides the data by an agreed number and attaches the remainder. The 
 > Send fast, but never faster than the receiver can take
 = Stop-and-wait
 Send one frame, wait for its ACK, then send the next. It is simple, but the link is empty most of the time.
+One frame goes out, one ACK comes back, and only then does the next one follow. If no ACK comes within a certain time, the frame is sent again. The numbers 0 and 1 are needed so that the receiver can tell a repeated frame from a new one.
+A calculation shows the weakness. Sending a frame takes 1 ms, and the signal needs 10 ms in each direction. So the sender works for 1 ms and then waits for 20. It is busy for 1 / 21 of the time, less than 5 per cent. The general formula is 1 / (1 + 2a), where `a` is the propagation time divided by the transmission time. The longer and faster the line, the worse it becomes. For a satellite it would be hopeless.
 .box s 40,130 130x60 blue Sender
 .box r 470,130 130x60 green Receiver
 .send s>r blue frame 0
@@ -280,6 +334,8 @@ Send one frame, wait for its ACK, then send the next. It is simple, but the link
 .send r>s green ACK 1
 = Sliding window
 Send several frames without waiting. With a window of 4, frames 0 to 3 are on their way together.
+Four yellow frames, 0 to 3, travel together. The dark ones, 4 to 7, must wait. The window is the number of frames that may be on the way without confirmation.
+It is like a conveyor belt compared with a single trolley: you do not wait until the first item has arrived before you put the next one on. The sender keeps a copy of each frame until it is confirmed, because it may have to send it again. The ideal window is just large enough to fill the line completely: 1 + 2a frames. In the example before, that would be 21. If the window is smaller, there are gaps. If it is larger, frames only pile up somewhere. In TCP, the receiver says how much space it has left, called the **receive window**.
 .clear
 @ Window: 4
 .cells w 80,60 60x44 Sender = 0:yellow 1:yellow 2:yellow 3:yellow 4:dim 5:dim 6:dim 7:dim
@@ -290,12 +346,16 @@ Send several frames without waiting. With a window of 4, frames 0 to 3 are on th
 .send w.3>r.3 blue 3
 = The window slides
 ACK 0 arrives, so the window moves one place and frame 4 may go out.
+Frame 0 is green: it has been confirmed. So the window moves one place to the right. It now covers 1, 2, 3 and 4, and frame 4 may go out. The size is still four, only the position has changed.
+Confirmations keep the whole thing moving. If they arrive regularly, the sender never has to stop. If the receiver is slow, its ACKs come late and the sender slows down automatically. That is **flow control**. With a cumulative ACK, a single one is enough for many: "I have everything up to 3" also confirms 0, 1 and 2. So it does no harm if one ACK is lost, as long as a later one arrives.
 .cells w 80,60 60x44 Sender = 0:green 1:yellow 2:yellow 3:yellow 4:yellow 5:dim 6:dim 7:dim
 .cells r 80,230 60x44 Receiver = 0:green 1:green _ _ _ _ _ _
 .send r.0>w.0 green ACK
 .send w.4>r.4 blue 4
 = Go-Back-N after a loss
 Frame 2 is lost. The receiver throws away 3, 4 and 5 because they are out of order. The sender goes back and sends **2, 3, 4 and 5** again.
+Frame 2 got lost and is red. 3, 4 and 5 arrived without damage, but the receiver throws them away. It accepts only exactly the frame that it expects next, and that is 2. The sender must go back to 2 and send all four again.
+This sounds wasteful, but the receiver is very simple. It needs no buffer, only one number: which one comes next? If errors are rare, that is a good deal. On a poor line, such as a weak radio connection, it repeats a great deal for nothing. For the numbers: with `k` bits, there are 2^k of them, and the window may be at most 2^k - 1. With 3 bits, that is 7. If it were 8, the receiver could mistake an old frame for a new one.
 @ Window: 4; Sent again: 4 frames
 .cells w 80,60 60x44 Sender = 0:green 1:green 2:red 3:red 4:red 5:red 6:dim 7:dim
 .cells r 80,230 60x44 Receiver = 0:green 1:green lost:red _ _ _ _ _
@@ -305,6 +365,8 @@ Frame 2 is lost. The receiver throws away 3, 4 and 5 because they are out of ord
 .send w.5>r.5 yellow 5
 = Selective repeat
 The receiver keeps 3, 4 and 5 in a buffer and asks only for 2. Less is sent again, but it needs memory at the receiver.
+The same loss, but the receiver behaves differently. It keeps 3, 4 and 5, shown in yellow, and leaves the place for 2 empty. The sender repeats only frame 2. Then the receiver has everything from 2 to 5 and passes it on in the right order.
+One frame instead of four was sent again. In return, both sides have more work: the receiver must store and sort, and the sender needs a timer for each frame. The window may be at most half of the numbers here, so 2^(k-1), with 3 bits only 4. A short comparison for the interview: Go-Back-N is simple and repeats too much. Selective repeat is economical and more complicated.
 @ Window: 4; Sent again: 1 frame
 .cells w 80,60 60x44 Sender = 0:green 1:green 2:red 3:green 4:green 5:green 6:dim 7:dim
 .cells r 80,230 60x44 Receiver = 0:green 1:green _ 3:yellow 4:yellow 5:yellow _ _
@@ -315,6 +377,8 @@ The receiver keeps 3, 4 and 5 in a buffer and asks only for 2. Less is sent agai
 > Many devices, one channel. Who may talk?
 = Collision
 Two stations send at the same time on a shared channel. The signals mix and both frames are lost.
+A and B send at the same time, and in the middle is one shared channel. It can be an old cable or the air. The two signals add up, and nobody can understand either of them. Both frames must be sent again.
+It is like two people who start talking at the same time in a room. The simple solution, "everyone gets a fixed turn", wastes a lot of time if only one of them has something to say. "Everyone talks whenever they want" leads to chaos. The methods in this lesson are different compromises between the two. They belong to the lower part of the data link layer, called **Media Access Control**. This is where the name MAC address comes from.
 .box a 40,60 130x54 blue Station A
 .box b 40,220 130x54 violet Station B
 .box m 400,135 170x60 red Shared channel | collision
@@ -322,11 +386,15 @@ Two stations send at the same time on a shared channel. The signals mix and both
 .with b>m violet frame
 = ALOHA
 **Pure ALOHA** sends at any time and wins only 18% of the time at best. **Slotted ALOHA** starts only at fixed slots, which halves the risky time and doubles that to 37%.
+The two bars show how much of the time is really used, in the best case: 18 per cent and 37 per cent. The rest is silence or collisions.
+Why does it make such a difference? In pure ALOHA, a frame is in danger if another one starts shortly **before** it or **during** it. The dangerous period is two frame lengths. If all may start only at the beginning of a slot, two frames either overlap completely or not at all, and the period is only one frame long. The exact values are 1/(2e) and 1/e. ALOHA was invented in 1970 in Hawaii, to connect the islands by radio. The idea lives on: mobile phones use slotted ALOHA for their very first contact with the network.
 .clear
 .bar p 120,90 400x24 18 red Pure ALOHA: 18%
 .bar s 120,190 400x24 37 yellow Slotted ALOHA: 37%
 = CSMA/CD: listen, then detect
 Old shared Ethernet listened first, and kept listening while sending. On a collision it stopped, sent a **jam** signal, and waited a random time.
+Both stations send towards each other, and the signals meet in the red block. Then both send "jam" back, a short signal that says to everyone: "this was a collision, forget it".
+Why do collisions happen at all if everyone listens first? Because the signal needs time. A thinks the line is free, although B has just started at the other end. After a collision, each one waits for a random time. After every further collision, the range doubles: 0 or 1, then 0 to 3, then 0 to 7. This is called **exponential back-off**. To detect the collision, a station must still be sending when the signal comes back. That is why Ethernet frames have at least 64 bytes.
 .clear
 .box a 40,130 130x60 blue Station A
 .box b 470,130 130x60 violet Station B
@@ -337,6 +405,8 @@ Old shared Ethernet listened first, and kept listening while sending. On a colli
 .with c>b red jam
 = The hidden terminal
 In Wi-Fi, A and C both reach the access point but cannot hear **each other**. Both think the air is free, so detection does not work.
+The phone and the laptop both see the access point, but there is a wall between them. The phone hears nothing and starts. The laptop hears nothing and starts as well. At the access point, both arrive at the same time.
+Detecting the collision while sending does not work either. The own signal is so loud that a device cannot hear anything else, as if you wanted to notice a whisper while shouting. A solution is a short question before: "May I send?" (**RTS**), and the access point answers "Yes, for this long" (**CTS**). Everyone hears this answer, including the hidden device, and stays quiet. Because it costs time, it is mostly used for large frames only.
 .clear
 .box a 30,130 140x60 blue @phone Phone A
 .box p 250,125 140x70 red @router Access point
@@ -345,6 +415,8 @@ In Wi-Fi, A and C both reach the access point but cannot hear **each other**. Bo
 .with c>p violet frame
 = CSMA/CA: avoid it
 Wi-Fi waits for a free channel, then for a **random back-off**. It sends the frame and expects an ACK. No ACK means try again, with a longer wait.
+Both waited until the air was free. Then each drew a random number: the phone 2, the laptop 7. The phone was finished first and sends. The laptop hears that, stops its counter, and continues later from where it stopped. At the end, the access point confirms with an ACK.
+The ACK is necessary because the sender cannot notice a collision by itself. If it is missing, something went wrong, and the next random range is larger. All this waiting is the reason why Wi-Fi never reaches the number printed on the box. Often only half of it is left, and with many devices in one room even less. On a cable with a switch, each device has its own line in both directions, so nothing of this is necessary there.
 .box p 250,125 140x70 green @router Access point
 .box c 470,130 140x60 yellow @clock Laptop C | waits: 7 slots
 .box a 30,130 140x60 green @phone Phone A | waited: 2 slots
@@ -356,11 +428,15 @@ Wi-Fi waits for a free channel, then for a **random back-off**. It sends the fra
 > Split one network into four, step by step
 = Network part and host part
 An IPv4 address has 32 bits. `/24` means the first 24 bits name the network, and the last 8 bits name the host.
+The address is divided into four numbers, each with 8 bits, so 0 to 255. The three blue ones are the network part, together 24 bits. The green one is the host part. All devices in this network begin with 192.168.1, and only the last number differs.
+Think of a telephone number with an area code. The router needs only the area code to find the right direction. The last part matters only at the destination. The notation `/24` can also be written as a mask: 255.255.255.0. Where there is a 1 in the mask, the bit belongs to the network. Earlier there were fixed classes A, B and C with /8, /16 and /24. Today you can choose the border freely, which is called **CIDR**.
 .cells a 80,120 120x54 192.168.1.0/24 = 192:blue 168:blue 1:blue 0:green
 .txt t1 260,210 blue 24 network bits
 .txt t2 500,210 green 8 host bits
 = Count the hosts
 8 host bits give 256 addresses. The first names the network and the last is broadcast, so 254 are usable.
+Below the address stand three blocks. The yellow .0 is the name of the network itself. The yellow .255 is the broadcast address: whatever is sent there reaches everybody. The green area between them is for real devices.
+With 8 bits there are 2 × 2 × ... eight times, 256 combinations, minus the two special ones. You can calculate it for any size: `/25` has 7 host bits and 126 addresses, `/30` has 2 bits and only 2 addresses. That is just enough for a connection between two routers. And remember that the router itself needs an address in the network, often .1. If the question is "how many computers can still be connected?", subtract it as well.
 @ Formula: 2^8 - 2; Usable hosts: 254
 .cells a 80,60 120x54 192.168.1.0/24 = 192:blue 168:blue 1:blue 0:green
 .del t1 t2
@@ -369,6 +445,8 @@ An IPv4 address has 32 bits. `/24` means the first 24 bits name the network, and
 .box b 420,200 160x54 yellow .255 | broadcast
 = Borrow two bits
 We want 4 subnets. 2² = 4, so take 2 bits from the host part. `/24` becomes `/26`, and 6 host bits are left.
+The row shows the last 8 bits of the address. Two are yellow now: they used to be host bits and now number the subnets. With two bits, you can count four: 00, 01, 10 and 11. Six green bits remain for the devices.
+The new mask is 255.255.255.192, because the two yellow bits have the values 128 and 64, together 192. Every borrowed bit doubles the number of subnets and halves the size of each. For 5 subnets you would need 3 bits, because 2 bits are enough only for 4. The three left over are a reserve. Why divide at all? Fewer broadcasts per network, clear order, and the possibility of putting a firewall between the departments.
 .clear
 @ Prefix: /26; Mask: 255.255.255.192
 .cells b 80,120 60x54 The~last~8~bits = s:yellow s:yellow h:green h:green h:green h:green h:green h:green
@@ -376,25 +454,31 @@ We want 4 subnets. 2² = 4, so take 2 bits from the host part. `/24` becomes `/2
 .txt t2 380,205 green 6 host bits
 = The four subnets
 The block size is 256 - 192 = **64**. So the subnets start at 0, 64, 128 and 192. Each has 2⁶ - 2 = 62 usable hosts.
+Each row is one subnet. The first starts at .0, and its broadcast is .63. The second starts at .64, and so on. The step is always 64. The broadcast is one less than the next start, and the devices are between them.
+So you can answer every question of this kind quickly. In which subnet is .150? The starts are 0, 64, 128, 192. 150 lies between 128 and 192, so in the third, with the network .128, the broadcast .191 and the hosts .129 to .190. For `/27` the mask ends in 224, the step is 32, and there are 30 hosts. If the subnets should have different sizes, begin with the largest. That is called **VLSM**.
 .clear
 @ Block size: 64; Hosts in each: 62
 .table t 90,80 130,190,130 Subnets~of~192.168.1.0/24 = Network | Usable~hosts | Broadcast // .0:blue | .1~to~.62 | .63 // .64:green | .65~to~.126 | .127 // .128:yellow | .129~to~.190 | .191 // .192:violet | .193~to~.254 | .255
 ! 256 minus the last mask number gives the block size. That one trick solves most questions.
 = Same subnet or not?
 Hosts .10 and .50 are both in the first subnet, so they talk directly. .70 is in the second, so the packet goes through a router.
+The two platforms are two subnets. .10 and .50 stand on the same one, and the blue message goes straight across. .70 stands on the other. The yellow message goes to the router first, and from there to the laptop.
+How does .10 know that? It calculates: my address with the mask gives .0, and the destination with my mask gives .64. The results differ, so the destination is outside, and the packet goes to the **default gateway**. The computer always uses its **own** mask for this, since it does not know the other one. A classic mistake: a device has the wrong mask. Then it can reach some computers and not others, and people search for hours in the wrong place.
 .clear
 @
 .zone z1 20,40 270x250 blue 192.168.1.0/26
 .zone z2 410,40 210x250 green 192.168.1.64/26
 .box a 45,80 120x54 blue @laptop .10
 .box b 45,210 120x54 blue @laptop .50
-.box r 235,130 120x60 yellow @router Router
+.box r 270,90 120x60 yellow @router Router
 .box c 450,130 120x60 green @laptop .70
 .send a>b blue direct
 .send a>r yellow to .70
 .send r>c yellow to .70
 = NAT
 Private addresses do not work on the internet. The router replaces them with its public address and remembers the port, so replies find the way back.
+The laptop has the address 192.168.1.5, which exists in millions of homes. On the internet, nobody would know where to send the answer. The yellow router replaces it with its own public address, 49.36.1.2, and gives the connection port 62001. It writes both down in the table below. When the answer arrives at this port, it looks there and sends it on to 192.168.1.5, port 5000.
+So a whole family shares one public address. This has delayed the end of the IPv4 addresses for many years. The private ranges are 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. The disadvantage: from outside, nobody can start a connection to your laptop, because there is no line in the table. For a game server at home you need a fixed rule, called **port forwarding**.
 .clear
 .box p 20,60 160x60 blue @laptop 192.168.1.5 | port 5000
 .box r 245,60 150x60 yellow @router NAT | 49.36.1.2
@@ -409,9 +493,13 @@ Private addresses do not work on the internet. The router replaces them with its
 > The fields that keep a packet alive
 = The IPv4 header
 At least 20 bytes. Routers mainly look at the destination, the TTL and the checksum.
+The card shows the most important fields. **Version** is 4. **Length** says how large the packet is. **ID** and **Flags, offset** are needed when a packet is cut into pieces. **TTL** limits its life. **Protocol** says what is inside: 6 for TCP, 17 for UDP, 1 for ICMP.
+The **checksum** protects only the header, not the data. Since the TTL changes at each router, the checksum must also be calculated again each time. That is one of the reasons why IPv6 left it out. At the bottom are the two addresses with 32 bits each. The options at the end are hardly used today. Without them, the header has exactly 20 bytes.
 .table h 60,90 130,130,130,130 IPv4,~main~fields = Version | Length | ID | Flags,~offset // TTL:red | Protocol:blue | Checksum:yellow | Options // Source~IP:green | (32~bits):green | Dest~IP:green | (32~bits):green
 = TTL stops endless loops
 Each router lowers the TTL by one. At zero the packet is dropped, so it cannot circle forever.
+The three messages show the number falling: 3, 2, 1. Router 3 lowers it to 0 and throws the packet away. It also sends a short ICMP message back to the sender: "time exceeded".
+Why is this needed? Routers sometimes have different ideas of the network for a short time, for example after a line has failed. Then router A sends the packet to B, and B sends it back to A. Without a limit, it would go round for ever, and more and more of them would block the line. In spite of its name, the TTL does not count time but **hops**. Typical starting values are 64 for Linux and 128 for Windows. So a value of 57 on arrival probably means 7 routers on the way.
 .clear
 .box a 20,130 110x56 blue @laptop You
 .box r1 180,130 110x56 yellow @router Router 1
@@ -422,6 +510,8 @@ Each router lowers the TTL by one. At zero the packet is dropped, so it cannot c
 .send r2>r3 blue TTL 1
 = Traceroute uses this
 Send a packet with TTL 1. The first router drops it and reports back. Then TTL 2, then 3. Each report shows one more router on the path.
+The program deliberately sends a packet that is too short-lived. With TTL 1, it dies at the first router, and that one reports "expired", with its own address as the sender. With TTL 2, the second router reports. In this way, a list of the whole route is made, line by line, together with the time for each step.
+The program uses the error message for something it was not invented for. If there are only stars in a line, this router does not answer, often on purpose. That does not mean that something is broken. If all the lines after a certain point are stars, the problem may be there. On Linux the command is `traceroute`, and on Windows it is `tracert`. `ping`, in contrast, only tells you whether the destination answers and how long it takes.
 .send a>r1 yellow TTL 1
 .send r1>a red expired
 .send a>r2 yellow TTL 2
@@ -429,12 +519,16 @@ Send a packet with TTL 1. The first router drops it and reports back. Then TTL 2
 ! Traceroute = growing TTL + ICMP "time exceeded" replies.
 = Fragmentation
 A 4000-byte packet does not fit a link with a limit (MTU) of 1500. The router cuts it into pieces. The offset tells where each piece belongs, in units of 8 bytes.
+The packet has 4000 bytes: 20 for the header and 3980 of data. The line allows 1500, of which 20 are for each new header. So 1480 bytes of data fit into each piece. 1480 + 1480 + 1020 = 3980, which makes three pieces.
+The offset is counted in steps of 8 bytes: 1480 / 8 = 185, and 2960 / 8 = 370. "More follow" is "yes" for all but the last one. The pieces are put together only at the **destination**, not on the way. If one is lost, the whole packet is useless. That is why it is avoided today: the sender sets a bit "do not fragment" and is told by a router if the packet was too large. Then it sends smaller ones. This is called **Path MTU Discovery**.
 .clear
 @ MTU: 1500; Header: 20
 .box p 220,30 200x50 blue 4000 bytes | 3980 of data
 .table f 110,160 120,90,90,120 Fragments = Piece | Data | Offset | More~follow? // 1:blue | 1480 | 0 | yes // 2:green | 1480 | 185 | yes // 3:violet | 1020 | 370 | no
 = IPv6
 Addresses grow from 32 to 128 bits. The header has a fixed size of 40 bytes and no checksum, so routers do less work. Only the **sender** may fragment.
+The bars compare the length of the address: 32 bits against 128. That is not four times as many addresses, but 2^96 times as many. There are enough for every device, and so NAT is no longer necessary.
+An address looks like `2001:db8::1`, in hexadecimal, and a row of zeros can be shortened once with `::`. The header is longer, 40 bytes, but simpler: there are fewer fields, always the same length and no checksum. Errors are already found by Ethernet below and TCP above. Why is not everyone using it yet? The two versions do not understand each other. During the change, many devices use both, which is called **dual stack**.
 .clear
 @
 .bar a 100,80 110x24 100 yellow IPv4 address: 32 bits
@@ -445,6 +539,8 @@ Addresses grow from 32 to 128 bits. The header has a fixed size of 40 bytes and 
 > How a packet finds its next hop
 = Same network? Then ARP
 You know the IP of the printer, but Ethernet needs its **MAC**. So you ask everyone: "who has 192.168.1.9?"
+You know the IP address of the printer, but the frame needs a MAC address. So a yellow message goes to everyone in the network, to the destination FF:FF:FF:FF:FF:FF: "who has 192.168.1.9?" The other PC receives it too.
+Before asking, your computer checks whether it should ask at all. It uses the mask to see whether the printer is in the same network. Here it is. ARP stands for **Address Resolution Protocol**, and it connects two worlds: IP on layer 3 and MAC on layer 2. Why do we need both? The IP says where a device is **at the moment**, and it changes when you move from one Wi-Fi to another. The MAC says **which** device it is.
 .box a 40,130 140x60 blue @laptop You | 192.168.1.5
 .box p 460,40 150x60 green @printer Printer | 192.168.1.9
 .box c 460,220 150x60 gray @laptop Other PC | 192.168.1.7
@@ -452,11 +548,15 @@ You know the IP of the printer, but Ethernet needs its **MAC**. So you ask every
 .with a>c yellow who has .9?
 = Only the owner replies
 The printer answers directly with its MAC. You save it in the **ARP cache** and send the frame.
+The other PC sees that it is not meant and stays silent. The printer answers directly to you: "that is me, my MAC is AA:BB". You did not have to say who you are, because your own addresses were in the question, and the printer remembered them at the same time.
+The answer is kept for some minutes in the ARP cache, so that you do not have to ask for every packet. You can look at it with `arp -a`. ARP has a weakness: it believes everyone. An attacker can claim "192.168.1.1 is me", and then the whole traffic to the router goes through their computer. This is called **ARP spoofing**. Encryption with HTTPS prevents them from reading it. IPv6 uses NDP instead of ARP.
 .send p>a green MAC AA:BB
 .send a>p blue data
 ! ARP request = **broadcast**. ARP reply = **unicast**.
 = Another network? Ask for the router
 The server is outside your network. So you ARP for the **router's** MAC. The IP address in the packet is still the server's.
+The server 8.8.8.8 is far away. A question to all devices in your home would bring no answer, and a router does not pass it on. So you ask for the MAC of the router and give the packet to it. Look at the two messages: in both the IP is 8.8.8.8.
+This is the most important sentence of the lesson: the **MAC address is for the next step, the IP address for the final destination**. The router then does the same as you did. It looks in its table, finds the next router, and makes a new frame with the next MAC. In an interview the question is often: "Which MAC address is in the frame when I open a website?" The answer is that of your router, never that of the web server.
 .clear
 .box a 20,130 140x60 blue @laptop You
 .box r 250,125 140x70 yellow @router Router | MAC R1
@@ -465,12 +565,16 @@ The server is outside your network. So you ARP for the **router's** MAC. The IP 
 .send r>s blue IP 8.8.8.8
 = Longest prefix match
 The packet goes to 10.1.2.7. Three rows match. The router uses the **most specific** one, `/24`.
+The destination is 10.1.2.7. Check the rows: 0.0.0.0/0 matches everything. 10.0.0.0/8 matches because of the 10. 10.1.0.0/16 matches because of 10.1. 10.1.2.0/24 matches because of 10.1.2. The last one is the most exact, so the packet goes to Router C.
+It is like signposts: one says "Europe", one "France", and one "Paris, city centre". You follow the most exact one. The order of the rows does not matter. The first row, `/0`, is the **default route**. It is used when nothing else fits, and at home it is often the only one apart from your own network. Large routers on the internet have about a million rows. They use special memory that compares all of them at the same time.
 .clear
 @ Destination: 10.1.2.7
 .table t 150,70 170,160 Routing~table = Network | Next~hop // 0.0.0.0/0 | Internet // 10.0.0.0/8 | Router~A // 10.1.0.0/16 | Router~B // 10.1.2.0/24:green | Router~C:green
 .txt n 320,250 green Router C wins
 = Link state: see the whole map
 In **OSPF**, each router knows the full map and runs **Dijkstra**. From A to D, going through B and C costs 3, less than the direct link at 10.
+The green path goes from A through B and C to D, and each step costs 1. The direct connection is red and costs 10. Three steps are cheaper than one, because the cost depends on the speed of the line, not on the number of hops.
+Each router tells the **whole** network about its own direct neighbours. So everybody has the same map and can calculate the shortest paths itself, with the algorithm of Dijkstra. When a line fails, only this change is announced, and after a few seconds all are up to date again. This needs more memory and processing time. Large companies divide the network into areas so that the map does not become too big. Dijkstra also needs costs that are not negative.
 .clear
 @ A → D direct: 10; A → B → C → D: 3
 .box a 40,40 90x50 green A
@@ -483,6 +587,8 @@ In **OSPF**, each router knows the full map and runs **Dijkstra**. From A to D, 
 .box x 440,40 140x50 red Direct A-D | cost 10
 = Distance vector: trust neighbours
 In **RIP**, each router only knows what its neighbours tell it. When a link dies, two routers can keep believing each other, and the hop count climbs. This is **count to infinity**.
+The destination X has failed. Router B had learned from A that X is 3 hops away, so B says "I know X, 4 hops". A believes this, and does not notice that the way leads through A itself. A says 5, B says 6, and so on.
+Each router knows only what its neighbours say, not why they say it. Good news spreads fast and bad news slowly. RIP therefore says: 16 is infinity. Then it is over, but no path may have more than 15 hops. **Split horizon** helps too: do not tell a neighbour what you learned from that neighbour. Between internet providers, **BGP** is used. It sends the complete path along, so everyone can see whether they already appear in it. That prevents such loops.
 .clear
 @ RIP limit: 16 hops
 .box a 60,130 140x60 yellow Router A | X is 3 hops
@@ -497,16 +603,22 @@ In **RIP**, each router only knows what its neighbours tell it. When a link dies
 > From the first SYN to the last FIN
 = SYN
 TCP sets up a connection before any data. The client sends **SYN** with its starting sequence number.
+The blue client sends a message with the SYN bit set and the number 9000. The server is still gray and waits in the state LISTEN. Nothing has been sent yet that a user would be interested in.
+SYN stands for synchronize: the two agree on the numbers with which they will count the bytes. Why not simply begin at 0? The starting number is chosen at random, so that old packets from an earlier connection are not mistaken for new ones, and so that an attacker cannot guess it. If no answer comes, the client tries again after one second, then after two, then four. When you see "connection timed out", exactly this has happened. "Connection refused" is something else: the computer answered, but nobody is listening on this port.
 .box c 30,120 150x70 blue @laptop Client | SYN_SENT
 .box s 460,120 150x70 gray @server Server | LISTEN
 .send c>s blue SYN seq=9000
 = SYN-ACK
 The server agrees, and sends its own starting number. `ack=9001` means "I got 9000, send 9001 next".
+The server is yellow and answers with a message that does two things. `ack=9001` confirms the client's SYN. At the same time, it sends its own SYN with its own number, 3000 in this example. The server must have a number of its own because data flows in both directions.
+Why 9001 and not 9000? The number always names the **next** byte that is expected, and the SYN counts as one. In this state, the server has already reserved memory for the connection, although it does not yet know whether the client is real. An attacker can send thousands of SYNs and never answer. The server fills up with half-open connections. This is the **SYN flood**. As a defence, **SYN cookies** hide the information in the number itself, so nothing has to be stored.
 .box s 460,120 150x70 yellow @server Server | SYN_RCVD
 .send c>s blue SYN seq=9000
 .send s>c yellow SYN-ACK ack=9001
 = ACK: connected
 The client confirms the server's number. Now both sides know that both directions work.
+Both are green, and the state is ESTABLISHED. The third message confirms the server's number: 3001. From now on, data can flow, and the client may put its first data into this message.
+Why three, and not two or four? Each side must learn that its own messages arrive and that it can hear the other. After two messages, the client knows both. The server knows only that it can hear the client. It gets the certainty with the third one. The four necessary steps, SYN, ACK, SYN, ACK, have become three because the server combines two of them. The whole thing costs one round trip before the first request. For a server on another continent, that is quickly 150 milliseconds.
 .box c 30,120 150x70 green @laptop Client | ESTABLISHED
 .box s 460,120 150x70 green @server Server | ESTABLISHED
 .send c>s blue SYN
@@ -515,6 +627,8 @@ The client confirms the server's number. Now both sides know that both direction
 ! Two steps are not enough: the server would never know that its reply arrived.
 = A lost segment
 Segment 2 is lost. The receiver keeps asking for 2. After **three duplicate ACKs**, the sender resends it at once, without waiting for the timer.
+Segment 2 is lost, shown in red. 3, 4 and 5 arrive. For each of them, the receiver answers "I am waiting for 2". This is the same ACK three times. The sender understands: later segments are arriving, so the line works and only one is missing. It sends 2 again immediately.
+Without this **fast retransmit**, it would have to wait for a timer. That timer is adjusted to the measured round-trip time and is much longer. Why wait for three and not react to the first? Sometimes segments only overtake each other, and then one or two duplicate ACKs come without any loss. After the repetition, the receiver confirms everything up to 5 at once, because it kept 3, 4 and 5. The program above notices nothing except a short delay.
 .box c 30,120 150x70 blue @laptop Sender
 .box s 460,120 150x70 violet @server Receiver | wants 2
 .send c>s red 2 lost
@@ -523,11 +637,15 @@ Segment 2 is lost. The receiver keeps asking for 2. After **three duplicate ACKs
 .send c>s green 2 again
 = Slow start
 The sender does not know how fast the network is. It starts with 1 segment and **doubles** every round trip until it reaches a threshold.
+The numbers in the row are the **congestion window**: how many segments may be on the way at the same time. 1, 2, 4, 8. For every confirmed segment the window grows by one, and so it doubles in each round.
+The name "slow start" is misleading, since doubling is very fast. Only the beginning is small. The sender knows how much space the receiver has, but not how full the lines between them are. So it feels its way forward. For you, this means that a new connection is never fast at once. A small web page may be finished before full speed is reached. That is why it is good to keep connections open and reuse them. Real systems start with 10 segments today.
 .clear
 @ Threshold: 8
 .table t 60,70 100,60,60,60,60,60,60,60 Congestion~window = Round | 1 | 2 | 3 | 4 | 5 | 6 | 7 // Segments | 1:blue | 2:blue | 4:blue | 8:blue | _ | _ | _
 = Congestion avoidance
 Above the threshold it grows by only **one** per round trip. At 11 a loss is found by duplicate ACKs, so the window is halved and it carries on.
+After reaching the threshold of 8, the window grows only by one in each round: 9, 10, 11. Close to the limit, the sender becomes careful. At 11 a segment is lost, and it takes this as a sign that a router on the way is overloaded. The window is halved, and then it grows slowly again.
+If you draw this over time, you get a saw blade: slowly up, quickly down. The clever part is that all senders in the world do this without speaking to each other, and share the lines fairly well. With three duplicate ACKs, at least something still arrives, so halving is enough. After a timeout, nothing arrives any more, so the sender begins at 1. Two more modern methods: **CUBIC** grows differently, and **BBR** measures the speed instead of waiting for losses.
 .table t 60,70 100,60,60,60,60,60,60,60 Congestion~window = Round | 1 | 2 | 3 | 4 | 5 | 6 | 7 // Segments | 1:blue | 2:blue | 4:blue | 8:blue | 9:green | 10:green | 11:red
 .bar a 60,190 160x20 100 blue Round 4: 8
 .bar b 60,240 220x20 100 red Round 7: 11, loss
@@ -535,6 +653,8 @@ Above the threshold it grows by only **one** per round trip. At 11 a loss is fou
 ! After three duplicate ACKs: halve. After a **timeout**: start again from 1.
 = Closing: four steps
 Each direction closes separately: FIN, ACK, FIN, ACK. The side that closes first stays in **TIME_WAIT**, in case the last ACK is lost.
+Four messages. The client says FIN: "I have nothing more to send". The server confirms. It may still have data on the way, and only when it has finished does it send its own FIN. The client confirms that too.
+Each direction is closed separately, because the two can finish at different times. The client then stays in TIME_WAIT, usually for one to two minutes. There are two reasons. If its last ACK is lost, the server repeats its FIN, and somebody must be there to answer. And late packets from this connection should disappear before the same ports are used again. On busy servers you see thousands of such entries, and that is normal. Many entries in **CLOSE_WAIT**, on the other hand, point to an error: your program has forgotten to close the connection.
 .clear
 @
 .box c 30,120 150x70 yellow @clock Client | TIME_WAIT
@@ -548,6 +668,8 @@ Each direction closes separately: FIN, ACK, FIN, ACK. The side that closes first
 > Careful delivery, or fast delivery?
 = TCP: careful
 First a handshake, then data with ACKs. Lost data is sent again, and everything arrives in order.
+Four messages: SYN, SYN-ACK, then the ACK together with the first data, and at the end the confirmation. TCP guarantees that everything arrives, in the correct order, once and undamaged. For your program, the connection looks like a pipe: what goes in here comes out there.
+One detail often causes errors: TCP knows **no message boundaries**. If you send twice 100 bytes, the other side may receive 200 at once, or first 150 and then 50. The program must decide itself where a message ends, for example with a length at the beginning. The price of all this care is time: for the connection, for confirmations, and for waiting when something is missing.
 .box a 40,40 140x56 blue Sender
 .box b 460,40 140x56 blue Receiver
 .send a>b yellow SYN
@@ -556,6 +678,8 @@ First a handshake, then data with ACKs. Lost data is sent again, and everything 
 .send b>a green ACK
 = UDP: just send
 No handshake, no ACK, no order. Each **datagram** goes out at once. If one is lost, nobody at this layer notices.
+Three datagrams go out one after the other without any preparation. Number 2 is lost and red. The sender does not find out, and the receiver gets 1 and 3 and is told nothing about the gap.
+UDP adds only two things to IP: port numbers, so that the right program gets the data, and a checksum. Everything else is left to the application. That can be an advantage: a game decides itself that the position of a player from half a second ago is of no interest. Unlike TCP, UDP keeps message boundaries: one datagram sent is one datagram received. And because there is no connection, a single server can talk to very many clients, and also use broadcast and multicast.
 .box a 40,40 140x56 violet Sender
 .box b 460,40 140x56 violet Receiver
 .send a>b violet 1
@@ -563,12 +687,16 @@ No handshake, no ACK, no order. Each **datagram** goes out at once. If one is lo
 .send a>b violet 3
 = Header size
 UDP needs only ports, length and checksum. TCP carries sequence numbers, ACKs, window and flags as well.
+The bars show the size: 8 bytes against at least 20. In UDP there are four fields: source port, destination port, length and checksum. In TCP, the sequence number, the confirmation, the window and the flags such as SYN, ACK and FIN come in addition.
+For a large download, it makes no difference: 20 bytes out of 1500. With a voice call it does. A packet contains perhaps 20 ms of speech, about 160 bytes or less, and fifty of them per second. But the header is not the main reason for using UDP. More important is that there is no waiting: neither for the connection at the start nor for lost packets in the middle. If you name only the header size in an interview, the most important point is missing.
 .clear
 @ UDP: 8 bytes; TCP: 20 to 60 bytes
 .bar u 120,100 120x26 100 violet UDP header: 8 bytes
 .bar t 120,200 300x26 100 blue TCP header: at least 20 bytes
 = A live call
 Packet 2 of your voice is late. Waiting for it would freeze the call, so the app skips it and you hear a tiny gap. This is why calls use UDP.
+Packet 2 in the row of voice packets is red. In the TCP version, packets 3, 4 and 5 are already there, but they are held back until 2 has been repeated. The conversation stops, and afterwards everything comes late. This is called **head-of-line blocking**.
+In the UDP version, the app simply leaves out 20 milliseconds. Often it fills the gap with something similar to the sound before, and you hardly notice. For speech, a missing word fragment is better than a delay of half a second, in which both people begin to talk at the same time. For a bank transfer the opposite is true: better late than incomplete. Netflix, by the way, uses TCP or QUIC: a film is loaded in advance, so there is time to repeat something.
 .clear
 @
 .cells v 170,60 60x46 Voice~packets = 1:green 2:red 3:green 4:green 5:green
@@ -576,6 +704,8 @@ Packet 2 of your voice is late. Waiting for it would freeze the call, so the app
 .box u 350,190 230x70 green UDP | skip 2, keep talking
 = Which one?
 Ask one question: is late data still useful?
+The yellow question leads to two answers. If late data is still useful, take TCP: a web page, an email or a file must be complete. If not, take UDP: in a call or a game, only the current moment counts.
+The green block shows that there is something in between. **QUIC** uses UDP but adds its own confirmation, order and encryption. Why not improve TCP itself? It is part of the operating systems and of many devices on the way, and changing it takes decades. QUIC is part of the browser and can be updated with it. It needs only one round trip for the connection and the encryption together, and it survives a change from Wi-Fi to mobile data. DNS also changes to TCP if the answer is too large.
 .clear
 .box q 235,20 170x50 yellow Is late data useful?
 .box t 60,130 210x54 blue Yes: TCP | web, email, files
@@ -589,33 +719,47 @@ Ask one question: is late data still useful?
 > From a name to an address
 = Check the caches first
 You type `shop.com`. The browser and the OS look in their own caches. On a hit, the network is not used at all.
+The laptop has an empty cache, so it must ask. Usually it does not. The browser remembers addresses for a while, the operating system has its own cache, and there is also a small file, `hosts`, in which you can enter names by hand.
+Why do we need names at all? People remember `shop.com` but not 93.1.2.3. And the owner can move to a different server without anyone noticing: only the entry is changed. In the caches there is a trap. After a change, some people still see the old address for hours, because their cache has not expired. That is why you lower the TTL a day before a planned move. With `nslookup` or `dig` you can see what is really answered.
 .box u 20,140 130x60 blue @laptop You | cache: empty
 = Ask the resolver
 Your computer asks one **resolver**, usually from your provider, and waits for the full answer. This is a **recursive** query.
+Your computer sends one question to the yellow resolver and leaves the rest of the work to it. "Recursive" means: give me the final answer, not a hint where I could continue asking.
+Where does your computer know the resolver from? Usually from DHCP, when it joined the network. You can also enter another one yourself, such as 1.1.1.1 from Cloudflare or 8.8.8.8 from Google. The question normally travels over UDP on port 53, and it is not encrypted, so your provider can see which names you ask for. The newer methods **DNS over HTTPS** and **DNS over TLS** prevent that. The resolver also has a cache, and because many people use it, it can answer most questions immediately.
 .box r 230,135 140x70 yellow @server Resolver
 .send u>r blue shop.com?
 = Root server
 The resolver asks a root server. It does not know the address, but it knows who handles `.com`.
+The resolver goes to the root server. It does not know `shop.com`, but it knows the servers for `.com`, and sends this hint back.
+DNS is built like a tree, and a name is read from right to left. In full it is `shop.com.` with a dot at the end, and this dot is the root. There are 13 root addresses with the names A to M, but behind them stand well over a thousand servers all over the world. Thanks to anycast, the nearest one always answers. In practice, the resolver seldom asks there, because it has long known the servers for `.com`. The entry is valid for two days. So the root servers could even be unreachable for some hours without most people noticing.
 .box a 470,20 150x54 violet Root
 .send r>a yellow shop.com?
 .send a>r violet ask .com
 = TLD server
 The `.com` server does not know it either. It points to the server that is responsible for `shop.com`.
+TLD means **top-level domain**. There are servers for `.com`, for `.org`, for `.in` and many others. The server for `.com` does not store the address of each website. It knows only which **name servers** are responsible for `shop.com`, and passes on this hint.
+This entry is made when you buy a domain. The seller, called the registrar, tells the TLD server where your name servers are. If you move to a different provider for DNS, exactly this entry changes. The division into levels is the reason why DNS works for hundreds of millions of names: no single server has to know everything, and everyone takes care of their own part. If one person makes a mistake, it affects only their own names.
 .box b 470,140 150x54 violet TLD | .com
 .send r>b yellow shop.com?
 .send b>r violet ask its server
 = Authoritative server
 This server holds the real record. It returns the IP address.
+The green server is the first one that really knows the answer: 93.1.2.3. The owner of the domain, or their provider, has entered it there.
+There are different kinds of records. **A** gives an IPv4 address, **AAAA** an IPv6 address. **CNAME** says "this is only another name for ...". **MX** names the mail server, **NS** the responsible name servers, and **TXT** contains free text, for example to prove that a domain belongs to you. One name can have several addresses, and then the server changes the order. That is a simple way of distributing the load. Large services also give a different answer depending on where the question comes from, so that users in India are sent to a server in India.
 .box c 470,260 150x54 green Authoritative | shop.com
 .send r>c yellow shop.com?
 .send c>r green 93.1.2.3
 = Answer and cache
 The resolver keeps the answer for its **TTL** and replies to you. The next user gets it without any of these trips.
+The resolver is green now and has stored the answer. TTL 300 means 300 seconds: for five minutes, it answers all questions about `shop.com` itself. After that it must ask again.
+How long should the TTL be? With a long one there is less traffic, and the answer is faster. With a short one, a change takes effect quickly, for example when a server fails. 300 seconds is a common compromise. Now the two words from the box: with a recursive question, the other side does all the work. With an iterative one, it only says who to ask next. The resolver does three iterative steps so that you need only one. All together, this takes perhaps 20 to 100 milliseconds the first time, and almost nothing afterwards.
 .box r 230,135 140x70 green @server Resolver | cached, TTL 300
 .send r>u green 93.1.2.3
 ! You → resolver is **recursive**. Resolver → root, TLD, authoritative is **iterative**.
 = DHCP: get your own address
 A new device has no IP. It shouts to the whole LAN and gets one in four steps: Discover, Offer, Request, Acknowledge. Remember **DORA**.
+The new laptop has no address yet, and it does not know whom to ask. So it sends **Discover** to everyone. The DHCP server offers the address .20 with **Offer**. The laptop says with **Request** that it would like to have it, and **Ack** confirms.
+Why the third step, if the offer is already there? There may be several DHCP servers. The request goes to everyone again, so the others see that their offer was not accepted, and can give the address to someone else. The laptop also receives the mask, the router and the DNS server. The address is only lent, for a **lease** of some hours or days, and halfway through it is renewed. If an address begins with 169.254, no DHCP server answered. That is a good hint when looking for errors.
 .clear
 .box u 40,130 150x60 blue @laptop New laptop | no IP yet
 .box d 450,130 150x60 green @server DHCP server
@@ -628,12 +772,16 @@ A new device has no IP. It shouts to the whole LAN and gets one in four steps: D
 > Requests, memory and a locked channel
 = Request and response
 The client asks with a **method** and a path. The server answers with a **status code** and a body.
+The blue message contains the method GET and the path `/cart`. The green one contains the number 200 and the page itself. Both also have **headers**: lines such as `Content-Type: text/html`.
+The methods say what you want. GET reads, POST creates, PUT replaces, PATCH changes a part, and DELETE deletes. GET must not change anything. PUT and DELETE are **idempotent**: twice has the same effect as once, so you can safely repeat them after an error. POST is not. The first digit of the status tells who is responsible: 2 means everything is fine, 3 means go somewhere else, 4 means the client made a mistake (404 not found), 5 means the server made one (500). The usual trap: 401 means "who are you?", and 403 means "I know who you are, but you may not".
 .box c 30,120 150x70 blue @laptop Browser
 .box s 460,120 150x70 green @server Server
 .send c>s blue GET /cart
 .send s>c green 200 OK
 = HTTP forgets you
 HTTP is **stateless**. The server does not remember that you just signed in, so the next request looks like a stranger's.
+You sign in, and the server says 200 OK. Then you ask for your shopping cart, and the server answers 401: it does not know who is asking. The two requests have nothing to do with each other as far as it is concerned.
+That sounds like a mistake, but it was a deliberate decision. Because the server remembers nothing, **any** server can answer any request. If there are ten of them, it does not matter which one you reach. If one fails, nothing is lost. So everything that is needed must be in the request itself. For a website with sign-in, something has to be sent along each time that proves who you are. The next two steps show the two usual ways.
 .box s 460,120 150x70 red @server Server | who are you?
 .send c>s blue POST /login
 .send s>c green 200 OK
@@ -641,6 +789,8 @@ HTTP is **stateless**. The server does not remember that you just signed in, so 
 .send s>c red 401
 = Cookies and sessions
 After login the server saves a **session** and sends back its id in a **cookie**. The browser attaches the cookie to every later request.
+After the login, the server creates an entry in the yellow table: abc belongs to Asha. It sends `abc` back as a cookie. From now on, the browser sends it along automatically, and the server looks in the table each time.
+The cookie itself is only a number and tells nothing about you. If someone steals it, however, they are you, as far as the server is concerned. So there are protective settings: **HttpOnly** means that scripts cannot read it, **Secure** means it is sent only over HTTPS, and **SameSite** means it is not sent from other websites. Signing out is easy: delete the row. The disadvantage is that all servers must be able to reach the same table. Usually it is kept in Redis, a fast store in memory.
 .box s 460,120 150x70 green @server Server
 .box d 460,250 150x54 yellow @db Sessions | abc → Asha
 .send c>s blue POST /login
@@ -650,16 +800,22 @@ After login the server saves a **session** and sends back its id in a **cookie**
 .send s>c green 200 OK
 = Tokens (JWT)
 A token carries the user id and a **signature**. The server only checks the signature and needs no session store. The price: it is hard to cancel before it expires.
+The yellow table has disappeared. The token contains the facts itself, for example "user 7, valid until 3 pm", and a signature. The server calculates whether the signature is right. If someone changed the 7 to 8, it would no longer match.
+That is practical when there are many services: each can check the token without asking a central place. But be careful, the contents are **not encrypted**, only signed. Anyone can read them, so no passwords belong there. And if you want to lock someone out, their token remains valid until it expires. So one usually gives short-lived tokens of perhaps 15 minutes, together with a **refresh token** for getting new ones, which can be cancelled on the server. A simple website is often better off with sessions.
 .del d
 .send c>s violet GET + token
 .send s>c green 200 OK
 ! Session: the server remembers. Token: the client carries the proof.
 = HTTP versions
 **1.1** keeps the connection open, but one slow reply blocks the rest. **2** sends many at once on one connection. **3** runs on QUIC, so one lost packet does not hold up the others.
+The table shows three generations. With 1.1, the answers come one after another, and if the first is slow, the others wait. Browsers therefore open up to six connections at the same time. With 2, many requests run together on one connection, and the headers are compressed.
+But 2 still uses TCP, and TCP insists on the right order. If a single packet is lost, **all** requests wait, even those it does not belong to. Version 3 solves this with QUIC: each request is a separate stream, and a loss stops only one of them. On a good line, you hardly notice the difference between 2 and 3. On a phone in a train, you do. The meaning of GET, POST and 200 is the same in all versions. Only the transport has changed.
 .clear
 .table t 60,90 90,150,270 _ | Runs~on | Many~requests // 1.1:red | TCP | one~after~another // 2:yellow | TCP | together,~a~loss~stops~all // 3:green | QUIC~(UDP) | together,~a~loss~stops~one
 = HTTPS: lock the channel
 On plain HTTP, anyone on the path can read your password. HTTPS wraps HTTP in **TLS**, so they only see scrambled bytes.
+The green line connects the browser and the server. The red block is somebody in the same café Wi-Fi who records everything. They see `x8#kQ` and can do nothing with it.
+TLS does three things. It encrypts, so nobody can read along. It protects the contents, so nobody can change them without being noticed. And it shows with a certificate that you are really talking to this website. What remains visible is the IP address and usually the name of the website, but not the page or your input. A widespread mistake: the lock in the browser does not mean that the website is honest. A fraudulent site can also have a valid certificate. It only means that the connection to **this** address is protected.
 .clear
 .box c 30,60 150x64 blue @laptop Browser
 .box s 460,60 150x64 green @server Server
@@ -672,16 +828,22 @@ On plain HTTP, anyone on the path can read your password. HTTPS wraps HTTP in **
 > You type shop.com and press Enter. What happens?
 = Look in the caches
 The browser reads the URL: `https`, `shop.com`, path `/`. It checks its cache for the page and for the address.
+The browser takes the address apart. `https` says how to speak and that the port is 443. `shop.com` is the name, and `/` is the path. If you typed a word without a dot, it would go to the search engine.
+Then it looks for shortcuts. Has it already got the page, and is it still valid? Then nothing needs to be loaded. Does it know that this website only accepts HTTPS (**HSTS**)? Then it changes http to https by itself. Does it know the address of `shop.com`? The browser, the operating system and the `hosts` file are asked in that order. In this example, nothing is found, and the clock is at 0 ms. In the interview, say that you will assume an empty cache, so that you can explain all the steps.
 @ Time so far: 0 ms
 .box u 20,130 140x64 blue @laptop Browser | shop.com
 = DNS: find the address
 The address is not cached, so a resolver finds it. To send anything, your laptop also uses **ARP** to find the router's MAC.
+The question goes to the yellow DNS block, and the address 93.1.2.3 comes back. 20 ms have passed. The previous lesson showed the way through root, TLD and authoritative server.
+A detail that many forget: before your laptop can send even this question, it needs the MAC address of the router. If it is not in the ARP cache, there is a broadcast in the local network first. So ARP comes **before** DNS. Then the question goes as a UDP packet to the router, NAT replaces the private address with the public one, and it travels to the resolver. Everything that follows takes the same way through the router. If you mention that, you show that you understand the connection between the layers.
 @ Time so far: 20 ms
 .box d 250,20 140x60 yellow @globe DNS
 .send u>d yellow shop.com?
 .send d>u green 93.1.2.3
 = TCP: connect
 One round trip to set up the connection.
+Now three messages go back and forth between the browser and the green server: SYN, SYN-ACK, ACK. The clock is at 50 ms, so a round trip takes 30 ms here.
+The time depends almost only on the distance. 30 ms would be a server in the same region, and another continent would be 150 ms or more. That is why it is so useful to have servers near the users. For a website with many files, the browser keeps the connection open and uses it again. In fact, `shop.com` often does not lead to the real server at all but to a CDN or a load balancer nearby, which has a connection of its own to the server at the back. With HTTP/3, this step does not exist, because QUIC takes care of it together with the encryption.
 @ Time so far: 50 ms
 .tone dim d
 .box s 480,130 140x64 green @server shop.com | 93.1.2.3
@@ -690,12 +852,16 @@ One round trip to set up the connection.
 .send u>s blue ACK
 = TLS: lock it
 One more round trip with TLS 1.3. The browser checks the **certificate** and both sides agree on a secret key.
+The browser says hello and at once sends its part of the key. The server answers with its own part and the certificate. The clock is at 80 ms, one more round trip.
+The browser checks three things about the certificate. Does the name match `shop.com`? Has it not expired? Was it signed by an authority that the browser trusts? If one answer is no, you see the red warning page. Then both calculate the same key for this connection, and everything from now on is encrypted. The older TLS 1.2 needed two round trips. If you were there recently, 1.3 can even send data straight away without waiting (**0-RTT**). DNS, TCP and TLS together have cost 80 ms, and not one byte of the page has arrived yet.
 @ Time so far: 80 ms
 .send u>s violet hello
 .send s>u violet certificate
 .link l u-s violet
 = HTTP: ask for the page
 The request reaches a **load balancer**, which picks a server. The server asks the cache or the database and builds the page.
+Six messages. The request goes from the browser to the load balancer, from there to one of the servers, and that one asks the database. Then the answer comes back the same way. 50 ms were needed, now 130 in total.
+At this point in the interview, you can show what you know about back ends. The load balancer often also decrypts. The server checks the cookie, looks in a cache such as Redis, and only asks the database if nothing is there. If the page is slow, the time is usually lost here: a missing index or too many separate queries. The answer has the status 200, the headers and the HTML, usually compressed. It is often sent in pieces, so that the browser can begin before everything has arrived.
 @ Time so far: 130 ms
 .clear
 .box u 10,130 110x64 blue @laptop Browser
@@ -710,6 +876,8 @@ The request reaches a **load balancer**, which picks a server. The server asks t
 .send b>u green HTML
 = Draw the page
 The browser turns HTML into the **DOM** and CSS into the **CSSOM**, joins them, calculates positions and paints. Scripts and images need more requests.
+HTML becomes a tree, the DOM. CSS becomes a second tree. Both together make the yellow render tree, which contains only what is visible. Layout calculates where everything goes and how large it is, and paint puts the pixels on the screen. After 300 ms, you see the page.
+While reading the HTML, the browser finds references to images, fonts and scripts and fetches them. CSS stops the display, because the page would otherwise look unformatted for a moment. A normal `<script>` stops even the reading of the HTML, so one writes `defer`. If a script changes the size of something later, layout must be done again, called **reflow**. That is expensive. Changes of `transform` and `opacity`, on the other hand, are cheap, so animations use those two.
 @ Time so far: 300 ms
 .clear
 .box h 20,60 110x50 blue HTML → DOM
@@ -727,6 +895,8 @@ The browser turns HTML into the **DOM** and CSS into the **CSSOM**, joins them, 
 > What stands between the user and your server
 = One server is not enough
 Every user hits the same machine. It slows down, and if it fails the site is gone.
+Three groups of users send their requests to one red server, and it is at 98 per cent. Every additional request makes all the others slower. If it fails, or you want to update it, the website is not available.
+A larger server helps for a while, but it has a limit and is still a single one. So you want several equal servers. But this raises new questions. Which address do users enter? Who decides which server gets a request? What happens to a user whose server fails, and where is the shopping cart? For the last one, the servers should be **stateless**: everything important belongs in a shared database or a shared cache, so that every server can answer every request.
 .box a 30,40 120x50 blue @users Users
 .box b 30,140 120x50 blue @users Users
 .box c 30,240 120x50 blue @users Users
@@ -736,6 +906,8 @@ Every user hits the same machine. It slows down, and if it fails the site is gon
 .with c>s blue GET
 = Load balancer
 It spreads requests over several servers and stops sending to one that fails its **health check**.
+The yellow block now stands between users and servers. The first request goes to server 1, and the second to server 2. Server 3 is red. The load balancer asks every few seconds "are you all right?", for example with `GET /health`. If there is no answer several times, the server gets no more requests.
+The users notice nothing, because they know only one address. For an update, you take one server after the other out, renew it and put it back. At busy times you add servers, and at night you remove some. But is the load balancer itself not now the single point of failure? Yes. That is why there are at least two, and the second takes over the address if the first fails. At cloud providers this is already built in.
 .box l 230,130 130x70 yellow Load balancer
 .box s 460,30 150x60 green @server Server 1
 .box t 460,135 150x60 green @server Server 2
@@ -746,11 +918,15 @@ It spreads requests over several servers and stops sending to one that fails its
 .send l>t green GET
 = How it chooses
 **Round robin** takes turns. **Least connections** picks the quietest server. **IP hash** sends the same user to the same server.
+The table compares three methods. Round robin gives requests out in turn, like cards in a game. If one server is stronger, it gets a weight and is dealt more cards. Least connections looks at how many requests are still open, which is good when some take one second and others one minute.
+IP hash calculates the server from the address of the user, so the same person always reaches the same one. This is called a **sticky session**, and it is needed if the server keeps something in its own memory. But an entire company may appear with one address and land on one server. And if a server fails, its users lose their data. So it is better to store sessions in a shared place, and then the simple methods are enough.
 .clear
 .table t 90,80 170,290 Method | Good~when // Round~robin:blue | servers~and~requests~are~equal // Least~connections:green | some~requests~take~long // IP~hash:yellow | a~user~must~stay~on~one~server
 ! Layer 4 balancing looks at IP and port. Layer 7 can also read the URL and cookies.
 = Forward proxy
 A forward proxy stands in front of the **clients**, such as in an office. The website sees the proxy, not the employee.
+The employee and the proxy stand on the same platform, the office. All requests go through the yellow block, and the website sees only its address.
+The company can do several things with it: block certain sites, write a log, or keep files that many people need. The employee knows about it, because the browser is set up for it. For a user at home, a VPN or a proxy service does something similar, to hide their own address. The important thing is whose side it is on. This proxy works **for the client**. To remember the direction: a forward proxy forwards your requests out into the world. For HTTPS, it can normally see only the name of the website and not the contents.
 .clear
 .zone o 20,50 330x220 blue Office
 .box u 45,130 120x60 blue @user Employee
@@ -760,6 +936,8 @@ A forward proxy stands in front of the **clients**, such as in an office. The we
 .send p>w yellow GET
 = Reverse proxy
 A reverse proxy stands in front of the **servers**. It can handle TLS, caching and load balancing. Nginx is the common example.
+Now the yellow block stands on the platform of the servers. The user sends two requests to the same address. The first is answered by App 1, the second by App 2, and the user does not know that there are two at all.
+The reverse proxy works **for the server**. It takes care of the encryption, so the apps do not need certificates. It answers simple requests, such as images, from its memory. It protects the apps, because nobody can reach them directly. And it can lead `/api` to one program and everything else to another. What is the difference from a load balancer? A load balancer distributes over several equal servers. A reverse proxy is also useful with only one. In practice, one program, such as Nginx, often does both.
 .clear
 .zone o 220,50 400x220 green Your data centre
 .box u 25,130 120x60 blue @user User
@@ -773,6 +951,8 @@ A reverse proxy stands in front of the **servers**. It can handle TLS, caching a
 ! Forward proxy hides the **client**. Reverse proxy hides the **server**.
 = CDN
 A CDN keeps copies of images, scripts and video close to users. The first request goes to your server. Everyone after that is served nearby.
+The user is in Mumbai, the real server in Virginia, and the green copy also in Mumbai. The answer takes 15 ms instead of 180. The server in Virginia is dark, because it has nothing to do.
+Light in a cable needs about 60 to 70 ms for the way there alone, and no money in the world makes that faster. So you shorten the way. When the first user asks for `logo.png`, the edge fetches it from the origin and keeps it. This is called a **cache miss**, and everyone after that has a hit. The difficult part is changes: if the logo is replaced, the old one is still in hundreds of places. That is why files are given names such as `logo.a1b2.png`. A new version has a new name, and the old one simply expires.
 .clear
 @ From origin: 180 ms; From CDN: 15 ms
 .box u 30,130 130x60 blue @user User | Mumbai
@@ -785,10 +965,14 @@ A CDN keeps copies of images, scripts and video close to users. The first reques
 > How does a chat message reach your screen at once?
 = The problem
 In HTTP the client always asks first. The server cannot simply send you a new message.
+The server has a new message for the phone, but there is no arrow between them. In HTTP, the server may only answer and never begin. It cannot even reach the phone, because the phone is behind NAT and a firewall, which let nothing in that was not asked for.
+For a website this is fine: you click and get something. For a chat, a football score or a shared document it is not. There the news arises on the server, at a moment that the client does not know. All the solutions in this lesson have one thing in common: the client **always** opens the connection, and then one tries to use it in such a way that the server can speak when something happens.
 .box c 30,130 150x64 blue @phone Client
 .box s 460,130 150x64 green @server Server | 1 new message
 = Short polling
 Ask every few seconds. It is easy to build, but most answers are empty, and messages arrive late.
+Three questions, and only the third brings something. The two gray answers say "no". The client asks at a fixed interval, for example every five seconds.
+Calculate what that costs: 10,000 users, a question every five seconds, that is 2,000 requests per second, almost all of them for nothing. And a message still waits two and a half seconds on average. If you ask more often, it becomes faster and more expensive. Nevertheless, the method is not bad. It needs no special technology, and it works everywhere. If something changes rarely and a delay does not matter, for example "is my report ready?", it is the right choice. In an interview, begin with it and explain why it is not enough.
 .send c>s blue new?
 .send s>c gray no
 .send c>s blue new?
@@ -797,12 +981,16 @@ Ask every few seconds. It is easy to build, but most answers are empty, and mess
 .send s>c green hi!
 = Long polling
 The server **holds** the request until there is something to say. Then the client asks again straight away.
+The server is yellow: it has received the question but does not answer yet. As soon as a message is there, it sends "hi!". The client immediately asks again and waits for the next one.
+There are no empty answers, and the message arrives almost at once. The client needs nothing but normal HTTP. The price: each waiting client keeps a connection open on the server. With an old server that uses one thread for each connection, the end comes quickly at a few thousand. Servers that work with events, such as Node.js, cope better. If nothing happens for a long time, the server answers with "nothing new" after about 30 seconds, because devices on the way would otherwise cut the connection. Early versions of chat apps worked in this way.
 .box s 460,130 150x64 yellow @clock Server | holds it
 .send c>s blue new?
 .send s>c green hi!
 .send c>s blue new?
 = Server-sent events
 One HTTP response stays open and the server keeps writing to it. It goes **one way**: good for scores, news and AI answers that appear word by word.
+The client asks once, `GET /stream`, and the answer never ends. Event 1, event 2, event 3 arrive one after another over the green line. It is like a radio: you switch it on and listen.
+Technically, it is a normal HTTP answer with the type `text/event-stream`. In the browser, a few lines with `EventSource` are enough, and if the connection breaks, it connects again by itself and says which event it received last. If the client wants to send something, it uses a normal request beside it. The answers of AI assistants, which appear word by word, are often made in this way. The limits: only text and only one direction. With HTTP/1.1, a browser allows only six connections to one website, so several open tabs can block each other.
 .box s 460,130 150x64 green @server Server
 .link l s>c green
 .send c>s blue GET /stream
@@ -811,6 +999,8 @@ One HTTP response stays open and the server keeps writing to it. It goes **one w
 .send s>c green event 3
 = WebSocket
 It starts as HTTP, then **upgrades** to a two-way connection. Both sides can send at any time. Used for chat, games and shared editing.
+The client asks "Upgrade", and the server answers with 101, "switching protocols". From then on it is no longer HTTP. Both send whenever they want: "hello" in one direction, "hi!" in the other.
+Each message has only a few bytes of header instead of hundreds, so it is ideal for many small ones, as in a game or when several people write in one document. But the work increases. You must reconnect yourself when the line breaks, and regularly check whether the other side is still there (**ping/pong**). And with several servers there is a question: Asha is connected to server 1 and Ben to server 2, so how does her message get to him? The servers need a shared channel, for example Redis Pub/Sub. That is almost always the next question.
 .link l s-c violet
 .send c>s blue Upgrade
 .send s>c green 101
@@ -822,6 +1012,8 @@ It starts as HTTP, then **upgrades** to a two-way connection. Both sides can sen
 > Keys, certificates and the attacks behind them
 = One shared key
 **Symmetric** encryption uses the same key to lock and unlock. It is fast. But how do you send the key without someone copying it?
+Asha and Ben both use the key K. She locks with it, and he unlocks with the same one. The two red messages show the problem: the key must first get to Ben, and Eve on the same line copies it.
+The method itself is excellent. **AES** is built into processors and encrypts gigabytes per second, and nobody can break it by trying. But the two would have to meet once in person to agree on the key. With a friend that may be possible, but not with every online shop in the world. There is also the number: if 100 people all want to talk to each other in private, 100 × 99 / 2 = 4950 keys are needed. Both problems, exchange and number, are solved by the next step.
 .box a 30,60 140x60 blue @key Asha | key K
 .box b 470,60 140x60 green @key Ben | key K
 .box e 250,220 140x60 red @bug Eve | copies K
@@ -829,6 +1021,8 @@ It starts as HTTP, then **upgrades** to a two-way connection. Both sides can sen
 .send a>e red key K
 = Two keys
 **Asymmetric** encryption has a pair. Anyone can lock with Ben's **public** key, but only his **private** key opens it. It is slow, so it is used for small data.
+Ben has two keys that belong together. He sends the public one to everybody, and Eve may see it too. Asha locks her message with it. Only the private key opens it, and that never leaves Ben. Eve is dark: what she sees is of no use to her.
+Imagine an open padlock that Ben gives away. Anyone can snap it shut, but only he has the key. Mathematically, it is based on problems that are easy in one direction and practically impossible in the other, such as multiplying two huge prime numbers (**RSA**). This calculation is about a thousand times slower than AES. Therefore one uses it only at the beginning, to agree on a shared key, and then continues with the fast method.
 .box a 30,60 140x60 blue @lock Asha | public key B
 .box b 470,60 140x60 green @key Ben | private key B
 .box e 250,220 140x60 dim @bug Eve | cannot open it
@@ -836,12 +1030,16 @@ It starts as HTTP, then **upgrades** to a two-way connection. Both sides can sen
 .send a>b blue locked
 = Digital signature
 Now the other way round. Ben signs a **hash** of the message with his private key. Anyone can check it with his public key. It proves who sent it and that nothing changed.
+Ben sends a message together with a signature. He calculated a short fingerprint of the text, the hash, and locked it with his **private** key. Asha opens it with his public key, calculates the fingerprint herself and compares the two.
+If they match, she knows two things: the message comes from Ben, because only he has this key, and not a single letter was changed. The text itself is not secret, and anyone can read it. If you want both, you sign and encrypt. Why only the hash and not the whole text? Because the calculation is slow and a hash is always short. Signatures are used in many places: in software updates, in certificates, in Git, and in the tokens of the HTTP lesson. The two directions are often confused, so learn the sentence in the box below.
 .box a 30,60 140x60 blue @check Asha | verifies
 .del e
 .send b>a green message + sign
 ! Encrypt with the **receiver's public** key. Sign with the **sender's private** key.
 = Man in the middle
 Eve sits between them and gives Asha her **own** public key. Asha thinks it is Ben's. Encryption alone does not stop this.
+Asha wants Ben's public key. Eve catches the request and sends her own. Asha locks her secret with it, and Eve can open it, read it, change it, lock it again with Ben's real key, and send it on. Both think that everything is fine.
+The encryption worked perfectly. It was only with the **wrong person**. A public key is just a long number, and there is no name on it. In real life, this happens in a public Wi-Fi that belongs to an attacker, or by means of ARP spoofing in the same network. What is missing is not better mathematics. What is missing is a trustworthy statement: "this key really belongs to Ben." That is exactly what the next step is about.
 .clear
 .box a 20,130 130x60 blue @user Asha
 .box e 250,125 140x70 red @bug Eve | "I am Ben"
@@ -851,6 +1049,8 @@ Eve sits between them and gives Asha her **own** public key. Asha thinks it is B
 .send e>b red changed
 = Certificates fix it
 A **certificate authority** signs "this key belongs to bank.com". Your browser already trusts the CA, so a fake key is noticed at once.
+The server of bank.com shows its key to the yellow authority. The authority checks that the domain really belongs to it, and signs. The server then sends this certificate to every browser. The browser knows the signature of the authority, because it was delivered with a list of about a hundred of them.
+Eve can still send her own key, but she does not get a certificate for bank.com. The browser shows a warning. In practice, there are several levels: the root authority signs an intermediate one, and that signs the website. This is the **chain of trust**. Certificates are valid only for a limited time and are renewed automatically. **Let's Encrypt** issues them free of charge. So the padlock means "checked by someone that your browser trusts", no more and no less.
 .clear
 .box ca 240,20 160x56 yellow @shield Trusted CA
 .box s 460,200 150x60 green @server bank.com
@@ -860,6 +1060,8 @@ A **certificate authority** signs "this key belongs to bank.com". Your browser a
 .send s>c yellow certificate
 = TLS 1.3 puts it together
 Both sides exchange key shares (Diffie-Hellman) and get the same secret, which never crosses the wire. The certificate proves who the server is. Then fast symmetric encryption takes over.
+Three messages, and everything from this lesson appears in them. Both send a **share**, half of a calculation. From their own secret and the other's share, both get the same key, although Eve has seen both messages. That is Diffie-Hellman. The server also sends its certificate and signs the exchange, so nobody can stand in between.
+From the third message on, everything is locked with AES or a similar fast method. The shares are new for each connection and are thrown away afterwards. If someone records everything today and steals the private key of the server next year, it does not help them. This is called **forward secrecy**. In one sentence for the interview: asymmetric to get to know each other and agree on a key, symmetric for the data.
 .clear
 .box c 30,120 150x70 blue @laptop Browser
 .box s 460,120 150x70 green @server Server
@@ -868,6 +1070,8 @@ Both sides exchange key shares (Diffie-Hellman) and get the same secret, which n
 .send c>s violet encrypted GET
 = Attacks to know
 Know what each one abuses, and one defence for each.
+Read the table by row. **DDoS**: thousands of computers send so much that nobody else gets through, and a CDN with a lot of capacity absorbs it. **SYN flood**: half-open connections fill the memory. **DNS spoofing**: you get a wrong address, but with HTTPS the wrong server has no valid certificate.
+The last two are often confused. With **XSS**, a stranger's script runs in **your** page, because an input was displayed without being cleaned. It can do everything that the user can do. With **CSRF**, a different website sends a request to yours, and the browser attaches the cookie without being asked. Your server thinks it was the user. XSS abuses the trust of the user in the website, and CSRF the trust of the website in the browser. The defence is different: clean the output there, and check a secret token here.
 .clear
 .table t 50,60 130,205,205 Attack | Abuses | Defence // DDoS:red | too~much~traffic | CDN,~rate~limits // SYN~flood:red | half-open~connections | SYN~cookies // DNS~spoofing:red | fake~DNS~answers | DNSSEC,~HTTPS // XSS:red | script~in~your~page | escape~output,~CSP // CSRF:red | cookies~sent~by~itself | CSRF~token,~SameSite
 
@@ -875,20 +1079,28 @@ Know what each one abuses, and one defence for each.
 > Follow one email, one file and one VPN tunnel
 = Send an email
 Your app hands the mail to your mail server with **SMTP**. SMTP only pushes mail.
+You write an email and press send. Your app does not send it directly to Ben. It gives it to your own mail server, the yellow block, just as you put a letter into the nearest letter box.
+Why not directly? Ben's phone may be switched off, and you want to close your app. The server accepts the mail and tries again and again for days if necessary. SMTP is a conversation in plain text: "HELO", "MAIL FROM", "RCPT TO", "DATA". Port 587 is used for handing in with a password and encryption, and port 25 between servers. SMTP only knows how to push something forwards. You cannot use it to look at what is in your own mailbox. For that there are other protocols.
 .box a 10,130 110x60 blue @user You
 .box s 185,130 120x60 yellow @mail Your server
 .send a>s blue SMTP
 = Server to server
 Your server finds the other mail server through the DNS **MX** record and pushes the mail with SMTP again.
+A second yellow block, Ben's server. Yours looks at the part after the @, asks DNS for the **MX** record, for example of `example.com`, and gets the name of the responsible mail server. Then it hands over the mail, again with SMTP. In this case, your server plays the role of the client.
+SMTP was invented when everyone knew each other, and it believes the sender's address. Anyone could write "boss@company.com". So today there are three DNS entries for checking. **SPF** says which servers may send for a domain. **DKIM** adds a signature. **DMARC** says what should happen if the check fails. If your own mails always land in the spam folder, one of these three is usually missing.
 .box r 365,130 120x60 yellow @mail Ben's server
 .send s>r blue SMTP
 = Read it
 Ben's phone fetches the mail with **IMAP**, and the mail stays on the server, so all devices match. **POP3** downloads it and often deletes it there.
+The mail is now at Ben's server, and his green phone fetches it. The direction has changed: Ben asks, and nobody pushes. With IMAP, the mail remains on the server. If he reads it on the phone, it is also marked as read on the laptop.
+POP3 comes from a time when people had one computer and were online only for a few minutes: collect everything, delete it on the server, hang up. If this one computer breaks, the mails are gone. If you use Gmail in the browser, you speak neither of the two but HTTPS. Behind it, SMTP still runs between the providers. The whole journey in one line: app → SMTP → your server → SMTP → Ben's server → IMAP → Ben. This makes a good short answer.
 .box b 530,130 100x60 green @phone Ben
 .send r>b green IMAP
 ! SMTP **sends**. IMAP and POP3 **read**.
 = FTP uses two connections
 Commands go over port 21 and files over a second connection. Neither is encrypted, so use **SFTP**, which runs on SSH.
+Two connections at the same time. The blue one on port 21 carries the commands, such as "get a.zip". The yellow one carries the file. So you can cancel during a long transfer, because the command line is free.
+This separation causes trouble. In **active** mode, the server opens the second connection to the client, and the client's firewall blocks it. In **passive** mode, the client opens both, and that usually works. The bigger problem is that the password and the files are sent in plain text. Do not confuse the successors: **SFTP** is a separate protocol inside SSH on port 22 and needs only one connection. **FTPS** is the old FTP with TLS around it. **SSH** itself replaces Telnet and gives you a safe command line on another computer.
 .clear
 .box c 40,110 140x100 blue @laptop FTP client
 .box s 460,110 140x100 green @server FTP server
@@ -896,6 +1108,8 @@ Commands go over port 21 and files over a second connection. Neither is encrypte
 .send s>c yellow 20: file data
 = VPN
 Your traffic goes through an encrypted tunnel to the VPN server. People on the same Wi-Fi see nothing, and websites see the VPN's address.
+Between you and the violet block there is an encrypted tunnel. Your complete packets are packed into other packets. The people in the café see only that you are talking to the VPN server. From there, the request goes on normally, and the website sees the address of the VPN.
+There are two typical uses. A company lets its employees into the internal network from home, as if they were sitting in the office. Or a private person wants to hide where they are. But understand what it does not do. The VPN provider can now see which websites you visit, so you only trust someone else. If you log in to a website, it still knows who you are. And it becomes a little slower, because of the detour. Common protocols are **WireGuard**, OpenVPN and IPsec.
 .clear
 .box u 20,130 130x60 blue @laptop You
 .box v 250,130 140x60 violet @shield VPN server
@@ -909,6 +1123,8 @@ Your traffic goes through an encrypted tunnel to the VPN server. People on the s
 > Where do the milliseconds go?
 = Four delays at each hop
 A packet waits and travels in four ways. Two of them you can calculate.
+Four blocks, passed one after the other at each router. **Processing**: read the header and find the next step, a few microseconds. **Queueing**: wait until the packets in front are gone. **Transmission**: push all the bits onto the line. **Propagation**: the journey itself.
+The red one is the unpredictable one. At night the queue is empty, and in the evening, when everyone is watching films, it is full. If it overflows, packets are dropped. When a video call jerks, this is usually the reason. The two you can calculate are often mixed up: transmission depends on the **size** and the **bandwidth**, propagation only on the **distance**. The next steps calculate both with numbers. The total is the sum of the four, for each hop on the way.
 .box a 20,140 130x56 yellow Processing | read header
 .box b 175,140 130x56 red Queueing | wait in line
 .box c 330,140 130x56 blue Transmission | push bits out
@@ -918,6 +1134,8 @@ A packet waits and travels in four ways. Two of them you can calculate.
 .link z c>d gray
 = Transmission
 The time to push all bits onto the link: size / bandwidth. 1500 bytes are 12,000 bits. At 10 Mbps that takes **1.2 ms**.
+The packet consists of 1500 bytes, that is 1500 × 8 = 12,000 bits. The line takes 10 million of them per second. 12,000 / 10,000,000 = 0.0012 seconds, so 1.2 ms. The first bit has long been on its way while the last one is still waiting.
+Two traps lie in the units. File sizes are in **bytes** (B), line speeds in **bits** (b), and between them is a factor of 8. That is why a file of 100 MB takes at least 8 seconds on a line with 100 Mbps, not one. And a router normally waits for the whole packet before it passes it on, called **store and forward**. So transmission occurs again at each router: with three lines of the same speed, that is 3 × 1.2 ms.
 .clear
 @ Transmission: 1.2 ms
 .cells p 40,60 40x46 Packet:~12,000~bits = b:blue b:blue b:blue b:blue
@@ -925,6 +1143,8 @@ The time to push all bits onto the link: size / bandwidth. 1500 bytes are 12,000
 .send p>l blue bits
 = Propagation
 The time for one bit to travel: distance / speed. 2,000 km at 2 × 10⁸ m/s takes **10 ms**.
+One bit travels from Router A to Router B. 2,000 km are 2,000,000 metres. Divided by 200,000,000 metres per second, that is 0.01 seconds, so 10 ms. In glass and copper, light is only about two thirds as fast as in space.
+How fast the line is in Mbps does not matter here at all. Nor does the size of the packet. Together with the transmission, it is 11.2 ms, and most of it is distance. Now multiply for a web page: DNS, TCP, TLS and the request each need a round trip. With a server 10,000 km away, each costs at least 100 ms. So 400 ms have passed before the first byte, and no faster connection can change that.
 @ Transmission: 1.2 ms; Propagation: 10 ms; Total: 11.2 ms
 .clear
 .box a 30,130 120x60 blue Router A
@@ -934,12 +1154,16 @@ The time for one bit to travel: distance / speed. 2,000 km at 2 × 10⁸ m/s tak
 ! Think of a road: transmission is cars passing the toll gate, propagation is the drive to the next city.
 = Buy more bandwidth?
 With 100 Mbps, transmission falls to 0.12 ms. Propagation stays at 10 ms. The user hardly notices.
+The bars are almost the same length: 11.2 ms and 10.12 ms. The line has become ten times faster, but the packet arrives only a tenth earlier. The advertising of the provider promises ten times the speed, and the user notices almost nothing.
+For a large file it is different. A film of 5 GB takes over an hour with 10 Mbps and about seven minutes with 100 Mbps, because there transmission dominates. So first ask what is being transferred. For many small things, such as a web page or a game, **latency** counts. For one large thing, **bandwidth** counts. The product of both says how much data is on the way at the same time: 100 Mbps × 10 ms = 1 Mbit. The TCP window must be at least that large, or the line is never full.
 .clear
 @ Before: 11.2 ms; After: 10.12 ms
 .bar a 100,90 440x24 100 red 10 Mbps: 11.2 ms
 .bar b 100,180 398x24 100 yellow 100 Mbps: 10.12 ms
 = Move closer
 A CDN server 100 km away cuts propagation to 0.5 ms. Only a shorter distance beats the speed of light.
+The green bar is much shorter: 1.7 ms, although the line is still the old one with 10 Mbps. 100 km instead of 2,000 km makes 0.5 ms instead of 10. The 1.2 ms of transmission remains.
+This is the reason why CDNs exist and why cloud providers have data centres all over the world. If you cannot shorten the way, reduce the number of round trips: keep connections open, use TLS 1.3 or HTTP/3, and combine several requests into one. If you are asked "the website is slow, what do you do?", do not name a solution at once. Measure first where the time is lost: distance, server or size. Each has a different cure: a CDN, a faster query, or smaller files. That is how you show that you understand the difference.
 @ Before: 11.2 ms; CDN, 10 Mbps: 1.7 ms
 .bar c 100,270 67x24 100 green CDN, 100 km: 1.7 ms
 ! Bandwidth is how **wide** the road is. Latency is how **long** it is.

@@ -2,12 +2,16 @@
 > Why not keep everything in spreadsheets?
 = Three departments, three files
 Each office keeps its own copy of Ananya's address. She moves, and only one office is told.
+The three cards are three separate files. The fees office was told about the move, so its card says Pune in green. The library and the hostel were not told, so they still say Delhi in red. The red block asks the obvious question: which one is right? The files themselves cannot answer it.
+Storing the same fact in several places is called **redundancy**, and the result you see here is **inconsistency**. The problem is not that people are careless. With enough copies and enough changes, one update will always be missed. Files also give you no protection when two people edit at the same time, no rules about valid values, and no safe way back after a crash.
 .table a 20,70 80,100 Fees~office = Name | City // Ananya | Pune:green
 .table b 230,70 80,100 Library = Name | City // Ananya | Delhi:red
 .table c 440,70 80,100 Hostel = Name | City // Ananya | Delhi:red
 .box q 215,200 210x54 red Which one is right?
 = One shared copy
 With a DBMS, the address is stored once. Every office reads the same row, so one update is enough.
+The three offices are blue blocks, and all three arrows lead to one green cylinder, the DBMS. Below it is the only copy of the address. When the fees office changes it to Pune, the library and the hostel see Pune the next time they look, because they read the same row.
+A **database** is the stored data. A **database management system**, or DBMS, is the software that looks after it, such as MySQL, PostgreSQL or Oracle. Nobody opens the data files directly. Every request goes through the DBMS, and that single entrance is what makes all the other features in this lesson possible.
 .clear
 .box a 30,30 140x50 blue Fees office
 .box b 250,30 140x50 blue Library
@@ -19,6 +23,8 @@ With a DBMS, the address is stored once. Every office reads the same row, so one
 .link z c>d blue
 = What the DBMS adds
 It checks who may see what, lets many people work at once, uses indexes to find rows fast, and recovers after a crash.
+On the way from the apps to the data files, every request passes through the green card. **Security** checks whether this user may read or change this table. **Transactions** make sure that a group of changes happens completely or not at all, even with many users at the same time.
+**Indexes** find a row without reading the whole table, like the index at the back of a book. **Recovery** uses a log to repair the data after a power failure. With plain files, you would have to write all four yourself in every program. The apps say only **what** they want, in SQL, and the DBMS decides **how** to get it.
 .clear
 .box u 20,130 110x60 blue @users Apps
 .col f 215,70 170x44 Security:green Transactions:green Indexes:green Recovery:green
@@ -28,6 +34,8 @@ It checks who may see what, lets many people work at once, uses indexes to find 
 ! SQL or NoSQL? Decide from the **data**: relations and transactions → SQL. Flexible shape or huge simple lookups → NoSQL.
 = Types of database
 Pick the one that matches how you read the data.
+Read one row at a time. **Relational** databases keep rows in tables with fixed columns, and are best when facts are connected and must be exact, such as payments. **Document** databases keep whole JSON objects, so two products may have different fields. **Key-value** stores do one thing very fast: give me the value for this key.
+**Graph** databases store the connections themselves, so "friends of friends" is quick. **Time-series** databases are built for measurements that arrive all the time, such as a temperature every second. Big systems often combine several of them. In an interview, start with a relational database and move away only when you can name the reason.
 .clear
 .table t 90,60 130,150,180 Type | Stores | Example~use // Relational:blue | tables | payments,~orders // Document:green | JSON | menus,~profiles // Key-value:yellow | key~→~value | sessions,~cache // Graph:violet | nodes,~links | friends,~fraud // Time-series:teal | time~+~value | sensors
 
@@ -35,12 +43,16 @@ Pick the one that matches how you read the data.
 > How many machines, and what happens when they lose contact?
 = Two-tier
 The app talks straight to the database. It is simple, but every client holds the database password and rules live on every PC.
+There are only two parts here: a laptop with the client program, and the database. The blue message is SQL sent directly over the network, and the violet one brings the rows back. The label "app + rules" is the important detail: the business rules are installed on every PC.
+That has two consequences. To change a rule, you must update every computer. And each client needs a login for the database, so anyone who can read the program's settings can connect and do whatever that login allows. For a small office with ten PCs this can be fine. For an app used by the public it is not.
 .box c 60,130 150x64 blue @laptop Client | app + rules
 .box d 430,130 150x64 violet @db Database
 .send c>d blue SQL
 .send d>c violet rows
 = Three-tier
 An app server sits in the middle. It holds the rules and the password, so clients never touch the database.
+Follow the four messages. The phone sends a request, for example "show my orders". The green app server checks who you are, applies the rules, and only then sends SQL to the database. The rows come back to the server, which turns them into JSON and sends them to the phone.
+The phone and the database never speak to each other. The password stays on the server, and a rule is changed in one place. You can also add more app servers when traffic grows, without touching the database. The three tiers are called **presentation**, **application** and **data**. Almost every web and mobile app you use is built like this.
 .clear
 .box c 20,130 140x64 blue @phone Client
 .box s 250,130 140x64 green @server App server | rules
@@ -51,6 +63,8 @@ An app server sits in the middle. It holds the rules and the password, so client
 .send s>c green JSON
 = Copies in two places
 For safety and speed, the data now lives on two servers. Each write is copied to the other.
+There are two databases now, one in Mumbai and one in Delhi, and both show a balance of 500. The gray line marked "sync" copies each write from one to the other. You read from Mumbai and get 500, and if you had asked Delhi, you would have got the same answer.
+This is called **replication**. If one building loses power, the other still has the data, and users can read from the server that is closer to them. But notice the hidden condition: the two are equal only as long as the line between them works, and as long as copying is finished before anyone reads. The next steps show what happens when it is not.
 .clear
 .box u 30,130 120x60 blue @user You
 .box a 290,40 150x64 green @db Mumbai | balance 500
@@ -60,17 +74,23 @@ For safety and speed, the data now lives on two servers. Each write is copied to
 .send a>u green 500
 = The network breaks
 You withdraw 500 in Mumbai, but the link to Delhi is down. This is a **partition**. Delhi still says 500.
+The line is red now and marked "cut". You have already taken 500 out in Mumbai, so that server shows 0 and is correct. Delhi never received the news, so it still shows 500. Now you ask Delhi for another 500. Should it pay?
+Both servers are working. Only the connection between them is broken, and that situation is what the word **partition** means. The CAP theorem has three letters: **Consistency** (every read sees the latest write), **Availability** (every request to a working server gets an answer), and **Partition tolerance** (the system keeps running although messages are lost). During a partition you cannot have both C and A.
 .box a 290,40 150x64 yellow @db Mumbai | balance 0
 .box b 290,230 150x64 red @db Delhi | balance 500
 .link l a~b red cut
 .send u>b blue withdraw?
 = Choose consistency (CP)
 Delhi refuses, because it cannot be sure. You see an error, but no money is lost. Payments work this way.
+Delhi has turned yellow, with the label "not sure". When you ask to withdraw, it sends back "try later" in red. It gives up availability: it is running, but it refuses to answer, because it cannot contact Mumbai to check the latest balance.
+That is annoying for you, but think about the other choice. If it paid, the account would be 500 below zero, and the bank would have lost real money. When a wrong answer is worse than no answer, choose consistency. Bank balances, seat bookings and stock counts for the last item belong in this group. As soon as the line is repaired, Delhi catches up and works normally again.
 .box b 290,230 150x64 yellow @db Delhi | not sure
 .send u>b blue withdraw?
 .send b>u red try later
 = Choose availability (AP)
 For a social feed, an old answer is better than an error. Delhi replies with what it has and catches up later. This is **eventual consistency**.
+The same broken line, but different data: likes on a photo. Mumbai knows of 120 likes, and Delhi of only 118. When you ask Delhi, it answers at once with 118. It gives up consistency for a while and stays available.
+Nobody is hurt by two missing likes, but many people would leave if the page showed an error. When the connection returns, the servers exchange what they missed and both show the same number. That is the promise of **eventual consistency**: if the writes stop, all copies become equal after some time. Shopping carts, news feeds and view counters usually work in this way.
 .box a 290,40 150x64 green @db Mumbai | 120 likes
 .box b 290,230 150x64 green @db Delhi | 118 likes
 .send u>b blue likes?
@@ -81,6 +101,8 @@ For a social feed, an old answer is better than an error. Delhi replies with wha
 > Three views of the same data
 = Three levels
 The **physical** level is files and indexes. The **logical** level is tables and keys. The **view** level is the part each user sees.
+There are three layers. At the front stand three users, and each sees a **view**: the student sees their own marks, the teacher sees a class, and the office sees the fees. All three views are made from the same green slab, the logical level, where the tables, columns and relationships are described.
+Below that lies the violet slab, the physical level: files on the disk, blocks and indexes. Each layer knows only the one below it. The student does not know which tables exist, and the person who designs the tables does not need to know which block of the disk holds a row. That separation is called **data abstraction**.
 .box v1 60,30 160x54 blue @user Student view
 .box v2 240,30 160x54 blue @user Teacher view
 .box v3 420,30 160x54 blue @user Office view
@@ -92,14 +114,20 @@ The **physical** level is files and indexes. The **logical** level is tables and
 .link d l-p gray
 = Physical data independence
 Move to an SSD or add an index. Only the bottom level changes. Tables and apps notice nothing, except the speed.
+Only the bottom slab has turned yellow. It is now on an SSD and has an index. The green slab above it has not changed, and neither have the three users. The same query, letter for letter, still works. It is only faster.
+This is possible because the DBMS translates between the levels. When you write `SELECT`, you never say which file or index to use, so the DBMS is free to change its mind. The administrator can add an index in the middle of the day, and no programmer has to change a line of code. This independence is almost automatic in every relational database.
 .box p 60,250 520x56 yellow @disk Physical level | now on SSD, with an index
 = Logical data independence
 Split `address` into `street` and `city`. A view can still show the old shape, so old apps keep working. This is **harder**, because apps depend on columns.
+Now the middle slab is yellow. The column `address` has been split into `street` and `city`. The bottom level does not care, but the users above might: an old app still asks for `address`, and that column no longer exists.
+The usual repair is a **view** with the old name, which joins street and city into one text again. Old apps read the view and notice nothing. It is harder than the previous step because a program names its columns directly, and because a view cannot always be updated. If an old app wants to **write** an address, somebody has to decide how to split it. Adding a new column is easy. Splitting or removing one takes care.
 .box p 60,250 520x56 violet @disk Physical level | files, blocks, indexes
 .box l 60,140 520x56 yellow Logical level | address → street + city
 ! Schema is the design and rarely changes. Instance is the rows at this moment.
 = Data models
 **Hierarchical** is a tree with one parent for each child. **Network** allows many parents. **Relational** uses tables joined by keys, and it won.
+Three ways of connecting data are shown. In the blue **hierarchical** tree, a department has exactly one college above it. That is fast to read from the top, but a teacher who works in two departments would have to be stored twice. In the yellow **network** model, an Event can belong to a Student and to a Club at the same time.
+Both of those store pointers, so a program must know the path from one record to the next. The **relational** table stores only values: the dept column says 10, and any other table with 10 in it can be joined. You can ask questions that nobody planned for when the tables were designed. That freedom is why it won.
 .clear
 .txt t1 110,30 gray Hierarchical
 .box a 65,60 90x40 blue College
@@ -119,6 +147,8 @@ Split `address` into `street` and `city`. A view can still show the old shape, s
 > Draw first, create tables later
 = Entity and attributes
 An **entity** is a thing you store, drawn as a rectangle. Its **attributes** describe it. The key attribute is underlined.
+The blue block in the middle is the entity, Student. The four blocks around it are its attributes. The one marked "key", the roll number, is different for every student, so it identifies one of them. A name cannot do that, because two students can share it.
+The other two have special types. "Phone numbers" is **multivalued**: one student may have several, so in the tables it will need a separate table of its own. "Age" is dark because it is **derived**: you can calculate it from the date of birth, so you should not store it, or it would be wrong after the next birthday. In a drawing, a double oval means multivalued and a dashed oval means derived.
 .box s 255,130 130x60 blue Student
 .box a1 80,40 130x44 gray roll no (key)
 .box a2 430,40 130x44 gray name
@@ -130,6 +160,8 @@ An **entity** is a thing you store, drawn as a rectangle. Its **attributes** des
 .link l4 a4-s gray
 = One to many
 One department has many students. Put the **foreign key on the many side**.
+Look at the upper part first: Department, a relationship called "has", and Student, marked 1 : N. One department has many students, and each student belongs to one department. Now look at the tables below. The student table has a column `dept`, and both Asha and Ben have the value 1 there. The green line shows that it points to the department CSE.
+Try it the other way round to see why. If the department table held the students, one cell would need a list of thousands of roll numbers. On the many side, each student needs only one number. For a **1:1** relationship you may put the key on either side, usually with a unique constraint.
 .clear
 .box d 40,60 130x56 green Department
 .box s 460,60 130x56 blue Student
@@ -141,6 +173,8 @@ One department has many students. Put the **foreign key on the many side**.
 .link k t2.1>t1.1 green
 = Many to many
 A student takes many courses, and a course has many students. No single column can hold that, so add a **junction table** with both keys.
+The table in the middle, enrolment, holds one row for each pair of a student and a course. Follow the lines from the first row: roll 7 leads to Asha, and C1 leads to DBMS. The second row connects Asha to another course, and the third connects Ben to DBMS. Any combination can be stored, one row for each.
+Think about where the grade should go. In the student table it would be wrong, because Asha has two grades. In the course table it would be wrong too, because DBMS has two students. A grade belongs to **one student in one course**, which is exactly one row of the middle table. Such a table is also called a bridge, link or associative table.
 .clear
 .table s 20,90 60,90 student = roll | name // 7:blue | Asha // 8:blue | Ben
 .table e 235,90 60,60,60 enrolment = roll | course | grade // 7:blue | C1:green | A // 7:blue | C2:green | B // 8:blue | C1:green | A
@@ -152,6 +186,8 @@ A student takes many courses, and a course has many students. No single column c
 ! M:N always becomes a third table. Its primary key is both ids together, and `grade` belongs there.
 = Weak entity
 "Bed 2" means nothing by itself. It needs its room. Its key is the owner's key plus a **partial key**: room 101, bed 2.
+The green block is a Room with its own number. The red block is a Bed, marked weak. Every room has a bed 2, so "bed 2" alone could be any of a hundred beds. Only together with the room does it become exact, and the yellow text shows the full key: `room_no + bed_no`.
+A weak entity also cannot live alone. If the room is torn down, its beds must be removed as well, so in SQL you usually add `ON DELETE CASCADE`. Another example is the items of an order: "line 3" means nothing without the order number. In an ER drawing, a weak entity has a double rectangle and its relationship has a double diamond.
 .clear
 .box r 60,130 140x60 green Room | room_no
 .box h 260,130 120x60 yellow has
@@ -161,6 +197,8 @@ A student takes many courses, and a course has many students. No single column c
 .txt t 320,240 yellow key of Bed = room_no + bed_no
 = Generalisation and specialisation
 **Bottom-up**: Student and Teacher share name and email, so make a Person. **Top-down**: split Person into special kinds.
+The green block at the top holds what all people have in common: a name and an email. Student adds a roll number and a cgpa, and Teacher adds a salary. The arrows point upwards and say "is a", like inheritance in OOP.
+There are three ways to turn this into tables, and interviewers like to ask about them. One: a single table with all columns, which is simple but leaves many NULLs. Two: a separate table for each kind, with name and email in both, which makes "list all people" awkward. Three: a person table, plus student and teacher tables that share its id, which is clean but needs a join. The third is the usual choice.
 .clear
 .box p 250,40 140x60 green Person | name, email
 .box s 80,210 150x60 blue Student | roll, cgpa
@@ -172,6 +210,8 @@ A student takes many courses, and a course has many students. No single column c
 > Design a schema live, in the order an interviewer wants to see
 = Find the entities
 Look for nouns in the problem: accounts have profiles, profiles watch movies, actors star in movies.
+Five blocks have appeared: Account, Profile, Movie, Genre and Actor. Each came from a noun in the task. An account is what you pay for, and a profile is one person who uses it. That difference is easy to miss, so ask about it.
+Not every noun is an entity. "Email" describes an account, so it is an attribute. A good test is: does it have facts of its own, or does something else point to it? An actor has a name and appears in many movies, so it is an entity. Say your list aloud and ask whether anything is missing. The interviewer wants to see how you think before you draw tables.
 .box u 30,130 120x54 blue @user Account
 .box p 200,130 120x54 blue Profile
 .box m 450,130 120x54 green Movie
@@ -179,6 +219,8 @@ Look for nouns in the problem: accounts have profiles, profiles watch movies, ac
 .box a 450,20 120x50 violet Actor
 = Add relationships and cardinality
 One account has up to 5 profiles: 1:N. A profile watches many movies, and a movie is watched by many: M:N.
+The blocks are now connected. Account to Profile is 1:N, with the note "max 5". The three other lines are M:N: a profile watches many movies, an actor plays in many movies, and a profile likes several genres.
+To find the numbers, ask the question from both sides. Can one profile watch many movies? Yes. Can one movie be watched by many profiles? Also yes, so it is many to many. If one of the answers is "only one", it is one to many. Getting this wrong is costly, because the numbers decide where the foreign keys go and how many tables you need.
 .link l1 u>p blue
 .link l2 p-m yellow watched M:N
 .link l3 a-m violet M:N
@@ -187,6 +229,8 @@ One account has up to 5 profiles: 1:N. A profile watches many movies, and a movi
 .txt k 175,200 gray max 5
 = Turn M:N into tables
 Each M:N link becomes its own table. The **rating** belongs to the link: not to the profile, and not to the movie.
+The middle table, `watched`, replaces the line between Profile and Movie. Its first row says that Asha watched Dune, and the lines show both foreign keys: one leads to the profile and one to the movie. The second row says that she also watched Up.
+Now look at the yellow column. Asha gave Dune a 5 and Up a 3. If the rating were in the movie table, there would be one rating for the whole world. If it were in the profile table, Asha could rate only one film. It belongs to the pair, so it goes in the table of pairs. You can add "watched at" and "minutes seen" to the same table. The other two M:N lines become tables in the same way.
 .clear
 .table p 20,80 90,80 profile = id | name // P1:blue | Asha
 .table w 220,80 70,70,70 watched = profile | movie | rating // P1:blue | M1:green | 5:yellow // P1:blue | M2:green | 3:yellow
@@ -196,6 +240,8 @@ Each M:N link becomes its own table. The **rating** belongs to the link: not to 
 .link c w.2>m.2 green
 = Rules a key cannot express
 "At most 5 profiles" is not a foreign key. Add a `slot` from 1 to 5 with a unique constraint on (user, slot). The sixth insert fails.
+The table shows one account, U1, with all five slots used. The red block is the sixth attempt, slot 6. It fails because a `CHECK (slot BETWEEN 1 AND 5)` refuses the number. If somebody tries to use slot 3 again, the unique constraint on (user, slot) refuses that as well. Between them, a sixth profile is impossible.
+You could count the profiles in the application first and then insert. But two requests at the same moment could both count four and both insert, so the check in the app is not safe. A rule inside the database holds for every app and every moment. Showing that you thought about this earns extra credit, because most candidates stop at the foreign keys.
 .clear
 .table p 40,60 80,80,100 profile = user | slot | name // U1 | 1 | Asha // U1 | 2 | Ben // U1 | 3 | Kids // U1 | 4 | Mom // U1 | 5 | Dad
 .box n 400,110 200x60 red slot 6? | CHECK fails
@@ -206,17 +252,25 @@ Each M:N link becomes its own table. The **rating** belongs to the link: not to 
 > Which columns can identify a row?
 = One table
 A **relation** is a table, a **tuple** is a row, an **attribute** is a column.
+The card is one relation, called student. The top row holds the four attributes: roll, email, name and dept. Below it are three tuples, one for each student. The number of columns is the **degree**, here 4, and the number of rows is the **cardinality**, here 3.
+A relation follows some rules that a spreadsheet does not. No two rows are completely equal, each cell holds one value, and the order of rows has no meaning, so without `ORDER BY` the database may return them in any order. Look at the names: Asha appears twice. Keep that in mind, because the next question is how to say exactly which Asha you mean.
 .table s 100,80 90,150,110,90 student = roll | email | name | dept // 1 | asha@x.in | Asha | 10 // 2 | ben@x.in | Ben | 10 // 3 | asha2@x.in | Asha | 20
 = Super keys
 A super key is **any** set of columns that is always unique: {roll}, {email}, or even {roll, name}. `name` alone is not, because two people are called Asha.
+The green cells are the columns that never repeat: roll and email. The red cells show why name fails. Asha is in row 1 and in row 3, so "the student called Asha" does not name one row.
+A super key may contain more than it needs. {roll, name} is a super key, because roll alone already makes it unique and adding a column cannot destroy that. Even all four columns together are a super key. Be careful with one point: uniqueness must be a **rule**, not luck. If the table held only Ben and one Asha, the names would look unique today, but nothing would stop a second Asha tomorrow.
 .table s 100,80 90,150,110,90 student = roll | email | name | dept // 1:green | asha@x.in:green | Asha:red | 10 // 2:green | ben@x.in:green | Ben | 10 // 3:green | asha2@x.in:green | Asha:red | 20
 = Candidate keys
 Remove what you do not need. {roll, name} is still unique without name, so it is not minimal. The minimal ones are **candidate keys**: {roll} and {email}.
+Two green blocks and one red one have appeared below the table. To test a super key, take away one column at a time. Take name away from {roll, name}, and the rest, {roll}, is still unique. So name was not needed, the set is not minimal, and the block is red.
+{roll} and {email} have nothing left to remove, so they are candidate keys: each of them could do the job of identifying a student. A candidate key may have several columns. In an enrolment table, neither roll nor course is unique alone, but the pair is, and you cannot remove either of them. So minimal does not mean "one column". It means "nothing extra".
 .box a 60,230 150x50 green {roll} | minimal
 .box b 245,230 150x50 green {email} | minimal
 .box c 430,230 150x50 red {roll, name} | not minimal
 = Primary and alternate
 Choose one candidate key as the **primary key**: roll. It can never be NULL. The other one, email, is now an **alternate key**.
+The roll column is now yellow, because it was chosen as the primary key. Email is blue: it was also a candidate, but it was not chosen, so it is called an alternate key. In SQL you protect it with `UNIQUE NOT NULL`.
+Why roll and not email? A good primary key is short, never empty and never changes. People change their email address, and then every table that points to it would have to change as well. Many teams add a number that has no meaning, such as an automatic `id`. That is a **surrogate key**, while a real-world value such as an email is a **natural key**. A table can have only one primary key, but many unique columns.
 .box a 60,230 150x50 yellow @key roll | primary key
 .box b 245,230 150x50 blue email | alternate key
 .del c
@@ -224,6 +278,8 @@ Choose one candidate key as the **primary key**: roll. It can never be NULL. The
 ! Super key ⊇ candidate key ⊇ primary key.
 = Foreign key
 `dept` points to a row in another table. The database rejects dept 99, because it does not exist. This is **referential integrity**.
+There are two tables. The `dept` column of student holds the id of a row in department, and the green lines show Asha and Ben both leading to 10, which is CSE. Tara's row has 99 in red, and there is no line, because no department has that id. The database refuses to insert her.
+Without this rule, she would be stored with a department that does not exist, and she would quietly disappear from every report that joins the two tables. A foreign key may repeat, as 10 does here, and it may be NULL if a student can be without a department. It can also point to its own table: in an employee table, `manager_id` points to another employee.
 .clear
 .table s 30,80 70,90,80 student = roll | name | dept // 1 | Asha | 10:green // 2 | Ben | 10:green // 4 | Tara | 99:red
 .table d 420,80 70,120 department = id | name // 10:green | CSE // 20 | ECE
@@ -232,6 +288,8 @@ Choose one candidate key as the **primary key**: roll. It can never be NULL. The
 .txt t 320,230 red 99 does not exist: insert rejected
 = Deleting the parent
 What if CSE is deleted? **RESTRICT** refuses. **CASCADE** deletes its students too. **SET NULL** clears their dept.
+The red block at the top wants to delete department 10, but Asha and Ben still point to it. The three arrows are the three possible answers, and you choose one when you create the foreign key.
+**RESTRICT** says no: move the students first. It is the safest choice and close to the default behaviour. **CASCADE** deletes the students together with the department. That is right for the items of an order, but it would be terrible here. **SET NULL** keeps the students and empties their dept column, which works only if the column allows NULL. Ask yourself: does the child still make sense without the parent? If yes, do not cascade.
 .clear
 .box p 235,30 170x50 red DELETE dept 10
 .box a 40,190 170x64 yellow RESTRICT | delete is refused
@@ -245,17 +303,25 @@ What if CSE is deleted? **RESTRICT** refuses. **CASCADE** deletes its students t
 > Take one messy table and split it until each fact is stored once
 = The messy table
 One cell holds a list of courses. You cannot search or join on it properly. This breaks **1NF**.
+Look at the red cells in the first row. One cell holds "DBMS, OS" and another holds "Rao, Iyer". A person understands that Rao teaches DBMS and Iyer teaches OS. The database sees only two pieces of text and does not know which teacher belongs to which course.
+Try to ask simple questions. Who takes OS? You need to search inside text, which is slow and might also find "OSI". How many courses does Asha take? You would have to count commas. Removing OS means editing a piece of text without damaging the rest. **First normal form** forbids all this: every cell must hold one single value, and there should be no repeating groups.
 .table m 90,90 70,100,150,130 results = roll | name | courses | teacher // 1 | Asha | DBMS,~OS:red | Rao,~Iyer:red // 2 | Ben | DBMS | Rao
 = 1NF: one value per cell
 Now each row has one course. The key is **(roll, course)**. But "Asha" and "Rao" are repeated.
+Asha has two rows now, one for DBMS and one for OS. Each cell holds one value, so searching and counting are easy. The yellow columns are the key. Neither of them is enough alone: roll 1 appears twice, and DBMS appears twice. Only the pair (roll, course) is unique.
+But the red cells show the price. The name Asha is stored twice, and Rao is stored twice. With forty courses, her name would be stored forty times. The table is in 1NF, and it is still not good. The next step shows what this repetition does in daily work.
 .table m 90,60 70,100,90,90,110 1NF,~key~=~(roll,~course) = roll | name | course | grade | teacher // 1:yellow | Asha:red | DBMS:yellow | A | Rao:red // 1:yellow | Asha:red | OS:yellow | B | Iyer // 2:yellow | Ben | DBMS:yellow | A | Rao:red
 = What goes wrong
 **Update**: Asha changes her name in two rows. **Insert**: a new course needs a student first. **Delete**: if Asha drops OS, we forget that Iyer teaches it.
+The three red blocks are three kinds of damage, called **anomalies**. Update: Asha becomes Anu. You must change every one of her rows, and if you miss one, the same student has two names. Insert: a new course "Networks" with teacher Sen cannot be stored until a student takes it, because roll is part of the key and cannot be NULL.
+Delete: Asha drops OS and you delete that row. She was the only student in it, so the fact that Iyer teaches OS is gone too. All three have one cause: a single table is holding facts about three different things: students, courses and results.
 .box a 50,220 170x54 red Update anomaly
 .box b 235,220 170x54 red Insert anomaly
 .box c 420,220 170x54 red Delete anomaly
 = Find the dependencies
 `roll → name` needs only **part** of the key: a partial dependency. `course → teacher` is partial too. Only `grade` needs the whole key.
+An arrow in this picture means "decides". If you know the roll number, you know the name: `roll → name`. If you know the course, you know the teacher: `course → teacher`. These are **functional dependencies**. Both are red, because each starts from only one half of the key.
+The green block, grade, has two arrows. You need the roll **and** the course to know a grade, because Asha has a different grade in each course. That is a full dependency, and it is healthy. Find the dependencies by asking about the real world, not by looking at the sample rows. The rows may agree by chance today.
 .clear
 .box k1 60,60 130x50 yellow roll
 .box k2 60,220 130x50 yellow course
@@ -268,18 +334,24 @@ Now each row has one course. The key is **(roll, course)**. But "Asha" and "Rao"
 .link d k2>t red partial
 = 2NF: no partial dependency
 Move each partial fact to its own table. `name` goes with roll, `teacher` goes with course.
+There are three tables now, each about one thing. `student` holds the names, so Asha is written once. `result` holds the grades with the full key. `course` holds the teacher of each course. All three anomalies are gone for names: rename Asha in one row, and add a course without any students.
+The table is in **2NF** when it is in 1NF and no column depends on only a part of the key. If the key is a single column, there is no "part", so the table is in 2NF automatically. But look at the red cells: the course table now contains `t_id` and `t_name`. If Rao teaches five courses, his name is stored five times. One more step is needed.
 .clear
 .table s 20,70 60,80 student = roll | name // 1:yellow | Asha // 2:yellow | Ben
 .table r 210,70 60,70,60 result = roll | course | grade // 1:yellow | DBMS:yellow | A // 1:yellow | OS:yellow | B // 2:yellow | DBMS:yellow | A
 .table c 440,70 70,55,55 course = course | t_id | t_name // DBMS:yellow | T1 | Rao:red // OS:yellow | T2 | Iyer:red
 = 3NF: no transitive dependency
 In `course`, the name depends on `t_id`, and `t_id` depends on the course: course → t_id → t_name. Move it out too.
+The teacher's name has moved to its own table, and course keeps only the green `t_id`. The arrow shows how T2 leads to Iyer. Rao's name is now written once, no matter how many courses he teaches.
+The problem was a chain. The course decides the teacher id, and the teacher id decides the name. So the name depended on the key only **through** another column, and that is what transitive means. A table is in **3NF** when it is in 2NF and no such chain exists. Most real databases stop here, because it removes nearly all the repetition and the tables are still easy to understand. You can always rebuild the original table with joins, so nothing was lost.
 .table c 440,70 70,55 course = course | t_id // DBMS:yellow | T1:green // OS:yellow | T2:green
 .table t 440,220 60,80 teacher = t_id | name // T1:yellow | Rao // T2:yellow | Iyer
 .link a c.2>t.0 green
 ! Every non-key column depends on **the key**, **the whole key**, and **nothing but the key**.
 = BCNF: a stricter 3NF
 Each teacher teaches one subject, so `teacher → subject`. But teacher is not a key here. 3NF allows it, **BCNF** does not. Split it.
+The first table has the columns student, subject and teacher. A student and a subject together decide the teacher. But there is also a rule that each teacher teaches only one subject, so `teacher → subject`. The red cells repeat that fact: "Rao teaches DBMS" is stored once for each of his students.
+**BCNF** has one simple rule: whatever stands on the left of a dependency must be a super key. Teacher is not, so the table fails. 3NF allows it, because subject is part of a candidate key. After the split, one table says who has which teacher, and the other says what each teacher teaches. The price is that the rule "one teacher for each student and subject" can no longer be checked inside one table, which is why some designs stay with 3NF.
 .clear
 .table a 30,80 80,80,80 3NF,~not~BCNF = student | subject | teacher // 1 | DBMS:red | Rao:red // 2 | DBMS:red | Rao:red
 .table b 340,80 70,70 BCNF = student | teacher // 1 | Rao // 2 | Rao
@@ -290,6 +362,8 @@ Each teacher teaches one subject, so `teacher → subject`. But teacher is not a
 > When joins become the slow part
 = Four tables for one report
 Normalised data is clean, but the result page needs student, result, course and teacher every time.
+The blue card lists the four tables that one report needs. They all pass through the red block, JOIN × 3, before the result page can be shown. The numbers above say why this matters: 50,000 times a day.
+A join is not bad by itself. With good indexes, joining four tables for one student takes a few milliseconds. The trouble starts when there are millions of rows, no fitting index, or a page that must add up numbers from all of them. In this table people read very often, and they write rarely, perhaps twice a year when results come out. That imbalance is what makes the next idea worth considering.
 @ Joins per page: 3; Reads per day: 50,000
 .col t 40,60 140x50 student:blue result:blue course:blue teacher:blue
 .box j 260,125 130x70 red JOIN × 3 | slow
@@ -298,6 +372,8 @@ Normalised data is clean, but the result page needs student, result, course and 
 .link b j>p red
 = One flat table
 Copy the needed columns into one `RESULT_FLAT` table. Reading is now one lookup.
+Everything the page needs is now in one wide table: roll, name, course, grade and teacher in the same row. The arrow goes straight to the page, and the number of joins is 0. The database finds Asha's rows and sends them.
+Compare this with the normalisation lesson. We repeated the name and the teacher again on purpose, exactly what we worked to remove. This is called **denormalisation**. It is a copy made for reading, not a replacement: the four clean tables still exist, and they are where changes are made. A **materialized view** does the same job, with the database storing and refreshing the result for you.
 @ Joins per page: 0; Reads per day: 50,000
 .clear
 .table f 60,130 60,80,80,70,80 result_flat = roll | name | course | grade | teacher // 1 | Asha | DBMS | A | Rao // 1 | Asha | OS | B | Iyer
@@ -305,12 +381,16 @@ Copy the needed columns into one `RESULT_FLAT` table. Reading is now one lookup.
 .link a f>p green
 = The price
 Rao changes the name. The normal table is updated, but the flat copy is **stale** until the next refresh.
+The green block is the normal teacher table, where Rao has become Raoji. The red cell in the flat table still says Rao. The dashed yellow line shows that the copy is refreshed only at night, so for up to 24 hours the two disagree.
+Is that acceptable? For a name on a results page, probably yes. For a bank balance, no. You can shorten the delay: update the copy in the same transaction, use a trigger, or refresh every few minutes. Each of these makes writing slower or the system more complicated. You also pay with disk space. So denormalising moves the cost from reading to writing. It does not make the cost disappear.
 @ Joins per page: 0; Stale for up to: 24 h
 .table f 60,130 60,80,80,70,80 result_flat = roll | name | course | grade | teacher // 1 | Asha | DBMS | A | Rao:red // 1 | Asha | OS | B | Iyer
 .box s 60,245 170x54 green teacher table | Rao → Raoji
 .link r s~f yellow nightly
 = Do it in this order
 Measure with `EXPLAIN`, fix only the slow path, keep the normal tables as the truth, and automate the refresh.
+The four blocks are the order to follow. First measure: `EXPLAIN` shows how the database runs the query, and whether it reads the whole table. Guessing is often wrong. Second, add an index, because that is the cheapest repair, and it frequently solves the problem without any copies.
+Only when the query is still too slow, make a flat copy for that one page. Then, fourth, automate the refresh. If a person has to remember it, one day it will be forgotten, and the page will show old data for weeks. In an interview, this order matters more than the details. It shows that you do not make a system more complicated before you have a number that proves it is needed.
 .clear
 @
 .box a 20,140 130x56 blue 1. Measure
@@ -326,18 +406,24 @@ Measure with `EXPLAIN`, fix only the slow path, keep the normal tables as the tr
 > Move 500 from Asha to Ben, and crash in the middle
 = One transfer, two updates
 A transaction groups steps that must all happen, or none of them.
+Asha has 1000 and Ben has 200. The yellow message carries 500 from one to the other. To the user it is one action, but the database needs two updates: subtract from Asha, and add to Ben. The total above the picture is 1200, and it must be the same afterwards.
+Between those two updates there is a short moment in which the money is in neither account. A transaction puts a frame around both: you write `BEGIN`, then the two updates, then `COMMIT`. The database promises to treat everything inside the frame as one unit. If you decide to give up halfway, you write `ROLLBACK`. The four letters of ACID describe exactly what is promised.
 @ Asha: 1000; Ben: 200; Total: 1200
 .box a 60,110 160x70 blue @user Asha | 1000
 .box b 420,110 160x70 green @user Ben | 200
 .send a>b yellow 500
 = Crash!
 The first update is done, then the power fails. 500 has left Asha but never reached Ben. The total is wrong.
+Asha's block is red and shows 500. Ben's block is still at 200. The first update reached the disk, and the second never ran. The total has dropped from 1200 to 700, so 500 has vanished.
+Power is only one possible reason. The program can crash, the network can break, or the second update can fail because Ben's account was closed a moment ago. On one machine this may happen once a year. In a system with millions of transfers it happens every day. That is why you must not solve it with "it will probably be fine". The database itself has to notice the half-finished work.
 @ Asha: 500; Ben: 200; Total: 700
 .box a 60,110 160x70 red @user Asha | 500
 .box b 420,110 160x70 dim @user Ben | 200
 .txt t 320,230 red 500 is missing
 = Atomicity: all or nothing
 On restart, the database reads its log, sees no commit, and **undoes** the first update. It is as if nothing happened.
+A yellow block has appeared: the log. Before changing Asha's row, the database wrote the old value, 1000, into it. After the restart, it reads the log and finds a transaction that began but has no COMMIT. The message "undo" goes to Asha and puts back the 1000. The total is 1200 again.
+**Atomic** means that it cannot be divided. From the outside, you see either both updates or neither, and never the state in between. The user has to try the transfer again, which is a small annoyance compared with lost money. Note that the user's money was protected without any code in the application, apart from marking where the transaction begins and ends.
 @ Asha: 1000; Ben: 200; Total: 1200
 .box a 60,110 160x70 green @user Asha | 1000
 .box b 420,110 160x70 green @user Ben | 200
@@ -346,12 +432,16 @@ On restart, the database reads its log, sees no commit, and **undoes** the first
 .send l>a yellow undo
 = Consistency
 Rules are true before and after. Here: no balance below zero. A transfer of 5000 is refused by the `CHECK` constraint.
+Asha has 1000, and the red message asks to move 5000. The rule `CHECK (balance >= 0)` is part of the table. The update would leave her with minus 4000, so the database refuses, and the whole transaction is rolled back. No partial result remains.
+Consistency means that a transaction takes the data from one valid state to another valid state. The database guards the rules you told it about: primary keys, foreign keys, unique columns and checks. It cannot guess rules that you did not write down. Do not confuse this C with the C in CAP. There it means that all copies on different servers show the same value.
 .del l
 .box a 60,110 160x70 blue @user Asha | 1000
 .txt t 320,230 red 5000 > 1000, so CHECK fails and it rolls back
 .send a>b red 5000
 = Isolation
 Two transfers run at the same time. Each must behave as if it were alone. **Locks** or row versions (MVCC) take care of that.
+Two transfers want the same row. The blue message arrives first, and Transfer 1 locks Asha's row. The red message from Transfer 2 has to wait until the first one commits or rolls back.
+Without that, both could read a balance of 1000, both subtract 500, and both write 500. Two withdrawals would happen, but the balance would show only one. This is a **lost update**. With isolation, the result is the same as if the two had run one after the other. Only the row is locked, so transfers between other people continue without waiting. Real databases let you choose how strict this should be, and that is the topic of the next lesson.
 .clear
 @
 .box t1 40,50 150x60 blue Transfer 1
@@ -361,6 +451,8 @@ Two transfers run at the same time. Each must behave as if it were alone. **Lock
 .send t2>r red wait
 = Durability
 After "committed", the change survives a crash. The database writes to the **log on disk first**, and the tables later.
+Follow the numbers on the messages. First, COMMIT writes the change to the log on disk. Second, the user sees "Done!". Third, and perhaps much later, the change is written to the real tables. The order of the first two is the whole point: the user is told only after the log is safe.
+Why not write the tables at once? They are spread over many places on the disk, and that is slow. The log is one file, and adding to its end is fast. If the power fails before step 3, the database reads the log after the restart and does the work again. This is called **write-ahead logging**. Durability covers crashes. It does not cover a burnt disk, so you still need replicas and backups.
 .clear
 .box t 30,130 130x60 blue COMMIT
 .box l 240,130 150x60 yellow @disk Log on disk
@@ -372,6 +464,8 @@ After "committed", the change survives a crash. The database writes to the **log
 ! Name each letter **and how it is done**: undo log, constraints, locks or MVCC, write-ahead log.
 = Can we mix the steps?
 Draw an arrow T1 → T2 when T1 touches a row first and at least one of them writes it. A **cycle** means the mix is not safe.
+The table shows two transactions mixed together. T1 reads A, then T2 writes A, then T1 writes A. Now draw the arrows. T1 read before T2 wrote, so T1 must come first: T1 → T2. But T2 also wrote before T1 wrote, so T2 must come first: T2 → T1. Both cannot be true, so there is a cycle, shown in red.
+Two operations are in **conflict** when they come from different transactions, touch the same item, and at least one of them writes. Two reads never conflict. The drawing is called a **precedence graph**. If it has no cycle, you can follow the arrows to find a serial order that gives the same result. If it has one, this mix could produce a result that no serial order ever would.
 .clear
 .table s 40,70 70,110,110 Schedule = Time | T1 | T2 // 1 | read~A:blue | _ // 2 | _ | write~A:violet // 3 | write~A:blue | _
 .box a 430,50 120x54 blue T1
@@ -384,6 +478,8 @@ Draw an arrow T1 → T2 when T1 touches a row first and at least one of them wri
 > Four things that go wrong when two people use the same rows
 = Dirty read
 T1 changes the price but has not committed. T2 reads it. Then T1 rolls back. T2 used a value that **never existed**.
+Read the three messages in order. T1 writes 80, but has not committed. T2 reads 80 and starts to work with it. Then T1 rolls back, and the price is 100 again. T2 is left holding 80, a price that officially never existed.
+Imagine that T2 is an order. The customer now pays 80 for something that costs 100, and nobody can explain where the number came from. "Dirty" means exactly this: data that is written but not yet committed. The repair is simple, and nearly every database does it by default: show other transactions only committed values. That level is called **read committed**.
 .box a 30,60 150x64 blue T1 | writes 80
 .box b 460,60 150x64 violet T2 | reads 80
 .box r 245,210 150x64 red @db price | 100 → 80 → 100
@@ -392,6 +488,8 @@ T1 changes the price but has not committed. T2 reads it. Then T1 rolls back. T2 
 .send a>r blue rollback
 = Non-repeatable read
 T2 reads the row and gets 100. T1 updates it and commits. T2 reads the **same row** again and gets 80.
+T2 reads the same row twice inside one transaction. First it gets 100. In between, T1 changes the price to 80 and commits. The second read gives 80. This time there is nothing dirty about the value, because T1 really committed it.
+The problem is that T2 sees the world change in the middle of its work. Think of a report that prints a price on page 1 and uses it for a total on page 2: the two do not match. At the level **repeatable read**, the database makes sure that a row you have read keeps its value until your transaction ends, either by locking it or by showing you the old version.
 .box b 460,60 150x64 violet T2 | 100, then 80
 .box r 245,210 150x64 yellow @db price | 100 → 80
 .send r>b violet 100
@@ -399,6 +497,8 @@ T2 reads the row and gets 100. T1 updates it and commits. T2 reads the **same ro
 .send r>b red 80
 = Phantom read
 T2 counts orders over 500 and gets 3. T1 inserts another one. T2 counts again and gets 4. The **new row** is the phantom.
+T2 asks a question about a group of rows: how many orders are above 500? The answer is 3. Then T1 inserts a new order, and the same question gives 4. No row that T2 had read was changed. A new one appeared.
+That is why locking the rows you have read does not help: you cannot lock a row that does not exist yet. The database must protect the **condition** itself, for example by locking the range between index entries, called a gap or next-key lock. The word to listen for is "again". If the same row changed, it is a non-repeatable read. If the set of rows changed, it is a phantom.
 .box a 30,60 150x64 blue T1 | inserts a row
 .box b 460,60 150x64 violet T2 | 3, then 4
 .box r 245,210 150x64 yellow @db orders | 3 → 4 rows
@@ -408,17 +508,23 @@ T2 counts orders over 500 and gets 3. T1 inserts another one. T2 counts again an
 ! Non-repeatable: a row **changed**. Phantom: a row **appeared**.
 = Four levels
 Each level stops one more problem and allows less parallel work.
+Each row of the table is one level, and each column is one of the problems you just saw. Red means it can happen, and green means it cannot. Go down the table and the green area grows by one problem at each level.
+So why not always use the last one? Because stricter means more waiting, or more transactions that must be repeated. **Read committed** is a good default for most work. **Repeatable read** suits reports. **Serializable** is for cases where a mistake costs money, such as selling the last seat. The table is the SQL standard. Real products differ a little. For example, PostgreSQL's repeatable read also prevents phantoms.
 .clear
 .table t 80,80 150,90,130,110 Level | Dirty | Non-repeatable | Phantom // Read~uncommitted | yes:red | yes:red | yes:red // Read~committed | no:green | yes:red | yes:red // Repeatable~read | no:green | no:green | yes:red // Serializable | no:green | no:green | no:green
 .txt n 320,250 gray PostgreSQL default: read committed. MySQL InnoDB: repeatable read.
 = Two-phase locking
 First only **take** locks, then only **release** them. After the first release, no new lock may be taken. This gives serializable results.
+Read the card from the first column to the last. The number of locks goes up: 1, 2, 3. That is the growing phase. Then it goes down: 2, 1, 0. That is the shrinking phase. It never goes up again after it has started to go down.
+Why does that help? If T1 released A early and later took B, another transaction could slip in between and see A already changed but B not yet. With two phases there is one moment when T1 holds everything, and it behaves as if it all happened at that moment. In practice, databases keep the write locks until COMMIT, called **strict** 2PL, so that nobody can read values that may still be rolled back. Reads take **shared** locks, and writes take **exclusive** ones.
 .clear
 .table t 80,90 80,80,80,80,80,80 Locks~held~over~time = lock~A | lock~B | lock~C | free~A | free~B | free~C // 1:green | 2:green | 3:green | 2:yellow | 1:yellow | 0:yellow
 .txt a 200,180 green growing phase
 .txt b 440,180 yellow shrinking phase
 = Locks can deadlock
 T1 holds A and wants B. T2 holds B and wants A. The database finds the cycle and rolls one back. Your app should **retry**.
+Follow the arrows and you go round in a circle. Row A is held by T1. T1 wants row B. Row B is held by T2. T2 wants row A. Each waits for the other, and no amount of waiting will help. That is a **deadlock**.
+The database looks for such circles regularly. It picks a victim, usually the one that has done less work, rolls it back, and lets the other continue. So your program can receive a deadlock error although its code is correct. The right answer is to try the whole transaction again. You can make deadlocks rare by always locking rows in the **same order**, for example by the smaller id first, and by keeping transactions short.
 .clear
 .box t1 40,60 140x60 green T1 | continues
 .box t2 460,220 140x60 red T2 | rolled back
@@ -430,6 +536,8 @@ T1 holds A and wants B. T2 holds B and wants A. The database finds the cycle and
 .link z t2>a red wants
 = MVCC: keep old versions
 A writer creates a **new version** of the row. Readers continue with the old one, so readers and writers do not block each other.
+The card holds two versions of one row. The reader started before the change, so its arrow leads to v1 with the value 100. The writer does not touch v1. It adds v2 with the value 80. Both work at the same time, and nobody waits.
+Each transaction sees a **snapshot**, the state of the data at the moment it started. That is how a long report can run on a busy table without stopping the shop. Two writers of the same row still have to wait for each other. The cost is space: old versions pile up and must be cleaned when no reader needs them. A transaction left open for hours prevents that cleaning, which is a common cause of slow databases.
 .clear
 .col v 240,100 160x50 Versions~of~one~row = v1:~100:blue v2:~80:green
 .box r 40,95 130x60 blue Reader | started before
@@ -442,6 +550,8 @@ A writer creates a **new version** of the row. Readers continue with the old one
 > What the database does after the power comes back
 = Write the log first
 Each change goes to the log on disk before the table. This is **write-ahead logging**.
+The first message takes the change to the yellow log. Only later does the second one go to the green table. The log is a list of short notes, such as "T1 changed A from 100 to 50", and each note contains both the old and the new value.
+Why write twice? If the database changed the table directly and the power failed in the middle, nobody would know how much was finished. With the log, the intention is safe on disk before anything else is touched. It is also fast, because adding to the end of one file is quick, while updating tables means jumping around the disk. The rule is easy to remember: **no change to a table before its note is in the log**.
 .box d 30,130 140x60 blue Change
 .box l 250,130 140x60 yellow @file Log | 1st
 .box t 470,130 140x60 green @db Table | 2nd
@@ -449,21 +559,29 @@ Each change goes to the log on disk before the table. This is **write-ahead logg
 .send l>t green later
 = Crash
 At the crash, T1 had committed. T2 had not. The tables on disk may hold parts of both.
+Read the log from the top. T1 changed A from 100 to 50. T2 changed B from 20 to 70. Then T1 committed. Then came the crash. T2 has no COMMIT line, and that is the important detail.
+What is in the tables at this moment? You cannot know. The database writes changed pages to disk whenever it suits it. Perhaps T1's change was still only in memory, and is lost. Perhaps T2's change was already written, although it never committed. Both are possible at the same time. So after a restart, the tables cannot be trusted. Only the log tells the true story.
 .clear
 .table g 180,50 90,190 Log = Tx | Entry // T1:green | A:~100~→~50 // T2:red | B:~20~→~70 // T1:green | COMMIT:green // crash:red | _
 = Redo and undo
 Read the log. T1 has a COMMIT, so do its work again: **redo**. T2 has none, so reverse it: **undo**.
+The green block is T1. It has a COMMIT, so the user was told "done", and the database has to keep that promise. It takes the **new** value from the log and sets A to 50. If A was already 50, writing it again does no harm.
+The red block is T2. It never committed, so nobody was promised anything. The database takes the **old** value and sets B back to 20. That is the reason why each log entry has both values: one for redo and one for undo. A well-known method, called ARIES, first redoes everything up to the crash and then undoes the transactions that did not finish. After that the database opens for users.
 .box r 100,230 190x60 green REDO T1 | A = 50
 .box u 350,230 190x60 red UNDO T2 | B = 20
 ! Committed → redo. Not committed → undo. That is the whole idea.
 = Checkpoint
 A log can be huge. At a **checkpoint** everything so far is saved to the tables, so recovery starts from there.
+The row of blocks is the log, from old to new. The gray blocks before the yellow CHECK are not needed for a restart any more, because all their changes are already safe in the tables. After the crash, the database starts at the checkpoint and reads only T1 and T2.
+Without checkpoints, a database that had been running for a month would have to go through a month of notes before it could open again. A checkpoint made every few minutes keeps the restart short. Making one costs some disk work, so it is a balance: more often means faster recovery and a little less speed in normal operation. The old part of the log can be deleted or moved to an archive.
 .clear
 .cells l 60,120 74x50 Log = old:dim old:dim old:dim CHECK:yellow T1:green T2:red crash:red
 .txt t 171,210 gray not needed any more
 .txt u 470,210 yellow recovery reads only this part
 = Replica is not a backup
 Someone runs `DELETE` without `WHERE`. The replica copies the mistake at once. Only a **backup** can take you back in time.
+The red message is a DELETE without a WHERE, and all rows are gone. The primary sends every change to the replica, and it sends this one too. Within a second, both red blocks are empty. The replica did its job perfectly.
+A replica protects you when a **machine** breaks. A backup protects you when a **person** or a bug destroys the data. The green block is last night's copy, and the message shows it being restored. If you also keep the log since that night, you can replay it up to one second before the mistake, called **point-in-time recovery**. And test the restore from time to time. A backup that nobody has ever restored is only a hope.
 .clear
 .box a 40,60 150x64 red @db Primary | rows deleted
 .box b 440,60 150x64 red @db Replica | rows deleted
@@ -475,27 +593,39 @@ Someone runs `DELETE` without `WHERE`. The replica copies the mistake at once. O
 > In which order does a query really run?
 = The query
 Find departments with at least two people who earn more than 40. You write `SELECT` first, but it runs almost last.
+The staff table is on one side and the query on the other, one line for each part. In words: take the staff, ignore anyone who earns 40 or less, put the others together by department, keep departments with at least two people, and show the department and the count, sorted.
+SQL describes the result you want, not the steps to get it. But there is a logical order in which the parts are applied, and it is not the order in which you write them. If you know that order, many confusing error messages make sense. The next steps go through the query one part at a time. The yellow line shows which part is running.
 .table s 40,50 90,80,70 staff = name | dept | pay // Asha | IT | 90 // Ben | IT | 60 // Cara | HR | 50 // Dev | HR | 30 // Esha | Ops | 70
 .col q 350,50 250x36 Query = SELECT~dept,~COUNT(*)~n FROM~staff WHERE~pay~>~40 GROUP~BY~dept HAVING~COUNT(*)~>=~2 ORDER~BY~n
 = FROM, then WHERE
 Take the table, then keep only rows with pay above 40. Dev is removed.
+Two lines are yellow. `FROM staff` loads the table, and `WHERE pay > 40` tests every row. Asha, Ben, Cara and Esha pass and are green. Dev earns 30, so that row is red and plays no further part.
+WHERE looks at **one row at a time**. It has no idea about groups, because they do not exist yet, so you cannot write `WHERE COUNT(*) >= 2`. Filtering this early is also good for speed: every row removed now is a row that does not have to be grouped or sorted. If the table has an index on pay, the database may not even have to read Dev's row.
 .table s 40,50 90,80,70 staff = name | dept | pay // Asha:green | IT:green | 90:green // Ben:green | IT:green | 60:green // Cara:green | HR:green | 50:green // Dev:red | HR:red | 30:red // Esha:green | Ops:green | 70:green
 .col q 350,50 250x36 Query = SELECT~dept,~COUNT(*)~n FROM~staff:yellow WHERE~pay~>~40:yellow GROUP~BY~dept HAVING~COUNT(*)~>=~2 ORDER~BY~n
 = GROUP BY
 Rows with the same dept become one group.
+Four rows have become three. Asha and Ben are both in IT, so they were folded into one line with the count 2. HR has only Cara, because Dev was removed earlier. Ops has only Esha.
+After this point the single rows are gone. You can only ask for things that have **one value for each group**: the column you grouped by, or a summary such as `COUNT`, `SUM`, `AVG`, `MIN` or `MAX`. That is why `SELECT name` causes an error here. IT has two names, and the database does not know which one to show. Also remember that `COUNT(*)` counts rows, while `COUNT(bonus)` counts only the rows where bonus is not NULL.
 .table s 40,50 90,80,70 groups = dept | rows | count // IT:blue | 2 | 2 // HR:violet | 1 | 1 // Ops:teal | 1 | 1
 .col q 350,50 250x36 Query = SELECT~dept,~COUNT(*)~n FROM~staff WHERE~pay~>~40 GROUP~BY~dept:yellow HAVING~COUNT(*)~>=~2 ORDER~BY~n
 = HAVING
 `HAVING` filters **groups**. Only IT has two or more.
+HAVING is yellow, and it tests the groups. IT has 2 people and stays green. HR and Ops have only 1 and are removed. The difference from WHERE is the time at which it runs: WHERE before grouping, HAVING after it.
+Which one should you use? If the condition is about a single row, such as pay, put it in WHERE. If it needs a count or a sum, it must go in HAVING. A question often asked is whether "departments with an average pay above 50" belongs in WHERE. It does not, because the average exists only once the group exists. One query can use both, as this one does.
 .table s 40,50 90,80,70 groups = dept | rows | count // IT:green | 2:green | 2:green // HR:red | 1:red | 1:red // Ops:red | 1:red | 1:red
 .col q 350,50 250x36 Query = SELECT~dept,~COUNT(*)~n FROM~staff WHERE~pay~>~40 GROUP~BY~dept HAVING~COUNT(*)~>=~2:yellow ORDER~BY~n
 = SELECT, then ORDER BY
 Now the columns are chosen and `n` gets its name. That is why `WHERE` cannot use the alias `n`, but `ORDER BY` can.
+Only one row is left: IT with 2. Now `SELECT` runs and picks the two columns, and `COUNT(*)` receives its short name `n`. Then `ORDER BY n` sorts the result. If there were a `LIMIT`, it would be the very last step.
+This explains a classic error. `WHERE n >= 2` fails with "column n does not exist", because WHERE ran four steps earlier, when nobody had heard of `n`. ORDER BY runs after SELECT, so it knows the name. `DISTINCT` works between SELECT and ORDER BY. Some databases, such as MySQL, also allow the alias in GROUP BY and HAVING, but do not count on it.
 .table s 40,50 90,80 result = dept | n // IT:green | 2:green
 .col q 350,50 250x36 Query = SELECT~dept,~COUNT(*)~n:yellow FROM~staff WHERE~pay~>~40 GROUP~BY~dept HAVING~COUNT(*)~>=~2 ORDER~BY~n:yellow
 ! **FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT**
 = INNER JOIN
 Only rows with a match on both sides stay. Cara has no department, and Ops has no people, so both disappear.
+The join compares the `dept` column of staff with the `id` of dept. The green lines show two matches: Asha with IT, and Ben with HR. These two rows form the result. The red rows have no partner. Cara's dept is NULL, and nobody points to Ops.
+Take care with NULL. It means "unknown", and an unknown value is not equal to anything, not even to another NULL. So Cara can never match. An inner join drops such rows without telling you, and that is how people disappear from reports. If the number of rows after a join surprises you, check for NULLs. If you get too **many** rows, the join column is probably not unique on one side.
 .clear
 .table a 30,60 80,70 staff = name | dept // Asha:green | 1:green // Ben:green | 2:green // Cara:red | NULL:red
 .table b 240,60 50,70 dept = id | name // 1:green | IT:green // 2:green | HR:green // 3:red | Ops:red
@@ -504,6 +634,8 @@ Only rows with a match on both sides stay. Cara has no department, and Ops has n
 .table r 430,60 90,80 INNER~JOIN = name | dept // Asha | IT // Ben | HR
 = LEFT JOIN
 **All** left rows stay. Cara is kept, with NULL for the department. Add `WHERE dept.id IS NULL` to find people without one.
+The result now has three rows. Asha and Ben are the same as before. Cara is yellow: she has no department, but a LEFT JOIN keeps every row of the first table, and it fills the missing part with NULL. Ops is still missing, because it is on the right side.
+Two traps are worth knowing. If you add `WHERE dept.name = 'IT'`, Cara disappears again, because NULL is not equal to 'IT'. To filter the right table without losing left rows, put the condition in the `ON` part. The second use is finding what is **missing**: a LEFT JOIN followed by `WHERE dept.id IS NULL` returns only people without a department. "Customers who never ordered" is the same question.
 .table a 30,60 80,70 staff = name | dept // Asha:green | 1:green // Ben:green | 2:green // Cara:yellow | NULL:yellow
 .table r 430,60 90,80 LEFT~JOIN = name | dept // Asha | IT // Ben | HR // Cara:yellow | NULL:yellow
 ! RIGHT keeps all right rows. FULL keeps both sides. CROSS gives every combination.
@@ -512,23 +644,33 @@ Only rows with a match on both sides stay. Cara has no department, and Ops has n
 > Add a calculation to each row without losing the rows
 = GROUP BY folds rows
 `GROUP BY dept` gives one row for each department. The names are gone.
+Five people go in, and two rows come out. IT has the maximum 90, and HR has 70. That is exactly right if the question is "what is the highest pay in each department?"
+But suppose the question is "show each person, and beside it the highest pay in their department". GROUP BY has already thrown the names away. You could calculate the maximum in a subquery and join it back to the staff table, which works but is long and reads the table twice. This need to see the single row **and** a summary at the same time is what window functions were made for.
 .table a 40,70 80,60,60 staff = name | dept | pay // Asha:blue | IT:blue | 90:blue // Ben:blue | IT:blue | 90:blue // Cara:blue | IT:blue | 80:blue // Dev:violet | HR:violet | 70:violet // Esha:violet | HR:violet | 50:violet
 .table b 420,96 80,90 GROUP~BY = dept | max // IT:blue | 90 // HR:violet | 70
 .link l a>b gray fold
 = A window keeps them
 `MAX(pay) OVER (PARTITION BY dept)` looks at the whole department, but every row **stays** and gets the answer beside it.
+All five rows are still there. The new green column `dept_max` shows 90 for everyone in IT and 70 for everyone in HR. Cara earns 80, and beside it stands the 90 she can be compared with. Now `dept_max - pay` tells you how far each person is from the top.
+Read the expression in two parts. `MAX(pay)` is the calculation. `OVER (PARTITION BY dept)` is the **window**: the group of rows that this row is allowed to look at. If you leave the brackets empty, `OVER ()`, the window is the whole table. All the summaries you know, such as SUM, AVG and COUNT, can be used in this way.
 .clear
 .table a 130,70 90,80,80,130 MAX(pay)~OVER~(PARTITION~BY~dept) = name | dept | pay | dept_max // Asha:blue | IT:blue | 90 | 90:green // Ben:blue | IT:blue | 90 | 90:green // Cara:blue | IT:blue | 80 | 90:green // Dev:violet | HR:violet | 70 | 70:green // Esha:violet | HR:violet | 50 | 70:green
 ! `PARTITION BY` is like `GROUP BY` without folding the rows.
 = Three ways to number rows
 With `ORDER BY pay DESC`, Asha and Ben tie. **ROW_NUMBER** ignores ties, **RANK** skips a number after a tie, **DENSE_RANK** does not.
+Asha and Ben both earn 90, and Cara earns 80. ROW_NUMBER gives 1, 2, 3 and does not care about the tie. Which of the two gets 1 is not defined, unless you add a second column to the ORDER BY. RANK gives 1, 1, 3, like medals in sport: two gold medals and then no silver. DENSE_RANK gives 1, 1, 2, without a gap.
+Choose by the question. "Remove duplicates and keep one" needs ROW_NUMBER, because you want exactly one row. "The second highest **salary**" needs DENSE_RANK, because it counts different values. A quick way to remember it: dense means packed closely together, so there are no holes.
 .table a 85,70 90,80,110,80,110 IT~only,~ORDER~BY~pay~DESC = name | pay | ROW_NUMBER | RANK | DENSE_RANK // Asha | 90 | 1 | 1:yellow | 1:green // Ben | 90 | 2 | 1:yellow | 1:green // Cara | 80 | 3 | 3:yellow | 2:green
 = Top one in each department
 Rank inside each department, then keep rank 1. You need an outer query, because `WHERE` runs **before** window functions.
+Two new things are combined here: PARTITION BY starts the counting again for each department, and ORDER BY decides who comes first. The green rows have rank 1. IT has two winners, because Asha and Ben tie, and HR has Dev. The dark rows are removed.
+You cannot write `WHERE DENSE_RANK() ... = 1` directly. WHERE runs early, and window functions are calculated later, together with SELECT. So you put the query with the rank inside another one, as a subquery or with `WITH ranked AS (...)`, and filter outside. For "the top three", change the condition to `rnk <= 3`. This pattern, the top N in each group, is one of the most common SQL interview questions.
 .table a 130,70 90,80,80,130 DENSE_RANK()~OVER~(PARTITION~BY~dept~ORDER~BY~pay~DESC) = name | dept | pay | rnk // Asha:green | IT:green | 90:green | 1:green // Ben:green | IT:green | 90:green | 1:green // Cara:dim | IT:dim | 80:dim | 2:dim // Dev:green | HR:green | 70:green | 1:green // Esha:dim | HR:dim | 50:dim | 2:dim
 .txt t 320,260 green outer query: WHERE rnk = 1
 = Running total and LAG
 `SUM(...) OVER (ORDER BY day)` adds up as it goes. `LAG` reads the row before, so you can compare with yesterday.
+Follow the green column: 10, then 10 + 25 = 35, then 35 + 15 = 50. As soon as a window has an ORDER BY, SUM adds only the rows **up to the current one**, and that makes a running total. Now look at the yellow column. LAG brings the value of the previous row, so Tuesday shows Monday's 10. Monday has nothing before it, so it shows NULL.
+With that, `sales - LAG(sales) OVER (ORDER BY day)` is the change since yesterday. LEAD looks at the next row instead. One detail: if two rows have the same day, the default frame adds both at once. Write `ROWS UNBOUNDED PRECEDING` if you want to go strictly row by row.
 .del t
 .table a 130,70 80,80,110,110 Sales = day | sales | running | LAG(sales) // Mon | 10 | 10:green | NULL:yellow // Tue | 25 | 35:green | 10:yellow // Wed | 15 | 50:green | 25:yellow
 ! "Top N per group" and "compare with the previous row" are window questions. Spot those words.
@@ -537,18 +679,28 @@ Rank inside each department, then keep rank 1. You need an outer query, because 
 > Second highest salary, seen three ways
 = The question
 Find the second highest pay. Notice that two people share the top.
+Four people are in the table. Asha and Ben both earn 90, Cara earns 80, and Dev earns 70. The expected answer is 80, because 90 is the highest salary and 80 is the next **different** one.
+The tie at the top was put there on purpose. Without it, almost any query gives the right answer, and the interviewer learns nothing. So before writing, say what you noticed: "Two people share the highest salary. Should they count as one?" In most cases the answer is yes. The next steps show one query that falls into the trap and three that do not.
 .table s 180,60 120,120 staff = name | pay // Asha | 90 // Ben | 90 // Cara | 80 // Dev | 70
 = The trap
 `ORDER BY pay DESC LIMIT 1 OFFSET 1` returns 90 again, because it skips a **row**, not a **value**.
+The query sorts the rows from high to low, skips one, and takes the next. It skips Asha, who is dark, and lands on Ben, who is red. Ben also earns 90, so the answer is wrong.
+OFFSET counts rows, and it does not look at what is in them. You can repair this query with a single word: `SELECT DISTINCT pay ... ORDER BY pay DESC LIMIT 1 OFFSET 1`. DISTINCT removes the double 90 first, so the list is 90, 80, 70, and skipping one gives 80. It is the shortest correct answer. But if there is no second salary, it returns no row at all, not NULL, and some questions ask for NULL.
 .table s 180,60 120,120 LIMIT~1~OFFSET~1 = name | pay // Asha:dim | 90:dim // Ben:red | 90:red // Cara | 80 // Dev | 70
 = Way 1: MAX below MAX
 The inner query finds 90. The outer one finds the largest pay **below** 90. Good for "second", not for "N-th".
+The work happens in two steps. `SELECT MAX(pay) FROM staff` finds 90. The outer query then ignores everyone who does not earn less than 90, so Asha and Ben are dark. Among the others, the largest is 80, and Cara is green.
+In full: `SELECT MAX(pay) FROM staff WHERE pay < (SELECT MAX(pay) FROM staff)`. Ties do no harm, because all rows with 90 disappear together. It also has a nice property: if everybody earns the same, MAX of nothing is NULL, which is often exactly what is wanted. The weak point is "the fifth highest". You would need five queries inside each other, so use the next way.
 .table s 180,60 120,120 MAX(pay)~WHERE~pay~<~90 = name | pay // Asha:dim | 90:dim // Ben:dim | 90:dim // Cara:green | 80:green // Dev | 70
 = Way 2: DENSE_RANK
 Ties share a number and nothing is skipped. Filter on `rnk = 2`. Change 2 to N for any position.
+The new column shows 1, 1, 2, 3. Asha and Ben share number 1, and Cara gets 2 without a gap. The outer query keeps the rows where `rnk = 2`, and that is the green one.
+In full: `SELECT name, pay FROM (SELECT name, pay, DENSE_RANK() OVER (ORDER BY pay DESC) AS rnk FROM staff) t WHERE rnk = 2`. It can return the name as well, and all people who share that salary, not only the number. Had you used RANK, the ranks would be 1, 1, 3, 4, and the search for 2 would find nothing. Interviewers like that follow-up. This is the answer to give when window functions are allowed.
 .table s 150,60 120,100,120 DENSE_RANK() = name | pay | rnk // Asha:dim | 90:dim | 1:dim // Ben:dim | 90:dim | 1:dim // Cara:green | 80:green | 2:green // Dev | 70 | 3
 = Way 3: count who earns more
 For each row, count the **different** higher salaries. The second highest has exactly 1. It works without window functions.
+The last column answers one question for each person: how many **different** salaries are higher than mine? For Asha and Ben the answer is 0. For Cara it is 1, because the two 90s count as one value. For Dev it is 2. The second highest is the row with exactly 1.
+In full: `SELECT name, pay FROM staff s WHERE 1 = (SELECT COUNT(DISTINCT pay) FROM staff x WHERE x.pay > s.pay)`. The inner query uses `s.pay` from the outer one, so it runs again for each row. This is a **correlated subquery**. It is slow on a large table, but it works in old databases. For the N-th highest, compare with N - 1.
 .table s 130,60 110,90,180 Different~salaries~above = name | pay | how~many~are~higher // Asha:dim | 90:dim | 0:dim // Ben:dim | 90:dim | 0:dim // Cara:green | 80:green | 1:green // Dev | 70 | 2
 ! Ask first: "Do ties count once? What should I return if there is no second salary?"
 
@@ -556,6 +708,8 @@ For each row, count the **different** higher salaries. The second highest has ex
 > Code that lives inside the database
 = Without a procedure
 The app sends three statements for one order. Each one crosses the network.
+Three blue messages travel from the app to the database, one after the other: insert the order, reduce the stock, insert the payment. The counter above says 3 round trips. Each statement must travel there, and the app waits for the answer before it sends the next one.
+If a round trip takes 2 milliseconds, this costs 6. That is nothing for one order, but it adds up when the server is far away or when a job sends thousands of statements. The rows also stay locked while the messages are on the way, so other customers wait longer. And if a mobile app and a website both place orders, each of them must contain the same three steps.
 @ Round trips: 3
 .box a 40,130 140x64 blue @server App
 .box d 460,130 140x64 violet @db Database
@@ -564,18 +718,24 @@ The app sends three statements for one order. Each one crosses the network.
 .send a>d blue INSERT
 = Stored procedure
 The steps are saved in the database under one name. The app sends one `CALL`. A procedure can change data and control transactions.
+The green block `place_order()` now lives next to the database and holds the three statements. The app sends one message, CALL, and the database runs all steps by itself. The counter shows 1 round trip.
+The steps are now in one place, so the website and the mobile app use the same logic. You can also give an app the right to call the procedure without giving it any right on the tables, which is safer. The disadvantages are worth mentioning too: this code is harder to test and to keep in version control, it uses the CPU of the database, which is the hardest part to scale, and it ties you to one product. Many teams therefore keep the business rules in the application.
 @ Round trips: 1
 .box p 440,230 180x60 green place_order() | 3 statements
 .send a>d green CALL
 .send d>p green run
 = Function
 A **function** returns a value and can be used inside a query. Use it to calculate, and a procedure to do work.
+The card compares the two, row by row. A function must return a value, and a procedure may return several or none. A function can stand inside a SELECT, as the blue block shows: `tax(price)` is calculated for each item. A procedure is started on its own, with CALL.
+The reason for the rule in the last row is practical. A query can call a function thousands of times, in an order you do not control, so it should only calculate and not change any data. Keep in mind that a function inside a query can make it slow. And if you write `WHERE tax(price) > 10`, a normal index on price cannot help, because the database has to calculate the tax of every row first.
 .clear
 @
 .table t 60,80 110,110 function | procedure // returns:green | may~return // in~SELECT:green | CALL // calculate | change~data
 .box q 340,100 270x54 blue SELECT tax(price) FROM items
 = Trigger
 A trigger runs **by itself** when a row is inserted, updated or deleted. Here every price change writes to a history table.
+You send only the first message: change the price from 100 to 80. The items table is yellow, because its trigger fires. The second message, "log it", is sent by the database itself. The table `price_log` now has a row with the old price, the new price and the time.
+No app can forget this or go around it, not even an administrator who types the UPDATE by hand. That is why triggers suit audit logs. Inside the trigger, `OLD` and `NEW` hold the row before and after the change. The danger is that nobody sees it. A programmer reads one simple UPDATE and wonders why three other tables changed. It also runs inside the same transaction, so a slow trigger makes every update slow.
 .clear
 .box u 20,130 140x60 blue UPDATE price
 .box i 250,130 140x60 yellow items | trigger fires
@@ -585,6 +745,8 @@ A trigger runs **by itself** when a row is inserted, updated or deleted. Here ev
 ! Triggers are good for audit logs. They are hidden, so too many make bugs hard to find. Say both.
 = Cursor
 A cursor walks through a result **row by row**. It is slow. One set-based `UPDATE` usually does the same work at once.
+In the first card only one row is yellow: the cursor stands on row 1, does something, and then moves to row 2. In the second card all rows are green at the same time, because one UPDATE handled them all.
+Imagine raising the salary of 100,000 people by ten per cent. With a cursor that means 100,000 small steps, each with its own overhead. With `UPDATE staff SET pay = pay * 1.1` the database plans the work once and does it in one go, often a hundred times faster. Programmers who are used to loops reach for cursors by habit. Use one only when each row really needs its own treatment, for example calling a procedure for each. Otherwise think in sets.
 .clear
 .col r 60,60 130x44 Cursor:~one~by~one = row~1:yellow row~2 row~3 row~4 row~5
 .col s 440,60 130x44 One~UPDATE:~all = row~1:green row~2:green row~3:green row~4:green row~5:green
@@ -593,10 +755,14 @@ A cursor walks through a result **row by row**. It is slow. One set-based `UPDAT
 > Find one row among a million
 = Full table scan
 Without an index, the database reads every row until the end. For a million rows that is a lot of disk reads.
+You look for the row with 70. The keys are in no order: 40, 12, 88, 25 and so on. The database starts at the first and compares each one. The green block is the match, but it cannot stop there, because there might be another 70 further on. So it reads all of them.
+The time grows with the table. For a thousand rows you do not notice it. For a million rows, the database has to load a large part of the table from the disk, for a single row. And if fifty users do this together, the disk is busy all the time. This is called a full table scan, and `EXPLAIN` shows it as "Seq Scan" in PostgreSQL or `type: ALL` in MySQL.
 @ Rows checked: 1,000,000
 .cells t 60,120 52x50 Looking~for~70 = 40:red 12:red 88:red 25:red 70:green 9:red 61:red 33:red 95:red 18:red
 = Build an index
 An index keeps the keys **sorted**, each with a pointer to its row. A **B+ tree** arranges them in levels.
+The upper two blue blocks are the root, with the keys 40 and 70. Below it are three **leaves** with the keys in order: 10 to 30, 40 to 60, and 70 to 90. The arrows from the root say where to continue: below 40, from 40 up to 70, or from 70 on.
+A real node holds not two keys but several hundred, because it fills one disk page. That is why the tree stays so flat: with 3 or 4 levels it can cover millions of rows. All the pointers to the rows are in the leaves, and the leaves are linked to each other from left to right. You create it with one line: `CREATE INDEX idx_pay ON staff(pay);`
 .clear
 @ Rows: 1,000,000; Levels: 3 to 4
 .cells r 270,30 50x40 Root = 40:blue 70:blue
@@ -611,6 +777,8 @@ An index keeps the keys **sorted**, each with a pointer to its row. A **B+ tree*
 .txt t 320,215 green leaves are sorted and linked
 = Find 70
 Start at the root. 70 is in the third part, so go right. Two steps instead of a million.
+The search starts at the root. 70 is not smaller than 70, so the yellow arrow leads to the third leaf. There, the first key is 70, and the green arrow goes to the full row. Two nodes were read instead of a million rows.
+In a real table it is 3 or 4 nodes, and the upper ones are nearly always in memory, so often only one or two disk reads are needed. Look at how it grows: a table with a hundred times more rows needs only about one more level. In terms of complexity, the search takes O(log n) and not O(n). The last arrow, from the leaf to the row, is an extra step. It can be saved if the index already holds all the columns you asked for, which is called a **covering index**.
 @ Nodes read: 2
 .cells r 270,30 50x40 Root = 40:blue 70:yellow
 .cells c 430,130 50x40 70:green 80:gray 90:gray
@@ -620,6 +788,8 @@ Start at the root. 70 is in the third part, so go right. Two steps instead of a 
 .del t
 = Find a range
 `BETWEEN 30 AND 70`: find 30 once, then walk along the leaves. This is why databases prefer B+ trees to hash indexes.
+The database goes down the tree once, to find 30. After that it does not go back to the root. The two green messages, "next", move from leaf to leaf, and it collects 30, 40, 50, 60 and 70 on the way. At 80 it stops. Everything it read was needed.
+This works because the leaves are sorted and linked. The same property helps with `ORDER BY`: the rows come out in order, so no sorting is necessary. A hash index calculates a position from the key. That is great for one exact value, but 30 and 31 land in completely different places, so it cannot answer "between". That is why B+ trees are the standard index in almost every database.
 @ Nodes read: 4
 .del w
 .cells r 270,30 50x40 Root = 40:blue 70:blue
@@ -633,6 +803,8 @@ Start at the root. 70 is in the third part, so go right. Two steps instead of a 
 ! B+ tree: `=`, ranges and sorting. Hash: only `=`.
 = Clustered or secondary
 In a **clustered** index the leaves are the table itself, so there is only one. A **secondary** index has only pointers, so it needs one more jump.
+In the green block, the leaf holds the complete row. Once you find the key, you are done. In the yellow block, the leaf holds the key and a pointer, and the arrow shows the extra jump to the table to fetch the rest.
+Rows can be stored in only one order on the disk, so there can be only one clustered index. In MySQL's InnoDB it is the primary key, and each secondary index stores that key as its pointer. That is why a long primary key makes all the other indexes larger. PostgreSQL works differently: the table is stored separately, and all indexes are secondary. If a query needs thousands of rows through a secondary index, the many jumps can cost more than reading the whole table, and the database will rightly ignore the index.
 .clear
 @
 .box a 60,50 200x60 green Clustered | leaf = the full row
@@ -641,6 +813,8 @@ In a **clustered** index the leaves are the table itself, so there is only one. 
 .link x b>t yellow one more jump
 = Leftmost prefix
 An index on `(city, age)` is sorted by city first, then age. It helps `city = 'Pune'`. It cannot help `age = 21` alone, because the 21s are scattered.
+Look at the order of the card: all Delhi rows first, then all Pune rows. Within each city the ages are sorted. It is like a phone book, sorted by surname and then by first name. Finding everyone in Pune is easy, because they stand together. Finding Pune with age 21 is easy too.
+Now look for age 21 in every city. The red cells are far apart, once under Delhi and once under Pune, so the whole index would have to be read. An index on (a, b, c) helps with conditions on a, on a and b, or on all three, but not on b alone. For the same reason `LIKE 'Pu%'` can use an index, and `LIKE '%ne'` cannot. Put the columns you compare with `=` first, and the range column last.
 .clear
 .table t 60,60 100,80 Index~on~(city,~age) = city | age // Delhi:green | 19 // Delhi:green | 21:red // Pune:blue | 18 // Pune:blue | 21:red // Pune:blue | 25
 .box a 330,60 250x46 green city = 'Pune' | uses the index
@@ -648,6 +822,8 @@ An index on `(city, age)` is sorted by city first, then age. It helps `city = 'P
 .box c 330,200 250x46 red age = 21 | full scan
 = Why not index everything?
 Each `INSERT` must also update every index. Reads get faster, writes get slower, and indexes take space.
+One INSERT sends four messages at the same time: one to the table and one to each of the three indexes. Each index has to stay sorted, so the new key must be put in the right place, and sometimes a full page has to be split in two.
+So ten indexes mean eleven writes for each new row. They also use disk space and memory that could be holding data. Some indexes hardly ever help: a column with only two values, such as active or not, still leaves half of the table to read. Look for indexes that nobody uses and remove them. And for a very small table, reading everything is faster anyway.
 .clear
 .box i 40,130 130x60 blue INSERT
 .box t 260,30 160x54 violet @db Table
@@ -664,9 +840,13 @@ Each `INSERT` must also update every index. Reads get faster, writes get slower,
 > The database is full. What now?
 = Bigger machine
 **Vertical scaling**: more CPU and RAM. No code changes, but there is a limit and one point of failure.
+There is one big block, the same database on a larger machine: more memory, more processors and faster disks. Your code does not change at all. You move the data over, usually with a short break, and everything is faster.
+Do not laugh at this answer. One modern server can handle far more than most companies will ever need, and it saves you all the problems in the rest of this lesson. But it has two limits. The price rises faster than the power, and at some point there is no larger machine to buy. And it is still **one** machine. If it stops, everything stops. The opposite, using several machines, is called **horizontal** scaling.
 .box b 200,100 240x130 green @db 512 GB
 = Read replicas
 Most apps read much more than they write. Send writes to the primary and reads to copies. Copies can be a moment behind (**replication lag**).
+The red Writes go only to the yellow Primary. From there, two yellow messages copy each change to the two green replicas. The blue Reads go to the replicas, one to each, so the primary has time for writing. If reading grows, add a third replica.
+Watch out for the delay. You change your profile picture, the page reloads, and it reads from a replica that has not received the change yet, so you see the old picture. The usual answer is to read from the primary for a short time after a user's own write. Copying can be **asynchronous**, which is fast but may lose the last moments in a crash, or **synchronous**, which is safe but slower. Replicas do not help with writes, because each of them has to repeat every write.
 .clear
 .box w 30,60 120x54 red Writes
 .box r 30,220 120x54 blue Reads
@@ -680,6 +860,8 @@ Most apps read much more than they write. Send writes to the primary and reads t
 .with r>a blue SELECT
 = Sharding
 When **writes** or size are the problem, split the rows over several servers. The **shard key** decides where a row lives.
+A request for user 1042 first reaches the yellow block. It calculates 1042 mod 3, and the remainder is 1, so the green message goes to Shard 1. The two gray shards are not touched at all. Each shard holds about a third of the users, so it has a third of the size and a third of the writes.
+The price is high. A question about one user is fast, because one shard knows everything. A question about all users has to go to every shard, and the results have to be put together. Joins across shards are slow or impossible, and a transaction over two shards needs a special protocol. So choose the key by looking at your most common query, and keep data that is used together on the same shard.
 .clear
 .box q 30,130 130x60 blue user 1042
 .box h 220,130 140x60 yellow id mod 3 | 1042 → 1
@@ -690,6 +872,8 @@ When **writes** or size are the problem, split the rows over several servers. Th
 .send h>b green 1042
 = A bad shard key
 Split by date, and all new orders go to the newest shard. It is overloaded and the others sleep. This is a **hot shard**.
+Three messages leave the block "All new orders", and all three go to the red shard, 2026. It is 99 per cent busy, while the shards for 2024 and 2025 have almost nothing to do. You pay for three machines and use one.
+It happens because the key follows the time, and every new order belongs to today. An automatic id split into ranges has the same problem. A good key has many different values, spreads the load evenly, and appears in most queries. The customer id is often a good choice. But look for extremes there too: if one customer is a huge company with half of all orders, its shard is hot again, and it may need a shard of its own.
 .clear
 .box q 40,130 140x60 blue All new orders
 .box a 420,30 180x60 dim @db 2024 | 2% busy
@@ -700,6 +884,8 @@ Split by date, and all new orders go to the newest shard. It is overloaded and t
 .send q>c red order
 = Adding a server
 With `id mod 3`, going to `mod 4` moves about **three quarters** of the rows. **Consistent hashing** moves only about a quarter.
+The two bars show how much data has to move when you go from three servers to four. With `id mod N`, changing N changes the result for most ids. Take 1042: `mod 3` is 1, but `mod 4` is 2. Three quarters of all rows get a new home, and moving them can take days.
+With consistent hashing, servers and keys are placed on a ring, and each key belongs to the next server along the ring. A new server takes over only a piece from its neighbours, about one quarter when it is the fourth. In practice, each server gets many places on the ring, called **virtual nodes**, so that the load stays even. Caches use the same idea. Another way is to begin with many small shards and move whole shards later.
 .clear
 @ Rows moved, mod 4: 75%; Consistent hashing: 25%
 .bar a 100,100 440x26 75 red mod N: 75% of rows move
@@ -710,6 +896,8 @@ With `id mod 3`, going to `mod 4` moves about **three quarters** of the rows. **
 > Keep the wrong people out of your data
 = SQL injection
 The app builds SQL by joining strings. The user types a **piece of SQL** instead of a name, and the condition is always true.
+The attacker types `x' OR '1'='1` into a normal text field. The quote after the x closes the text, and the rest becomes part of the SQL. The second red slab shows the final query: `WHERE name = 'x' OR '1'='1'`. The second condition is always true, so every row matches, and the whole table leaks.
+The database did nothing wrong. It received one piece of text and had no way to know which part came from the programmer and which from a stranger. Reading data is only the beginning. With the right text, an attacker can log in without a password, or change and delete data. This attack is decades old, and it still appears among the most serious web problems every year.
 .box u 20,50 220x60 red @bug Attacker types | x' OR '1'='1
 .box q 300,50 320x60 red SELECT * FROM users | WHERE name = 'x' OR '1'='1'
 .box d 380,210 160x64 red @db All rows leak
@@ -717,14 +905,18 @@ The app builds SQL by joining strings. The user types a **piece of SQL** instead
 .link b q>d red
 = Prepared statement
 The query is sent first with a `?`. The value comes later and is only **data**. It can never become part of the SQL.
+The attacker types the same text, but the query in the green slab has only a `?` in that place. The database receives it first and decides how to run it. The value is sent separately, and it is compared as one piece of text, quotes included. No user is called `x' OR '1'='1`, so 0 rows are found.
+In Java this is `PreparedStatement`, and other languages call it a parameterized query. It has a second advantage: the plan can be used again. Two limits are worth knowing. Table and column names cannot be parameters, so check them against a fixed list. And give the app's own login only the rights it needs, so that a mistake does less damage. Removing quotes by hand is not a safe replacement.
 .box u 20,50 220x60 yellow @bug Attacker types | x' OR '1'='1
 .box q 300,50 320x60 green SELECT * FROM users | WHERE name = ?
 .box d 380,210 160x64 green @db 0 rows found
-.link a u>q yellow as a value
+.link a u>q yellow
 .link b q>d green
 ! Never build SQL by joining strings. Use parameters, every time.
 = Roles
 Give rights to **roles**, then give roles to people. When a person changes job, you change one role, not fifty rights.
+There are three columns: people, roles and rights. Asha has the role Student and can read her own marks. Dr Rao has the role Faculty and can change the marks of a course. The Admin can do everything. No arrow goes directly from a person to a right.
+When Dr Rao retires, you remove one arrow. When a new teacher starts, you add one, and all the necessary rights come with it. In SQL: `CREATE ROLE faculty`, then `GRANT UPDATE ON marks TO faculty`, and `GRANT faculty TO rao`. `REVOKE` takes a right away. Follow the principle of **least privilege**: give each role only what it needs. Then a stolen password opens one door, and not the whole building.
 .clear
 .box a 20,40 120x50 blue @user Asha
 .box b 20,140 120x50 blue @user Dr Rao
@@ -743,6 +935,8 @@ Give rights to **roles**, then give roles to people. When a person changes job, 
 .link y3 r3>p3 gray
 = Storing passwords
 Never store the password. Add a random **salt**, run a slow hash such as bcrypt or Argon2, and store only the result. It cannot be turned back.
+Follow the password through the picture. `hello123` receives a random addition, the salt `k9`. Both together go through bcrypt, and only the last block, a long text that looks like nonsense, is stored. At the next login the app does the same with the typed password and compares the results.
+A hash works in one direction only, so even you cannot read the password. The salt is stored beside the hash and is different for each user. Because of it, two users with the same password have different hashes, and prepared lists of common hashes are useless. And why slow? A tenth of a second does not bother a user, but it stops an attacker from testing billions of passwords per second. That is why fast hashes such as MD5 or SHA-256 alone are the wrong choice.
 .clear
 .box p 20,130 130x60 blue @key hello123
 .box s 185,130 120x60 yellow + salt k9

@@ -1,28 +1,5 @@
 /* Core subject notes and quiz. */
 
-.nt-layout { display: grid; gap: 28px; }
-@media (min-width: 1024px) {
-  .nt-layout { grid-template-columns: 240px minmax(0, 46rem); gap: 48px; align-items: start; }
-}
-
-/* Topic list */
-.nt-toc { position: sticky; top: var(--nav-space); max-height: calc(100dvh - var(--nav-space) - 24px); overflow-y: auto; }
-.nt-toc button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  color: var(--color-text-tertiary);
-  text-align: left;
-  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
-}
-.nt-toc button:hover { background: var(--color-card-2); color: var(--color-text-primary); }
-.nt-toc button[aria-current] { background: var(--color-card-3); color: var(--color-text-primary); }
-.nt-toc svg { flex: none; color: var(--color-green); }
-
 /* Note text */
 .nt-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; color: var(--color-text-secondary); font-size: 15px; line-height: 1.65; }
 .nt-body h3 { margin-top: 14px; color: var(--color-text-primary); font-size: 17px; line-height: 1.4; }
