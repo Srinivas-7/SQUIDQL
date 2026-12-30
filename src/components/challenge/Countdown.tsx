@@ -1,11 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { nextDayStart } from '../../services/challenge';
 
-/** The next local midnight, when the next five problems open. */
-const nextMidnight = () => new Date().setHours(24, 0, 0, 0);
-
-/** Hours, minutes and seconds to midnight. `onEnd` runs when the new day has started. */
+/** Hours, minutes and seconds to the next day of the challenge. `onEnd` runs when the new day has started. */
 export const Countdown: React.FC<{ label: string; onEnd: () => void }> = ({ label, onEnd }) => {
-  const [end, setEnd] = useState(nextMidnight);
+  const [end, setEnd] = useState(() => nextDayStart());
   const [left, setLeft] = useState(() => end - Date.now());
   const done = useRef(onEnd);
   useEffect(() => {
@@ -17,7 +15,7 @@ export const Countdown: React.FC<{ label: string; onEnd: () => void }> = ({ labe
     const timer = window.setInterval(() => {
       const now = Date.now();
       if (now >= end) {
-        setEnd(nextMidnight());
+        setEnd(nextDayStart());
         done.current();
       }
       setLeft(Math.max(0, end - now));

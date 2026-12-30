@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useReducer, useState } from 'react';
 import { ArrowRight, Check, Lock } from 'lucide-react';
 import { CHALLENGE_DAYS, PER_DAY, challengeDay, isSolved, problemsOf, solvedOn, totalSolved, type ChallengeProblem } from '../../services/challenge';
 import type { UserProgress } from '../../types';
@@ -22,6 +22,8 @@ let lastDay: number | null = null;
 export const ChallengeView: React.FC<ChallengeViewProps> = ({ progress, onNavigate, onAccept }) => {
   const today = challengeDay(progress);
   const [picked, setPicked] = useState(lastDay);
+  // The day comes from the clock, so the page must render again when a new day starts.
+  const [, refresh] = useReducer((n: number) => n + 1, 0);
 
   const open = (p: ChallengeProblem, from: number) => {
     lastDay = from === today ? null : from;
@@ -43,7 +45,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({ progress, onNaviga
           </div>
         </Ticket>
         <ol className="ch-rules">
-          <li><b>Day 1 starts when you accept.</b> The next five problems open every day at midnight.</li>
+          <li><b>Day 1 starts when you accept.</b> The next five problems open every day at 5 AM.</li>
           <li><b>A problem counts when you submit it</b> and all its tests pass. Ones you solved before count too.</li>
           <li><b>Missed a day?</b> Its problems stay open, so you can catch up.</li>
         </ol>
@@ -59,14 +61,13 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({ progress, onNaviga
   const status = total === TOTAL
     ? `You finished all ${TOTAL} problems.`
     : solvedToday === PER_DAY
-      ? today === CHALLENGE_DAYS ? 'Today is done. Finish the days you missed.' : 'All five done. Come back for the next five.'
+      ? today === CHALLENGE_DAYS ? 'Today is done. Finish the days you missed.' : 'All five done. The next five open at 5 AM.'
       : `${solvedToday} of ${PER_DAY} done today.`;
 
   return (
     <div className="ch">
       <Ticket as="h1" stub={[today, `of ${CHALLENGE_DAYS}`]} title={`Day ${today}`} text={status}
-        // A null day follows the calendar, so the new five appear as the timer ends.
-        aside={today < CHALLENGE_DAYS && <Countdown label="Next five open in" onEnd={showToday} />}
+        aside={today < CHALLENGE_DAYS && <Countdown label="Next five open in" onEnd={() => { showToday(); refresh(); }} />}
       >
         {next && (
           <div className="ch-acts">

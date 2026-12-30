@@ -65,7 +65,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile
   return (
     <>
       <div className="tn-backdrop" aria-hidden="true" />
-      <header className={`tn-outer${['core', 'dsa', 'questions', 'resources'].includes(currentPage) ? ' is-wide' : ''}`} ref={ref}>
+      <header className="tn-outer" ref={ref}>
         <div className="tn-inner">
           <a href="/" onClick={(e) => go(e, 'home')} className="tn-logo" aria-label="SquidQL home">
             <img src="/squidql.png" alt="" />

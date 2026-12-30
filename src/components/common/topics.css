@@ -3,9 +3,11 @@
 .tp-total { width: min(220px, 100%); font-size: 13px; color: var(--color-text-secondary); }
 .tp-total .nb-progress { margin-top: 6px; }
 
-.tp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 26px 18px; padding: 34px 18px 22px; }
+/* At most four columns with a rule between them. The rule left of the first column is cut off by .cs-list */
+.tp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(310px, 25%), 100%), 1fr)); margin-left: -1px; padding: 16px 0; }
+.tp-grid > li { padding: 32px 32px 20px; border-left: 1px solid var(--color-stroke-strong); }
 
-.tp { position: relative; display: block; height: 196px; text-align: left; perspective: 900px; }
+.tp { position: relative; display: block; width: 100%; height: 196px; text-align: left; perspective: 900px; }
 .tp > span { position: absolute; transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2), background-color 0.15s var(--ease), color 0.15s var(--ease); }
 
 .tp-back { inset: 12px 0 0; border-radius: 0 12px 12px 12px; background: var(--color-card-3-pressed); }
@@ -51,4 +53,7 @@
 .tp:is(:hover, :focus-visible) .tp-sheet:nth-child(3) { transform: translateY(-15px) rotate(-1deg); }
 .tp:is(:hover, :focus-visible) .tp-front { transform: rotateX(-14deg); background: var(--color-card-3); }
 .tp:active .tp-front { transform: rotateX(-5deg); }
-.tp:is(:hover, :focus-visible) { z-index: 1; }
+
+@media (max-width: 767px) {
+  .tp-grid > li { padding: 26px 18px 10px; }
+}

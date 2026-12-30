@@ -141,11 +141,11 @@ export const DsaView: React.FC<DsaViewProps> = ({ progress, onMark, onChallenge 
           <section className="cs-list" aria-label={filtering ? 'Problems' : 'Topics'}>
             {filter}
             {filtering ? rows : (
-              <div className="tp-grid">
+              <ul className="tp-grid">
                 {DSA_PATTERNS.map((p, n) => (
                   <TopicCard key={p.id} name={p.name} problems={p.problems} number={n + 1} done={doneIn(p)} onOpen={() => openTopic(p.id)} />
                 ))}
-              </div>
+              </ul>
             )}
           </section>
         </div>

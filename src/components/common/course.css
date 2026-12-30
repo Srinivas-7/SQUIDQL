@@ -10,7 +10,7 @@
 .vz-violet { --line: #9c84ea; --fill: #251f3a; --ink: #ebe5ff; }
 .vz-teal { --line: #3fb5a3; --fill: #132b28; --ink: #d8f1ec; }
 
-.cs { display: grid; gap: 14px; width: 100%; max-width: 1920px; margin: 0 auto; padding: 0 14px 14px; }
+.cs { display: grid; gap: 14px; width: min(clamp(64rem, 92vw, 112rem), 100% - 32px); margin: 0 auto; padding-bottom: 14px; }
 .cs :is(.cs-course, .cs-panel, .cs-main) { border: 1px solid var(--color-stroke-default); border-radius: var(--radius-xl); background: var(--color-card-1); }
 .cs-course { display: none; }
 

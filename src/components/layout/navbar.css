@@ -13,7 +13,7 @@
 }
 
 .tn-outer {
-  --band: clamp(64rem, 92vw, 112rem); /* same as .sq-wrap in home.css */
+  --band: clamp(64rem, 92vw, 112rem); /* same as .sq-wrap in home.css and .cs in course.css */
   position: sticky;
   top: 16px;
   z-index: 50;
@@ -129,12 +129,6 @@
 .tn-burger { display: none; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-md); }
 .tn-burger:hover { background: rgba(255, 255, 255, 0.08); }
 
-@media (min-width: 1024px) {
-  /* The band is centred and never wider than the window */
-  .tn-outer { padding-inline: 0; }
-}
-/* As wide as the course pages (.cs in course.css) */
-.tn-outer.is-wide { --band: 1892px; padding-inline: 14px; }
 @media (max-width: 1023px) {
   .tn-inner { grid-template-columns: auto minmax(0, 1fr) auto; }
   .tn-links { gap: 4px; }
