@@ -1,16 +1,16 @@
-import React, { lazy, Suspense, useState } from 'react';
+import React, { useState } from 'react';
 import { ArrowRight, ArrowUpRight, Check, ChevronRight } from 'lucide-react';
-import type { DailyMixProps } from './DailyMix';
+import type { NavPage } from '../layout/Navbar';
+import type { UserProgress } from '../../types';
 import { ALL_CHALLENGES } from '../../data/challenges';
+import { CHALLENGE_DAYS, PER_DAY, challengeDay, solvedOn } from '../../services/challenge';
+import { Ticket } from '../challenge/Ticket';
 import { Reveal } from '../common/Reveal';
 import { DSA_SLUGS } from '../../data/dsa';
 import { AREAS, CLAUSES, FAQS, TRACKS } from './homeContent';
 import { FeatureTour } from './FeatureTour';
 import { Sql } from './Sql';
 import './home.css';
-
-// Loaded separately, because it brings all quiz questions.
-const DailyMix = lazy(() => import('./DailyMix').then((m) => ({ default: m.DailyMix })));
 
 const TOTAL = ALL_CHALLENGES.length;
 
@@ -56,7 +56,13 @@ const SectionHead: React.FC<{ title: string; note: string }> = ({ title, note })
 
 const Tick = () => <Check size={16} className="ok" aria-label="passed" />;
 
-export const HomeView: React.FC<DailyMixProps> = ({ progress, onNavigate, onMark }) => {
+interface HomeViewProps {
+  progress: UserProgress;
+  onNavigate: (page: NavPage, questionId?: number, trackId?: string) => void;
+}
+
+export const HomeView: React.FC<HomeViewProps> = ({ progress, onNavigate }) => {
+  const day = challengeDay(progress);
   const problem = (id: number) => onNavigate('questions', id);
   const openTrack = (id: string) => (id ? onNavigate('resources', undefined, id) : onNavigate('questions'));
 
@@ -121,13 +127,19 @@ export const HomeView: React.FC<DailyMixProps> = ({ progress, onNavigate, onMark
         </div>
       </section>
 
-      {/* Daily Mix */}
-      <section className="sq-sec" id="mix">
+      {/* 40-day challenge */}
+      <section className="sq-sec" id="challenge">
         <div className="sq-wrap">
-          <SectionHead title="Your Daily Mix." note="One DSA, one SQL and one core question. New every day." />
-          <Suspense fallback={<div className="sq-panel" style={{ minHeight: 220 }} />}>
-            <DailyMix progress={progress} onNavigate={onNavigate} onMark={onMark} />
-          </Suspense>
+          <SectionHead title={`The ${CHALLENGE_DAYS}-day challenge.`} note="The whole DSA sheet, a few problems at a time." />
+          <Ticket
+            stub={day ? [day, `of ${CHALLENGE_DAYS}`] : [CHALLENGE_DAYS, 'days']}
+            title={day ? `Day ${day}` : 'Five problems a day'}
+            text={day ? `${solvedOn(progress, day)} of ${PER_DAY} done today.` : `Solve them in order, and finish ${CHALLENGE_DAYS * PER_DAY} problems in ${CHALLENGE_DAYS} days.`}
+          >
+            <div className="ch-acts">
+              <button className="ch-accept" onClick={() => onNavigate('challenge')}>{day ? "Open today's five" : 'See the challenge'}</button>
+            </div>
+          </Ticket>
         </div>
       </section>
 
@@ -185,7 +197,7 @@ export const HomeView: React.FC<DailyMixProps> = ({ progress, onNavigate, onMark
           <div className="sq-panel sq-grid">
             {[
               ['No account', 'Open a problem and type. No sign-up, no email.'],
-              ['Nothing to install', 'SQLite and Python both run inside the page. No server, no setup.'],
+              ['Nothing to install', 'SQLite, Python and Java all run inside the page. No server, no setup.'],
               ['Sync if you want', 'Sign in with Google to keep your progress on every device.'],
             ].map(([title, body]) => (
               <article key={title} className="sq-card"><span><b>{title}</b><small>{body}</small></span></article>
@@ -225,7 +237,7 @@ export const HomeView: React.FC<DailyMixProps> = ({ progress, onNavigate, onMark
             <h2>Learn</h2>
             <ul>
               <li><a href="#how">How it works</a></li>
-              <li><a href="#mix">Daily Mix</a></li>
+              <li><button onClick={() => onNavigate('challenge')}>{CHALLENGE_DAYS}-day challenge</button></li>
               <li><a href="#features">Features</a></li>
               <li><button onClick={() => onNavigate('dsa')}>DSA Sheet</button></li>
               <li><button onClick={() => onNavigate('core')}>Core Subjects</button></li>

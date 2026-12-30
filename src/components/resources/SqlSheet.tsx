@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BarChart3, Check, ExternalLink, FileText, ListOrdered } from 'lucide-react';
+import { BarChart3, ExternalLink, FileText, ListOrdered } from 'lucide-react';
 import { ALL_CHALLENGES, CHALLENGES } from '../../data/challenges';
 import { SQL_RESOURCES } from '../../data/resources';
 import type { Challenge, UserProgress } from '../../types';
@@ -115,10 +115,9 @@ export const SqlSheet: React.FC<SqlSheetProps> = ({ initialTrackId, progress, on
               <React.Fragment key={s.key}>
                 {track.sections.length > 1 && <h2><b>{s.name}</b><span>{count(s.problems)}/{s.problems.length}</span>{s.note && <span>{s.note}</span>}</h2>}
                 {problems.map((p) => (
-                  <div key={p.id} className="nb-row" onClick={() => open(p)}>
-                    <span className={`nb-check ${solved(p) ? 'nb-check-on' : ''}`}>{solved(p) && <Check className="w-3.5 h-3.5 stroke-[3]" aria-label="Solved" />}</span>
+                  <div key={p.id} className={`nb-row ${solved(p) ? 'nb-row-done' : ''}`} onClick={() => open(p)}>
                     <span className="w-6 shrink-0 text-xs font-medium nb-muted">{String(track.problems.indexOf(p) + 1).padStart(2, '0')}</span>
-                    <button className="flex-1 min-w-0 text-left text-sm font-medium hover:underline underline-offset-4">{p.title}</button>
+                    <button className="flex-1 min-w-0 text-left text-sm font-medium hover:underline underline-offset-4">{p.title}{solved(p) && <span className="sr-only"> (solved)</span>}</button>
                     {track.id !== SQL_50 && (
                       <button onClick={(e) => { e.stopPropagation(); setSolution(p); }} aria-label={`Solution of ${p.title}`} className="flex items-center gap-1.5 shrink-0 text-xs font-medium nb-muted hover:underline underline-offset-4">
                         <FileText className="w-3.5 h-3.5" /><span className="hidden sm:inline">Solution</span>

@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
-import { Check, Clock, ExternalLink, ListOrdered } from 'lucide-react';
+import { Clock, ExternalLink, ListOrdered } from 'lucide-react';
 import { DSA_PATTERNS, DSA_SLUGS, type DsaPattern } from '../../data/dsa';
 import { isStudied } from '../../services/storage';
 import type { UserProgress } from '../../types';
@@ -10,7 +10,6 @@ const DsaWorkspace = lazy(() => import('./DsaWorkspace').then((m) => ({ default:
 
 interface DsaViewProps {
   progress: UserProgress;
-  onToggle: (key: string) => void;
   onMark: (key: string, done: boolean) => void;
 }
 
@@ -22,7 +21,7 @@ const slugFromPath = () => {
   return slug && DSA_SLUGS.includes(slug) ? slug : null;
 };
 
-export const DsaView: React.FC<DsaViewProps> = ({ progress, onToggle, onMark }) => {
+export const DsaView: React.FC<DsaViewProps> = ({ progress, onMark }) => {
   const isDone = (slug: string) => isStudied(progress, keyOf(slug));
   const doneIn = (p: DsaPattern) => p.problems.filter((x) => isDone(x.slug)).length;
   const complete = (p: DsaPattern) => doneIn(p) === p.problems.length;
@@ -125,11 +124,8 @@ export const DsaView: React.FC<DsaViewProps> = ({ progress, onToggle, onMark }) 
                 {problems.map((x) => {
                   const done = isDone(x.slug);
                   return (
-                    <div key={x.slug} className="nb-row !cursor-default">
-                      <button role="checkbox" aria-checked={done} aria-label={`${x.title} solved`} onClick={() => onToggle(keyOf(x.slug))} className={`nb-check ${done ? 'nb-check-on' : ''}`}>
-                        {done && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                      </button>
-                      <button onClick={() => openProblem(x.slug, p.id)} className="flex-1 min-w-0 text-left text-sm font-medium hover:underline underline-offset-4">{x.title}</button>
+                    <div key={x.slug} className={`nb-row !cursor-default ${done ? 'nb-row-done' : ''}`}>
+                      <button onClick={() => openProblem(x.slug, p.id)} className="flex-1 min-w-0 text-left text-sm font-medium hover:underline underline-offset-4">{x.title}{done && <span className="sr-only"> (solved)</span>}</button>
                       <a href={`https://leetcode.com/problems/${x.slug}/`} target="_blank" rel="noopener noreferrer" aria-label={`${x.title} on LeetCode`} className="flex items-center gap-1.5 shrink-0 text-xs font-medium nb-muted hover:underline underline-offset-4">
                         <span className="hidden sm:inline">LeetCode</span><ExternalLink className="w-3.5 h-3.5" />
                       </a>

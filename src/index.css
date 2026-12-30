@@ -218,6 +218,10 @@ html, body { overflow-x: clip; }
   }
   .nb-row:last-child { border-bottom: 0; }
   .nb-row:hover { background: var(--color-card-2); }
+  .nb-row-done { background: var(--color-pass-bg-2); border-color: var(--color-pass-stroke); }
+  .nb-row-done:hover { background: color-mix(in srgb, var(--color-pass-bg-2), #ffffff 7%); }
+  .nb-row-done .nb-muted { color: var(--color-text-secondary); }
+  .nb-row-done .nb-diff-easy { background: rgba(0, 0, 0, 0.3); }
   .nb-check {
     @apply w-5 h-5 shrink-0 flex items-center justify-center;
     border: 1px solid var(--color-stroke-divider-strong);

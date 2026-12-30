@@ -43,11 +43,16 @@ export function saveUserProfile(profile: UserProfile): void {
 
 type StudyMarks = Record<string, StudyMark>;
 
+/** Set on the day the 40-day challenge was accepted. */
+export const CHALLENGE_KEY = 'challenge:start';
+
 /** Joins two sets of marks. The most recent change to each one wins, so unticking also carries over. */
 function mergeStudyMarks(a: StudyMarks = {}, b: StudyMarks = {}): StudyMarks {
   const merged = { ...a };
   for (const [key, mark] of Object.entries(b)) {
-    if (!merged[key] || mark.at > merged[key].at) merged[key] = mark;
+    // The challenge keeps its first start day, also when it was accepted again on another device.
+    const wins = key === CHALLENGE_KEY ? mark.at < merged[key]?.at : mark.at > merged[key]?.at;
+    if (!merged[key] || wins) merged[key] = mark;
   }
   return merged;
 }

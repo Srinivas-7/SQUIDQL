@@ -92,10 +92,10 @@ export const AREAS: { page: NavPage; name: string; note: string }[] = [
 export const FAQS: [string, string][] = [
   ['Is SquidQL really free?', 'Yes. The DSA sheet, every SQL track, the core subject notes and both editors are free to use.'],
   ['Do I need an account?', 'No. Open a problem and start typing. Sign in with Google only if you want your solved problems and streak on another device.'],
-  ['Which languages can I use for DSA?', 'Python and JavaScript. Your code runs in your browser. Every problem also links to LeetCode, where you can use other languages.'],
+  ['Which languages can I use for DSA?', 'Python, Java and JavaScript. Your code runs in your browser. Every problem also links to LeetCode, where you can use other languages.'],
   ['Which SQL does it use?', 'SQLite, compiled to WebAssembly and running in your browser. Standard SELECT queries, joins, subqueries, CTEs and window functions all work.'],
   ['How are answers checked?', 'When you submit, your SQL query or your code runs against several test cases. If one fails, you see your output next to the expected one.'],
   ['What is in Core Subjects?', 'Short notes on OOP, DBMS, operating systems and computer networks, with common interview questions and a quiz for each subject.'],
-  ['What is the Daily Mix?', 'Three small tasks a day: one DSA problem, one SQL problem and one core subject question. They come from what you have not done yet, and older ones return for revision. Finish all three to keep your streak.'],
+  ['What is the 40-day challenge?', 'Five problems a day for 40 days, in the order of the DSA sheet. Day 1 starts when you accept, and the next five open every midnight. If you miss a day, its problems stay open.'],
   ['Where is my progress saved?', 'In this browser. If you sign in, solved problems, revised topics and SQL drafts also sync to your account. DSA code stays on the device you wrote it on.'],
 ];

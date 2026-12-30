@@ -1,0 +1,75 @@
+/* The 40-day challenge: the paper ticket, and the page behind it. */
+
+.ch { display: grid; gap: 28px; width: min(960px, 100% - 32px); margin: 32px auto 96px; }
+
+/* ---------------- Ticket ---------------- */
+.ch-ticket {
+  --notch: 16px;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  background: var(--color-yellow-soft);
+  color: #1c1c1c;
+  /* A notch in each short side, as on the small ticket in the navigation bar */
+  mask: radial-gradient(circle at 0 50%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
+}
+.ch-stub {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 32px 16px 32px 28px;
+  border-right: 2px dashed rgba(28, 28, 28, 0.45);
+  font-family: var(--font-hand);
+  font-size: 26px;
+  line-height: 28px;
+}
+.ch-stub b { font-size: 104px; font-weight: 400; line-height: 92px; }
+.ch-body { padding: 44px 48px 44px 40px; }
+.ch-body :is(h1, h3) { font-family: var(--font-hand); font-size: clamp(34px, 5vw, 50px); font-weight: 400; line-height: 1.1; text-wrap: balance; }
+.ch-body > p { max-width: 64ch; text-wrap: pretty; margin-top: 10px; font-size: 16px; line-height: 24px; }
+.ch-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.ch-acts button { min-height: 44px; padding: 10px 20px; border-radius: var(--radius-md); font-size: 16px; line-height: 24px; text-align: left; transition: background-color 0.15s var(--ease); }
+.ch-accept { background: #1c1c1c; color: #ffffff; }
+.ch-accept:hover { background: #383838; }
+.ch-later:hover { background: rgba(28, 28, 28, 0.1); }
+.ch-ticket :focus-visible { outline-color: #0b60ef !important; }
+
+.ch-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding: 4px; color: var(--color-text-tertiary); }
+.ch-rules b { display: block; margin-bottom: 2px; font-weight: 500; color: var(--color-text-primary); }
+
+/* ---------------- Problems and days ---------------- */
+.ch-panel { overflow: hidden; border: 1px solid var(--color-stroke-light); border-radius: var(--radius-xl); background: var(--color-card-1); }
+.ch-panel header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--color-stroke-light); }
+.ch-panel h2 { font-size: 18px; line-height: 26px; }
+.ch-panel header span { font-size: 13px; color: var(--color-text-tertiary); }
+
+.ch-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; padding: 20px; }
+.ch-day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-stroke-default);
+  border-radius: var(--radius-sm);
+  background: var(--color-card-2);
+  color: var(--color-text-secondary);
+  transition: background-color 0.15s var(--ease);
+}
+.ch-day b { font-family: var(--font-hand); font-size: 22px; font-weight: 400; }
+.ch-day small { font-size: 12px; }
+.ch-day:hover:not(:disabled) { border-color: var(--color-text-quaternary); }
+.ch-day:disabled { background: none; color: var(--color-text-quaternary); cursor: not-allowed; }
+.ch-day.is-today { background: var(--color-yellow-soft); border-color: var(--color-yellow-soft); color: #1c1c1c; }
+.ch-day.is-done { background: var(--color-pass-bg-2); border-color: var(--color-pass-stroke); color: #ffffff; }
+.ch-day[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--color-bg-1), 0 0 0 4px var(--color-text-primary); }
+
+@media (max-width: 767px) {
+  .ch { margin-top: 20px; }
+  /* The stub moves to the top, so the tear line runs across */
+  .ch-ticket { --notch: 12px; grid-template-columns: minmax(0, 1fr); }
+  .ch-stub { display: flex; align-items: baseline; justify-content: flex-start; gap: 8px; padding: 20px 28px 12px; border-right: 0; border-bottom: 2px dashed rgba(28, 28, 28, 0.45); }
+  .ch-stub b { font-size: 56px; line-height: 56px; }
+  .ch-body { padding: 24px 28px 32px; }
+  .ch-rules { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}

@@ -11,10 +11,10 @@ import {
   loadUserProgress, 
   saveUserProgress,
   mergeProgress,
+  CHALLENGE_KEY,
   setStudyMark,
   toggleStudyMark
 } from './services/storage';
-import { recordMixDay } from './services/dailyMix';
 import { 
   subscribeToAuthState, 
   loadProgressFromFirebase, 
@@ -28,6 +28,7 @@ import type { UserProfile, UserProgress } from './types';
 
 // Loaded on first visit, so the notes do not slow down the home page.
 const DsaView = lazy(() => import('./components/dsa/DsaView').then((m) => ({ default: m.DsaView })));
+const ChallengeView = lazy(() => import('./components/challenge/ChallengeView').then((m) => ({ default: m.ChallengeView })));
 const CoreView = lazy(() => import('./components/core/CoreView').then((m) => ({ default: m.CoreView })));
 
 export function App() {
@@ -36,6 +37,7 @@ export function App() {
     const path = window.location.pathname.toLowerCase();
     if (path.startsWith('/dsa')) return 'dsa';
     if (path.startsWith('/core')) return 'core';
+    if (path.startsWith('/challenge')) return 'challenge';
     if (path === '/questions' || path.startsWith('/questions')) return 'questions';
     if (path === '/resources' || path.startsWith('/resources')) return 'resources';
     if (path === '/profile' || path.startsWith('/profile')) return 'profile';
@@ -91,7 +93,7 @@ export function App() {
   /** Save locally, then to the cloud when signed in. */
   const persistProgress = useCallback(
     (updated: UserProgress) => {
-      saveUserProgress(recordMixDay(updated));
+      saveUserProgress(updated);
       setUserProgress(loadUserProgress());
       void pushToCloud();
     },
@@ -183,14 +185,6 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleDailyTask = () => {
-    handleNavigate('home');
-    // Two frames, so the home page is on screen before scrolling to it.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => document.getElementById('mix')?.scrollIntoView({ behavior: 'smooth' }))
-    );
-  };
-
   const handleSignOut = async () => {
     await signOutUser();
     const guest: UserProfile = {
@@ -217,7 +211,6 @@ export function App() {
         onNavigate={handleNavigate}
         profile={userProfile}
         onSignOut={handleSignOut}
-        onDailyTask={handleDailyTask}
       />
 
       {!userProfile.isGuest && <SyncBanner state={syncState} onRetry={pushToCloud} />}
@@ -229,13 +222,13 @@ export function App() {
           <HomeView
             progress={userProgress}
             onNavigate={handleNavigate}
-            onMark={handleMarkStudy}
           />
         )}
 
-        {/* DSA patterns (/dsa) and core subject notes (/core) */}
+        {/* DSA patterns (/dsa), the 40-day challenge (/challenge) and core subject notes (/core) */}
         <Suspense fallback={<p className="p-10 text-center nb-muted">Loading…</p>}>
-          {currentPage === 'dsa' && <DsaView key={visit} progress={userProgress} onToggle={handleToggleStudy} onMark={handleMarkStudy} />}
+          {currentPage === 'dsa' && <DsaView key={visit} progress={userProgress} onMark={handleMarkStudy} />}
+          {currentPage === 'challenge' && <ChallengeView progress={userProgress} onNavigate={handleNavigate} onAccept={() => handleMarkStudy(CHALLENGE_KEY, true)} />}
           {currentPage === 'core' && <CoreView key={visit} progress={userProgress} onToggle={handleToggleStudy} />}
         </Suspense>
 

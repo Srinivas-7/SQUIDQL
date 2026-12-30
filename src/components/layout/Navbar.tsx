@@ -4,15 +4,13 @@ import { DoodleAvatar } from '../common/DoodleAvatar';
 import { ArrowRight, Binary, BookOpen, Database, LogOut, Menu, Ticket, User as UserIcon, X } from 'lucide-react';
 import './navbar.css';
 
-export type NavPage = 'home' | 'dsa' | 'questions' | 'resources' | 'core' | 'profile' | 'login';
+export type NavPage = 'home' | 'dsa' | 'questions' | 'resources' | 'core' | 'challenge' | 'profile' | 'login';
 
 interface NavbarProps {
   currentPage: NavPage;
   onNavigate: (page: NavPage, questionId?: number, trackId?: string) => void;
   profile: UserProfile;
   onSignOut: () => void;
-  /** Opens the Daily Mix on the home page. */
-  onDailyTask: () => void;
 }
 
 const LINKS: { page: NavPage; label: string; icon: typeof BookOpen }[] = [
@@ -22,7 +20,7 @@ const LINKS: { page: NavPage; label: string; icon: typeof BookOpen }[] = [
 ];
 
 /** Floating navigation bar, shown on every page. */
-export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile, onSignOut, onDailyTask }) => {
+export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile, onSignOut }) => {
   const [open, setOpen] = useState<'user' | 'mobile' | null>(null);
   const ref = useRef<HTMLElement>(null);
 
@@ -48,11 +46,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile
     e.preventDefault();
     setOpen(null);
     onNavigate(page);
-  };
-  const goDaily = (e: React.MouseEvent) => {
-    e.preventDefault();
-    setOpen(null);
-    onDailyTask();
   };
   const toggle = (menu: 'user' | 'mobile') => setOpen((cur) => (cur === menu ? null : menu));
 
@@ -82,7 +75,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile
           <nav className="tn-links" aria-label="Primary">{links}</nav>
 
           <div className="tn-trailing">
-            <a href="/" onClick={goDaily} className={`tn-ticket ${profile.isGuest ? 'is-guest' : ''}`}><span>Daily task</span></a>
+            <a href="/challenge" onClick={(e) => go(e, 'challenge')} className={`tn-ticket ${profile.isGuest ? 'is-guest' : ''}`} aria-current={currentPage === 'challenge' ? 'page' : undefined}><span>Challenge</span></a>
             {profile.isGuest ? (
               <a href="/login" onClick={(e) => go(e, 'login')} className="tn-cta">
                 Get started <ArrowRight strokeWidth={1.5} aria-hidden="true" />
@@ -114,7 +107,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile
                 <l.icon size={16} strokeWidth={1.5} aria-hidden="true" /> {l.label}
               </a>
             ))}
-            <a href="/" onClick={goDaily}><Ticket size={16} strokeWidth={1.5} aria-hidden="true" /> Daily task</a>
+            <a href="/challenge" onClick={(e) => go(e, 'challenge')} aria-current={currentPage === 'challenge' ? 'page' : undefined}><Ticket size={16} strokeWidth={1.5} aria-hidden="true" /> Challenge</a>
           </nav>}
         </div>
       </header>
