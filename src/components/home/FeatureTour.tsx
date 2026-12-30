@@ -247,7 +247,7 @@ interface Feature {
 
 const FEATURES: Feature[] = [
   { name: 'SQL code editor', hint: 'Write and run queries in your browser', title: 'A real database, in one tab', body: 'SQLite runs inside your browser, so every query is real.', cta: 'Open the editor', page: 'questions', questionId: 1, Preview: EditorPreview },
-  { name: 'DSA code editor', hint: `${DSA_SLUGS.length} problems in Python or JavaScript`, title: 'Solve DSA problems here', body: 'Write code, run the tests, then open the same problem on LeetCode.', cta: 'Open the DSA sheet', page: 'dsa', Preview: DsaPreview },
+  { name: 'DSA code editor', hint: `${DSA_SLUGS.length} problems in Python, Java or JavaScript`, title: 'Solve DSA problems here', body: 'Write code, run the tests, then open the same problem on LeetCode.', cta: 'Open the DSA sheet', page: 'dsa', Preview: DsaPreview },
   { name: 'Core subjects', hint: 'OOP, DBMS, OS and Networks', title: 'Revise core subjects', body: 'Short notes with interview questions and a quiz for each subject.', cta: 'Open the notes', page: 'core', Preview: CorePreview },
   { name: 'SQL study plans', hint: `${TRACKS.length} tracks for every stage`, title: 'SQL study plans', body: 'Follow SQL 50, or practice in the style of the sites you know.', cta: 'Explore tracks', page: 'resources', Preview: PlansPreview },
   { name: 'Test cases', hint: 'Up to 10 datasets per problem', title: 'Test cases that catch mistakes', body: 'See your output next to the expected one when a case fails.', cta: 'Try a problem', page: 'questions', questionId: 4, Preview: TestsPreview },

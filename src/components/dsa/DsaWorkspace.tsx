@@ -15,8 +15,15 @@ const SAMPLES = 2;
 
 const LANGUAGES: { id: DsaLanguage; label: string }[] = [
   { id: 'python', label: 'Python' },
+  { id: 'java', label: 'Java' },
   { id: 'javascript', label: 'JavaScript' },
 ];
+
+const LOADING: Record<DsaLanguage, string> = {
+  python: 'Running… The first Python run takes a few seconds, because Python has to load.',
+  java: 'Compiling and running… The first Java run takes longer, because the compiler has to load.',
+  javascript: 'Running…',
+};
 
 // Code is kept on this device only. Storage can be full or blocked, and then the editor still works.
 const LANGUAGE_KEY = 'squidql_dsa_language';
@@ -59,7 +66,7 @@ interface DsaWorkspaceProps {
 /** Problem on the left, code editor and test results on the right. Mount it with the slug as key. */
 export const DsaWorkspace: React.FC<DsaWorkspaceProps> = ({ problem, pattern, position, total, solved, onSolved, onBack, onPrev, onNext }) => {
   const task = TASKS[problem.slug];
-  const [language, setLanguage] = useState<DsaLanguage>(() => (read(LANGUAGE_KEY) === 'javascript' ? 'javascript' : 'python'));
+  const [language, setLanguage] = useState<DsaLanguage>(() => LANGUAGES.find((l) => l.id === read(LANGUAGE_KEY))?.id ?? 'python');
   const loadCode = (lang: DsaLanguage) => read(draftKey(problem.slug, lang)) ?? starterCode(task, lang);
   const [code, setCode] = useState(() => loadCode(language));
   const [running, setRunning] = useState<'run' | 'submit' | null>(null);
@@ -223,7 +230,7 @@ export const DsaWorkspace: React.FC<DsaWorkspaceProps> = ({ problem, pattern, po
               onMount={remeasureEditorFont}
               beforeMount={defineEditorTheme}
               theme="squidql"
-              options={{ ...EDITOR_OPTIONS, tabSize: language === 'python' ? 4 : 2 }}
+              options={{ ...EDITOR_OPTIONS, tabSize: language === 'javascript' ? 2 : 4 }}
             />
           </div>
 
@@ -244,11 +251,11 @@ export const DsaWorkspace: React.FC<DsaWorkspaceProps> = ({ problem, pattern, po
           <div aria-live="polite" className="min-h-64 md:min-h-[160px] md:flex-[2] overflow-y-auto p-4 space-y-4">
             {running ? (
               <p className="text-sm nb-muted">
-                {language === 'python' ? 'Running… The first Python run takes a few seconds, because Python has to load.' : 'Running…'}
+                {LOADING[language]}
               </p>
             ) : !result ? (
               <p className="text-sm nb-muted">
-                Run checks the {SAMPLES} examples. Submit checks all {task.cases.length} test cases and ticks the problem when they pass. Your code runs in this browser and is saved on this
+                Run checks the {SAMPLES} examples. Submit checks all {task.cases.length} test cases and marks the problem solved when they pass. Your code runs in this browser and is saved on this
                 device.
               </p>
             ) : result.error ? (

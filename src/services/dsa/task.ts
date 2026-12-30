@@ -54,9 +54,26 @@ const JS_TYPES: Record<string, string> = {
   RandomNode: 'Node',
   GraphNode: 'Node',
 };
+const JAVA_TYPES: Record<string, string> = {
+  float: 'double',
+  bool: 'boolean',
+  str: 'String',
+  uint: 'int',
+  cyclic: 'ListNode',
+  cyclicIndex: 'ListNode',
+  joined: 'ListNode',
+  nodeOf: 'TreeNode',
+  nodeVal: 'TreeNode',
+  RandomNode: 'Node',
+  GraphNode: 'Node',
+};
 
 const pyType = (kind: string): string => (kind.endsWith('[]') ? `List[${pyType(kind.slice(0, -2))}]` : (PY_TYPES[kind] ?? kind));
 const jsType = (kind: string): string => (kind.endsWith('[]') ? `${jsType(kind.slice(0, -2))}[]` : (JS_TYPES[kind] ?? kind));
+const javaType = (kind: string): string => (kind.endsWith('[]') ? `${javaType(kind.slice(0, -2))}[]` : (JAVA_TYPES[kind] ?? kind));
+
+/** The type of a parameter or a result in Java. LeetCode uses List for some of them and arrays for others. */
+export const javaKind = (task: Pick<DsaTask, 'java'>, name: string, kind: string) => task.java?.[name] ?? kind;
 
 /** The node classes the runner provides, as a comment. */
 const NODE_NOTES: [RegExp, string][] = [
@@ -80,6 +97,16 @@ export function starterCode(task: DsaTask, language: DsaLanguage): string {
   }
 
   const head = note ? `// ${note}\n` : '';
+
+  if (language === 'java') {
+    const type = (name: string, kind: string) => javaType(javaKind(task, name, kind));
+    const def = (name: string, params: TaskParam[], returns?: string) =>
+      `    public ${returns ? `${type(name, returns)} ` : ''}${name}(${params.map(([n, k]) => `${type(n, k)} ${n}`).join(', ')}) {\n        \n    }\n`;
+    if (!task.methods) return `${head}class Solution {\n${def(task.name, task.params, task.returns)}}\n`;
+    const init = task.mode === 'codec' ? [] : [def(task.name, task.params)];
+    return `${head}class ${task.name} {\n${[...init, ...task.methods.map((m) => def(m.name, m.params, m.returns))].join('\n')}}\n`;
+  }
+
   const doc = (params: TaskParam[], returns: string | undefined, pad = '') =>
     [`${pad}/**`, ...params.map(([n, k]) => `${pad} * @param {${jsType(k)}} ${n}`), ...(returns ? [`${pad} * @return {${jsType(returns)}}`] : []), `${pad} */\n`].join('\n');
   const args = (params: TaskParam[]) => params.map(([n]) => n).join(', ');

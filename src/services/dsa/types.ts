@@ -1,4 +1,4 @@
-export type DsaLanguage = 'python' | 'javascript';
+export type DsaLanguage = 'python' | 'javascript' | 'java';
 
 /** [name, type]. Types: int, float, bool, str, char, their arrays, and the node types in harness.py. */
 export type TaskParam = [name: string, kind: string];
@@ -17,6 +17,8 @@ export interface DsaTask {
   mode?: 'inPlace' | 'prefix' | 'codec';
   /** any: the order of the items is free. anyDeep: the order inside each item is free too. */
   order?: 'any' | 'anyDeep';
+  /** Java types that differ from the usual ones, by parameter name, or by function name for what it returns. */
+  java?: Record<string, string>;
   /** [input, expected output] */
   cases: [any[], unknown][];
 }

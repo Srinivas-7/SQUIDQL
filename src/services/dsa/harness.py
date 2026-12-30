@@ -1,5 +1,5 @@
 # Runs a Python solution against test cases. Loaded into Pyodide by pyWorker.ts.
-# runJs.ts does the same for JavaScript: keep the two in step.
+# runJs.ts and runJava.ts do the same for the other languages: keep them in step.
 import contextlib, io, json, time, traceback
 from collections import deque
 

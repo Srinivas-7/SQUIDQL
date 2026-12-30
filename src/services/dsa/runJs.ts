@@ -1,5 +1,5 @@
-// Runs a JavaScript solution against test cases. harness.py does the same for
-// Python: keep the two in step.
+// Runs a JavaScript solution against test cases. harness.py and runJava.ts
+// do the same for the other languages: keep them in step.
 import type { CaseResult, DsaTask, RunResult, TaskParam } from './types';
 
 const MAX_NODES = 10000;

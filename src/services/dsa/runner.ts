@@ -15,9 +15,10 @@ const TIME_LIMIT_MS = 10_000;
 const createWorker: Record<DsaLanguage, () => Worker> = {
   python: () => new Worker(new URL('./pyWorker.ts', import.meta.url), { type: 'module' }),
   javascript: () => new Worker(new URL('./jsWorker.ts', import.meta.url), { type: 'module' }),
+  java: () => new Worker(new URL('./javaWorker.ts', import.meta.url), { type: 'module' }),
 };
 
-// A worker is kept between runs, because loading Python takes a few seconds.
+// A worker is kept between runs, because loading Python or Java takes a few seconds.
 const workers: Partial<Record<DsaLanguage, Worker>> = {};
 let cancelCurrent: (() => void) | undefined;
 
@@ -50,7 +51,7 @@ export function runSolution(language: DsaLanguage, code: string, task: DsaTask, 
           TIME_LIMIT_MS
         );
       } else if (data.type === 'loadFailed') {
-        fail('Python could not be loaded. Check your internet connection and run again.');
+        fail(`${language === 'java' ? 'Java' : 'Python'} could not be loaded. Check your internet connection, update your browser if it is old, and run again.`);
       } else {
         finish(data.result, true);
       }
