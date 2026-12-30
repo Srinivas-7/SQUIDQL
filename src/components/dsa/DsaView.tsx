@@ -17,7 +17,6 @@ interface DsaViewProps {
   onChallenge: () => void;
 }
 
-const TONES = ['blue', 'violet', 'green', 'yellow', 'teal', 'red'];
 const keyOf = (slug: string) => `dsa:${slug}`;
 
 /** /dsa shows all topics, /dsa/topic/arrays one topic and /dsa/two-sum one problem. */
@@ -144,7 +143,7 @@ export const DsaView: React.FC<DsaViewProps> = ({ progress, onMark, onChallenge 
             {filtering ? rows : (
               <div className="tp-grid">
                 {DSA_PATTERNS.map((p, n) => (
-                  <TopicCard key={p.id} name={p.name} problems={p.problems} number={n + 1} tone={TONES[n % TONES.length]} done={doneIn(p)} onOpen={() => openTopic(p.id)} />
+                  <TopicCard key={p.id} name={p.name} problems={p.problems} number={n + 1} done={doneIn(p)} onOpen={() => openTopic(p.id)} />
                 ))}
               </div>
             )}

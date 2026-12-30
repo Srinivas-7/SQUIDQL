@@ -36,7 +36,6 @@ const TRACKS: Track[] = [
   ...SQL_RESOURCES.map((r) => makeTrack({ id: r.id, name: r.title, about: r.description, level: r.level, site: r.destination, problems: ALL_CHALLENGES.filter((c) => c.track === r.id) })),
 ].filter((t) => t.problems.length > 0);
 
-const TONES = ['blue', 'violet', 'green', 'yellow', 'teal', 'red'];
 const everything = TRACKS.flatMap((t) => t.problems);
 
 /** /resources shows all tracks and /resources/sqlzoo one track. /questions is the SQL 50 list. */
@@ -111,7 +110,7 @@ export const SqlSheet: React.FC<SqlSheetProps> = ({ progress, onOpen, onTrack })
       ) : (
         <div className="tp-grid">
           {TRACKS.map((t, n) => (
-            <TopicCard key={t.id} name={t.name} problems={t.problems} number={n + 1} tone={TONES[n % TONES.length]} done={count(t.problems)} onOpen={() => onTrack(t.id)} />
+            <TopicCard key={t.id} name={t.name} problems={t.problems} number={n + 1} done={count(t.problems)} onOpen={() => onTrack(t.id)} />
           ))}
         </div>
       )}
