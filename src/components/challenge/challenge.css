@@ -6,7 +6,7 @@
 .ch-ticket {
   --notch: 16px;
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
+  grid-template-columns: 200px minmax(0, 1fr) auto;
   background: var(--color-yellow-soft);
   color: #1c1c1c;
   /* A notch in each short side, as on the small ticket in the navigation bar */
@@ -33,6 +33,14 @@
 .ch-accept:hover { background: #383838; }
 .ch-later:hover { background: rgba(28, 28, 28, 0.1); }
 .ch-ticket :focus-visible { outline-color: #0b60ef !important; }
+
+/* Time to the next five: three dark boxes of a fixed width, so the digits do not move */
+.ch-timer { align-self: center; padding: 24px 48px 24px 0; }
+.ch-timer p { margin-bottom: 8px; font-size: 14px; }
+.ch-timer div { display: flex; gap: 6px; }
+.ch-timer span { width: 64px; padding: 8px 0 6px; border-radius: var(--radius-md); background: #1c1c1c; color: var(--color-yellow-soft); text-align: center; }
+.ch-timer b { display: block; font-family: var(--font-code); font-size: 26px; font-weight: 500; line-height: 32px; }
+.ch-timer small { font-size: 12px; line-height: 16px; }
 
 .ch-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding: 4px; color: var(--color-text-tertiary); }
 .ch-rules b { display: block; margin-bottom: 2px; font-weight: 500; color: var(--color-text-primary); }
@@ -71,5 +79,6 @@
   .ch-stub { display: flex; align-items: baseline; justify-content: flex-start; gap: 8px; padding: 20px 28px 12px; border-right: 0; border-bottom: 2px dashed rgba(28, 28, 28, 0.45); }
   .ch-stub b { font-size: 56px; line-height: 56px; }
   .ch-body { padding: 24px 28px 32px; }
+  .ch-timer { padding: 0 28px 32px; }
   .ch-rules { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }

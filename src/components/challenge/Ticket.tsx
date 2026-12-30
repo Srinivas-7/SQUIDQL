@@ -9,10 +9,12 @@ interface TicketProps {
   /** The page title is an h1, a section on another page is an h3. */
   as?: 'h1' | 'h3';
   children?: React.ReactNode;
+  /** Shown at the right end of the ticket. */
+  aside?: React.ReactNode;
 }
 
 /** Large paper ticket, the same shape as the one in the navigation bar. */
-export const Ticket: React.FC<TicketProps> = ({ stub: [value, label], title, text, as: Heading = 'h3', children }) => (
+export const Ticket: React.FC<TicketProps> = ({ stub: [value, label], title, text, as: Heading = 'h3', children, aside }) => (
   <div className="ch-ticket">
     <p className="ch-stub"><b>{value}</b> {label}</p>
     <div className="ch-body">
@@ -20,5 +22,6 @@ export const Ticket: React.FC<TicketProps> = ({ stub: [value, label], title, tex
       <p>{text}</p>
       {children}
     </div>
+    {aside}
   </div>
 );

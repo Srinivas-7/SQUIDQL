@@ -3,6 +3,7 @@ import { ArrowRight, Check, Lock } from 'lucide-react';
 import { CHALLENGE_DAYS, PER_DAY, challengeDay, isSolved, problemsOf, solvedOn, totalSolved, type ChallengeProblem } from '../../services/challenge';
 import type { UserProgress } from '../../types';
 import type { NavPage } from '../layout/Navbar';
+import { Countdown } from './Countdown';
 import { Ticket } from './Ticket';
 
 interface ChallengeViewProps {
@@ -14,12 +15,23 @@ interface ChallengeViewProps {
 const DAYS = Array.from({ length: CHALLENGE_DAYS }, (_, i) => i + 1);
 const TOTAL = CHALLENGE_DAYS * PER_DAY;
 
+/** The earlier day a problem was opened from, so coming back from the editor shows it again. */
+let lastDay: number | null = null;
+
 /** /challenge: asks to accept the challenge, then shows the five problems of each day. */
 export const ChallengeView: React.FC<ChallengeViewProps> = ({ progress, onNavigate, onAccept }) => {
   const today = challengeDay(progress);
-  const [picked, setPicked] = useState<number | null>(null);
+  const [picked, setPicked] = useState(lastDay);
 
-  const open = (p: ChallengeProblem) => (p.slug ? onNavigate('dsa', undefined, p.slug) : onNavigate('questions', p.sqlId));
+  const open = (p: ChallengeProblem, from: number) => {
+    lastDay = from === today ? null : from;
+    if (p.slug) onNavigate('dsa', undefined, p.slug);
+    else onNavigate('questions', p.sqlId);
+  };
+  const showToday = () => {
+    lastDay = null;
+    setPicked(null);
+  };
 
   if (today === null) {
     return (
@@ -39,7 +51,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({ progress, onNaviga
     );
   }
 
-  const day = picked ?? today;
+  const day = Math.min(picked ?? today, today);
   const problems = problemsOf(day);
   const solvedToday = solvedOn(progress, today);
   const next = problemsOf(today).find((p) => !isSolved(progress, p));
@@ -47,15 +59,18 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({ progress, onNaviga
   const status = total === TOTAL
     ? `You finished all ${TOTAL} problems.`
     : solvedToday === PER_DAY
-      ? today === CHALLENGE_DAYS ? 'Today is done. Finish the days you missed.' : 'All five done. The next five open at midnight.'
+      ? today === CHALLENGE_DAYS ? 'Today is done. Finish the days you missed.' : 'All five done. Come back for the next five.'
       : `${solvedToday} of ${PER_DAY} done today.`;
 
   return (
     <div className="ch">
-      <Ticket as="h1" stub={[today, `of ${CHALLENGE_DAYS}`]} title={`Day ${today}`} text={status}>
+      <Ticket as="h1" stub={[today, `of ${CHALLENGE_DAYS}`]} title={`Day ${today}`} text={status}
+        // A null day follows the calendar, so the new five appear as the timer ends.
+        aside={today < CHALLENGE_DAYS && <Countdown label="Next five open in" onEnd={showToday} />}
+      >
         {next && (
           <div className="ch-acts">
-            <button className="ch-accept" onClick={() => open(next)}>{solvedToday ? 'Continue' : 'Start'}: {next.title}</button>
+            <button className="ch-accept" onClick={() => open(next, today)}>{solvedToday ? 'Continue' : 'Start'}: {next.title}</button>
           </div>
         )}
       </Ticket>
@@ -68,7 +83,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({ progress, onNaviga
         {problems.map((p, i) => {
           const done = isSolved(progress, p);
           return (
-            <button key={p.title} className={`nb-row w-full text-left ${done ? 'nb-row-done' : ''}`} onClick={() => open(p)}>
+            <button key={p.title} className={`nb-row w-full text-left ${done ? 'nb-row-done' : ''}`} onClick={() => open(p, day)}>
               <span className="w-8 shrink-0 text-xs font-medium nb-muted">{(day - 1) * PER_DAY + i + 1}</span>
               <span className="flex-1 min-w-0 text-sm font-medium">{p.title}{done && <span className="sr-only"> (solved)</span>}</span>
               <span className="hidden sm:inline text-xs nb-muted">{p.note}</span>
@@ -96,7 +111,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({ progress, onNaviga
                 disabled={locked}
                 aria-pressed={d === day}
                 aria-label={`Day ${d}: ${locked ? 'locked' : `${count} of ${PER_DAY} solved`}`}
-                onClick={() => setPicked(d)}
+                onClick={() => (d === today ? showToday() : setPicked(d))}
               >
                 <b>{d}</b>
                 {full ? <Check size={14} aria-hidden="true" /> : locked ? <Lock size={12} aria-hidden="true" /> : <small>{count}/{PER_DAY}</small>}

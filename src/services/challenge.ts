@@ -30,6 +30,10 @@ const sqlProblems: ChallengeProblem[] = ALL_CHALLENGES.map((c) => ({ sqlId: c.id
 // The sheet is one problem short of 200, so SQL problems fill the last places.
 const PROBLEMS = [...dsaProblems, ...sqlProblems].slice(0, CHALLENGE_DAYS * PER_DAY);
 
+/** Kept in the browser history with a problem that was opened from the challenge, so Back returns there. */
+export const FROM_CHALLENGE = { from: 'challenge' };
+export const cameFromChallenge = () => window.history.state?.from === FROM_CHALLENGE.from;
+
 /** The five problems of a day. Days start at 1. */
 export const problemsOf = (day: number) => PROBLEMS.slice((day - 1) * PER_DAY, day * PER_DAY);
 

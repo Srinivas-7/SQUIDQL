@@ -183,6 +183,9 @@
   .cs-course { display: flex; flex-direction: column; min-height: 0; }
   .cs-select { display: none; }
 }
+/* DSA sheet and SQL Practice: no course list. The topic cards scroll with the page */
+.cs:is(.is-single, .is-topics) { grid-template-columns: minmax(0, 1fr); }
+.cs.is-topics { height: auto; }
 @media (min-width: 1500px) {
   .cs { grid-template-columns: 290px minmax(0, 1fr); }
   .cs-lesson { grid-template-columns: minmax(0, 1fr) 380px; }

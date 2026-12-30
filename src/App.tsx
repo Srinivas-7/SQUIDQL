@@ -23,6 +23,7 @@ import {
   type CloudResult
 } from './services/firebase';
 import { SyncBanner, type SyncState } from './components/common/SyncBanner';
+import { FROM_CHALLENGE } from './services/challenge';
 import { getSqlEngine } from './services/sqlEngine';
 import type { UserProfile, UserProgress } from './types';
 
@@ -48,7 +49,6 @@ export function App() {
   const initialProfile = loadUserProfile();
   const [currentPage, setCurrentPage] = useState<NavPage>(getInitialPage);
   const [activeQuestionId, setActiveQuestionId] = useState<number | null>(null);
-  const [activeTrackId, setActiveTrackId] = useState<string | null>(null);
   // Changes on every navigation, so a navbar link resets a page that is already open.
   const [visit, setVisit] = useState(0);
   const [userProfile, setUserProfile] = useState<UserProfile>(initialProfile);
@@ -159,13 +159,6 @@ export function App() {
 
   /** `trackId` is a SQL track, or the problem slug on the DSA page. */
   const handleNavigate = (page: NavPage, questionId?: number, trackId?: string) => {
-    if (page === 'resources' && !trackId) {
-      // Direct click on "RESOURCES" opens the SQL Resources overview grid
-      setActiveTrackId(null);
-    } else if (trackId && page !== 'dsa') {
-      setActiveTrackId(trackId);
-    }
-
     if (typeof questionId === 'number') {
       setActiveQuestionId(questionId);
     } else if (page === 'questions' && !questionId) {
@@ -177,9 +170,10 @@ export function App() {
     setVisit((v) => v + 1);
 
     // Update browser URL without reload
-    const targetPath = page === 'home' ? '/' : page === 'dsa' && trackId ? `/dsa/${trackId}` : `/${page}`;
+    const targetPath = page === 'home' ? '/' : trackId && (page === 'dsa' || page === 'resources') ? `/${page}/${trackId}` : `/${page}`;
     if (window.location.pathname !== targetPath) {
-      window.history.pushState({}, '', targetPath);
+      const isProblem = page === 'dsa' ? !!trackId : page === 'questions' && !!questionId;
+      window.history.pushState(currentPage === 'challenge' && isProblem ? FROM_CHALLENGE : {}, '', targetPath);
     }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -227,7 +221,7 @@ export function App() {
 
         {/* DSA patterns (/dsa), the 40-day challenge (/challenge) and core subject notes (/core) */}
         <Suspense fallback={<p className="p-10 text-center nb-muted">Loading…</p>}>
-          {currentPage === 'dsa' && <DsaView key={visit} progress={userProgress} onMark={handleMarkStudy} />}
+          {currentPage === 'dsa' && <DsaView key={visit} progress={userProgress} onMark={handleMarkStudy} onChallenge={() => handleNavigate('challenge')} />}
           {currentPage === 'challenge' && <ChallengeView progress={userProgress} onNavigate={handleNavigate} onAccept={() => handleMarkStudy(CHALLENGE_KEY, true)} />}
           {currentPage === 'core' && <CoreView key={visit} progress={userProgress} onToggle={handleToggleStudy} />}
         </Suspense>
@@ -237,7 +231,6 @@ export function App() {
           <SqlQuestionsView
             key={visit}
             initialQuestionId={activeQuestionId}
-            initialTrackId={activeTrackId}
             progress={userProgress}
             profile={userProfile}
             onNavigate={handleNavigate}
@@ -250,7 +243,6 @@ export function App() {
         {currentPage === 'resources' && (
           <ResourcesView
             key={visit}
-            initialResourceId={activeTrackId} 
             onNavigate={handleNavigate} 
             progress={userProgress}
           />

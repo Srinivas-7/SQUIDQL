@@ -58,13 +58,15 @@ interface DsaWorkspaceProps {
   total: number;
   solved: boolean;
   onSolved: () => void;
+  /** Name of the page that onBack opens. */
+  backLabel: string;
   onBack: () => void;
   onPrev?: () => void;
   onNext?: () => void;
 }
 
 /** Problem on the left, code editor and test results on the right. Mount it with the slug as key. */
-export const DsaWorkspace: React.FC<DsaWorkspaceProps> = ({ problem, pattern, position, total, solved, onSolved, onBack, onPrev, onNext }) => {
+export const DsaWorkspace: React.FC<DsaWorkspaceProps> = ({ problem, pattern, position, total, solved, onSolved, backLabel, onBack, onPrev, onNext }) => {
   const task = TASKS[problem.slug];
   const [language, setLanguage] = useState<DsaLanguage>(() => LANGUAGES.find((l) => l.id === read(LANGUAGE_KEY))?.id ?? 'python');
   const loadCode = (lang: DsaLanguage) => read(draftKey(problem.slug, lang)) ?? starterCode(task, lang);
@@ -128,9 +130,9 @@ export const DsaWorkspace: React.FC<DsaWorkspaceProps> = ({ problem, pattern, po
   return (
     <div className="flex-1 flex flex-col nb-page">
       <div className="nb-surface px-4 sm:px-6 py-3 flex items-center justify-between gap-3" style={{ borderBottom: '1px solid var(--nb-ink)' }}>
-        <button onClick={onBack} className="nb-btn nb-btn-sm shrink-0" aria-label="Back to the DSA sheet">
+        <button onClick={onBack} className="nb-btn nb-btn-sm shrink-0" aria-label={`Back to ${backLabel}`}>
           <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
-          <span className="hidden sm:inline">DSA sheet</span>
+          <span className="hidden sm:inline">{backLabel}</span>
         </button>
         <div className="flex items-center gap-2 min-w-0 max-w-md">
           <span className="font-display text-xs sm:text-base truncate nb-text">{problem.title}</span>

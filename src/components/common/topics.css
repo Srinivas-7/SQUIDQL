@@ -1,0 +1,52 @@
+/* Topics as folders (DSA sheet, SQL Practice): back with a tab, two paper sheets, and a front that leans forward on hover. */
+
+.tp-total { width: min(220px, 100%); font-size: 13px; color: var(--color-text-secondary); }
+.tp-total .nb-progress { margin-top: 6px; }
+
+.tp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 26px 18px; padding: 34px 18px 22px; }
+
+.tp { position: relative; display: block; height: 196px; text-align: left; perspective: 900px; }
+.tp > span { position: absolute; transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2), background-color 0.15s var(--ease), color 0.15s var(--ease); }
+
+.tp-back { inset: 12px 0 0; border-radius: 0 12px 12px 12px; background: color-mix(in srgb, var(--line) 55%, #14161b); }
+.tp-back::before { content: ''; position: absolute; left: 0; bottom: 100%; width: 42%; height: 12px; border-radius: 8px 8px 0 0; background: inherit; }
+
+/* At rest only the top edge shows, so the title stays hidden until the sheet slides out */
+.tp-sheet {
+  inset: 20px 14px 30px;
+  overflow: hidden;
+  padding: 7px 12px;
+  border-radius: 4px;
+  background: var(--color-yellow-soft);
+  color: transparent;
+  font-family: var(--font-hand);
+  font-size: 17px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp-sheet:nth-child(2) { background: #ffffff; }
+
+.tp-front {
+  inset: 32px 0 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px 16px;
+  border: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--ink);
+  transform-origin: 50% 100%;
+}
+.tp-number { font-family: var(--font-hand); font-size: 30px; line-height: 32px; color: var(--line); }
+.tp-name { margin-top: 2px; font-size: 16px; font-weight: 600; line-height: 21px; }
+.tp-count { margin-top: auto; font-size: 12px; line-height: 18px; }
+.tp-front .nb-progress { flex: none; margin-top: 6px; background: rgba(255, 255, 255, 0.12); }
+.tp-front .nb-progress > span { background: var(--line); }
+
+.tp:is(:hover, :focus-visible) .tp-sheet { color: #1c1c1c; }
+.tp:is(:hover, :focus-visible) .tp-sheet:nth-child(2) { transform: translateY(-46px) rotate(1.5deg); }
+.tp:is(:hover, :focus-visible) .tp-sheet:nth-child(3) { transform: translateY(-15px) rotate(-1deg); }
+.tp:is(:hover, :focus-visible) .tp-front { transform: rotateX(-14deg); }
+.tp:active .tp-front { transform: rotateX(-5deg); }
+.tp:is(:hover, :focus-visible) { z-index: 1; }

@@ -4,6 +4,7 @@ import type { QueryResult, SubmissionResult, UserProgress, UserProfile, TestCase
 import { CHALLENGES, ALL_CHALLENGES } from '../../data/challenges';
 import { executeQuery, submitChallengeQuery, getChallengeTestCases } from '../../services/sqlEngine';
 import { ProblemStatement, SampleTable, ExpectedOutputCard, TestCasesPanel, ResultTable } from './WorkspaceParts';
+import { cameFromChallenge } from '../../services/challenge';
 import { recordChallengeSolved, saveQueryDraft, getQueryDraft } from '../../services/storage';
 import { EDITOR_OPTIONS, defineEditorTheme, remeasureEditorFont } from './editorSetup';
 import { SqlSheet } from '../resources/SqlSheet';
@@ -25,7 +26,6 @@ import {
 
 interface SqlQuestionsViewProps {
   initialQuestionId?: number | null;
-  initialTrackId?: string | null;
   progress: UserProgress;
   profile: UserProfile;
   onNavigate?: (page: any, questionId?: number, trackId?: string) => void;
@@ -35,7 +35,6 @@ interface SqlQuestionsViewProps {
 
 export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   initialQuestionId = null,
-  initialTrackId: _initialTrackId = null,
   progress,
   profile,
   onNavigate,
@@ -108,12 +107,8 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   };
 
   const handleBackToList = () => {
-    if (activeQuestion?.track && activeQuestion.track !== 'workout-50' && onNavigate) {
-      onNavigate('resources', undefined, activeQuestion.track);
-    } else {
-      setActiveQuestionId(null);
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (cameFromChallenge()) onNavigate?.('challenge');
+    else onNavigate?.('resources', undefined, activeQuestion?.track || 'workout-50');
   };
 
   const handleEditorChange = (value: string | undefined) => {
@@ -196,7 +191,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   };
 
   if (!activeQuestion) {
-    return <SqlSheet initialTrackId="workout-50" progress={progress} onOpen={(p) => handleSelectQuestion(p.id)} />;
+    return <SqlSheet progress={progress} onOpen={(p) => handleSelectQuestion(p.id)} onTrack={(id) => onNavigate?.('resources', undefined, id)} />;
   }
 
   // -------------------------------------------------------------
@@ -235,7 +230,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
       <div className="nb-surface px-4 sm:px-6 py-3 flex items-center justify-between gap-3" style={{ borderBottom: '1px solid var(--nb-ink)' }}>
         <button onClick={handleBackToList} className="nb-btn nb-btn-sm shrink-0">
           <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
-          <span className="hidden sm:inline">{activeQuestion.track && activeQuestion.track !== 'workout-50' ? 'Study plan' : 'Problems'}</span>
+          <span className="hidden sm:inline">{cameFromChallenge() ? 'Challenge' : activeQuestion.track && activeQuestion.track !== 'workout-50' ? 'Study plan' : 'Problems'}</span>
         </button>
 
         <div className="flex items-center gap-2 min-w-0 max-w-md">
