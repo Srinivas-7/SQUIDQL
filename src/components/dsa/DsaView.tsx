@@ -143,7 +143,7 @@ export const DsaView: React.FC<DsaViewProps> = ({ progress, onMark, onChallenge 
             {filtering ? rows : (
               <ul className="tp-grid">
                 {DSA_PATTERNS.map((p, n) => (
-                  <TopicCard key={p.id} name={p.name} problems={p.problems} number={n + 1} done={doneIn(p)} onOpen={() => openTopic(p.id)} />
+                  <TopicCard key={p.id} name={p.name} total={p.problems.length} number={n + 1} done={doneIn(p)} onOpen={() => openTopic(p.id)} />
                 ))}
               </ul>
             )}

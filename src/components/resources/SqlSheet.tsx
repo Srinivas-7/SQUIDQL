@@ -110,7 +110,7 @@ export const SqlSheet: React.FC<SqlSheetProps> = ({ progress, onOpen, onTrack })
       ) : (
         <ul className="tp-grid">
           {TRACKS.map((t, n) => (
-            <TopicCard key={t.id} name={t.name} problems={t.problems} number={n + 1} done={count(t.problems)} onOpen={() => onTrack(t.id)} />
+            <TopicCard key={t.id} name={t.name} total={t.problems.length} number={n + 1} done={count(t.problems)} onOpen={() => onTrack(t.id)} />
           ))}
         </ul>
       )}

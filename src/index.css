@@ -53,11 +53,10 @@
   --color-note-stroke: #4b4370;
   --color-note-text: #b3a0f3;
 
-  /* Paper: tickets, folders, white buttons */
+  /* Paper: tickets, white buttons */
   --color-paper: #ffffff;
   --color-paper-hover: #f0f1f5;
   --color-paper-pressed: #dde2f3;
-  --color-paper-shade: #c9cacd;
   --color-paper-ink: #1c1c1c;
 
   /* Tape */
