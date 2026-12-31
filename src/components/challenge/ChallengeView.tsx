@@ -40,8 +40,8 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({ progress, onNaviga
       <div className="ch">
         <Ticket as="h1" stub={[CHALLENGE_DAYS, 'days']} title="Do you accept the challenge?" text={`${PER_DAY} problems a day for ${CHALLENGE_DAYS} days, one after another. ${TOTAL} problems in all.`}>
           <div className="ch-acts">
-            <button className="ch-accept" onClick={onAccept}>Accept the challenge</button>
-            <button className="ch-later" onClick={() => onNavigate('home')}>Not now</button>
+            <button className="nb-btn nb-btn-ink nb-btn-lg" onClick={onAccept}>Accept the challenge</button>
+            <button className="nb-btn nb-btn-ghost nb-btn-lg" onClick={() => onNavigate('home')}>Not now</button>
           </div>
         </Ticket>
         <ol className="ch-rules">
@@ -71,7 +71,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({ progress, onNaviga
       >
         {next && (
           <div className="ch-acts">
-            <button className="ch-accept" onClick={() => open(next, today)}>{solvedToday ? 'Continue' : 'Start'}: {next.title}</button>
+            <button className="nb-btn nb-btn-ink nb-btn-lg" onClick={() => open(next, today)}>{solvedToday ? 'Continue' : 'Start'}: {next.title}</button>
           </div>
         )}
       </Ticket>

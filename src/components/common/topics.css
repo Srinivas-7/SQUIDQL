@@ -1,7 +1,7 @@
 /* Topics as folders (DSA sheet, SQL Practice): back with a tab, two paper sheets, and a front that leans forward on hover. */
 
 .tp-total { width: min(220px, 100%); font-size: 13px; color: var(--color-text-secondary); }
-.tp-total .nb-progress { margin-top: 6px; }
+.tp-total .nb-progress { margin-top: var(--space-1-5); }
 
 /* At most four columns with a rule between them. The rule left of the first column is cut off by .cs-list */
 .tp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(310px, 25%), 100%), 1fr)); margin-left: -1px; padding: 16px 0; }
@@ -10,16 +10,16 @@
 .tp { position: relative; display: block; width: 100%; height: 196px; text-align: left; perspective: 900px; }
 .tp > span { position: absolute; transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2), background-color 0.15s var(--ease), color 0.15s var(--ease); }
 
-.tp-back { inset: 12px 0 0; border-radius: 0 12px 12px 12px; background: var(--color-card-3-pressed); }
-.tp-back::before { content: ''; position: absolute; left: 0; bottom: 100%; width: 42%; height: 12px; border-radius: 8px 8px 0 0; background: inherit; }
+.tp-back { inset: 12px 0 0; border-radius: 0 var(--radius-md) var(--radius-md) var(--radius-md); background: var(--color-card-3-pressed); }
+.tp-back::before { content: ''; position: absolute; left: 0; bottom: 100%; width: 42%; height: 12px; border-radius: var(--radius-md) var(--radius-md) 0 0; background: inherit; }
 
 /* At rest only the top edge shows, so the title stays hidden until the sheet slides out */
 .tp-sheet {
   inset: 20px 14px 30px;
   overflow: hidden;
-  padding: 7px 12px;
-  border-radius: 4px;
-  background: #c9cacd;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-xs);
+  background: var(--color-paper-shade);
   color: transparent;
   font-family: var(--font-hand);
   font-size: 17px;
@@ -27,28 +27,28 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tp-sheet:nth-child(2) { background: #f1f1f2; }
+.tp-sheet:nth-child(2) { background: var(--color-paper-hover); }
 
 .tp-front {
   inset: 32px 0 0;
   display: flex;
   flex-direction: column;
-  padding: 12px 16px 16px;
+  padding: var(--space-3) var(--space-4) var(--space-4);
   border: 1px solid var(--color-stroke-divider-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--color-card-2);
   color: var(--color-text-primary);
   transform-origin: 50% 100%;
 }
 .tp-number { font-family: var(--font-hand); font-size: 30px; line-height: 32px; color: var(--color-text-secondary); }
-.tp-name { margin-top: 2px; font-size: 16px; font-weight: 600; line-height: 21px; }
+.tp-name { margin-top: var(--space-0-5); font-size: 16px; font-weight: 600; line-height: 21px; }
 .tp-count { margin-top: auto; color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
-.tp-front .nb-progress { flex: none; margin-top: 6px; background: var(--color-card-3-pressed); }
+.tp-front .nb-progress { flex: none; margin-top: var(--space-1-5); background: var(--color-card-3-pressed); }
 /* A finished topic is green, like a solved row */
 .tp.is-done .tp-front .nb-progress > span { background: var(--color-green); }
 .tp.is-done .tp-count { color: var(--color-green); }
 
-.tp:is(:hover, :focus-visible) .tp-sheet { color: #1c1c1c; }
+.tp:is(:hover, :focus-visible) .tp-sheet { color: var(--color-paper-ink); }
 .tp:is(:hover, :focus-visible) .tp-sheet:nth-child(2) { transform: translateY(-46px) rotate(1.5deg); }
 .tp:is(:hover, :focus-visible) .tp-sheet:nth-child(3) { transform: translateY(-15px) rotate(-1deg); }
 .tp:is(:hover, :focus-visible) .tp-front { transform: rotateX(-14deg); background: var(--color-card-3); }

@@ -2,38 +2,6 @@
 
 .sq-wrap { width: min(clamp(64rem, 92vw, 112rem), 100% - 32px); margin-inline: auto; }
 
-/* ---------------- Buttons ---------------- */
-.sq-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 20px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  font-size: 18px;
-  line-height: 24px;
-  white-space: nowrap;
-  transition: background-color 0.15s var(--ease), opacity 0.15s var(--ease);
-}
-.sq-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.sq-btn svg { flex: none; transition: transform 0.2s var(--ease); }
-.sq-btn:hover:not(:disabled) .go { transform: translateX(3px); }
-.sq-btn-brand { background: var(--color-brand-primary); }
-.sq-btn-brand:hover { background: var(--color-brand-hover); }
-.sq-btn-brand:active { background: var(--color-brand-pressed); }
-.sq-btn-line { background: var(--color-card-1); border-color: #222222; }
-.sq-btn-line:hover { background: var(--color-card-3); }
-.sq-btn-line:active { background: var(--color-card-3-pressed); }
-.sq-btn-white { background: #ffffff; color: #0f1117; }
-.sq-btn-white:hover:not(:disabled) { background: #f0f1f5; }
-.sq-btn-white:active:not(:disabled) { background: #dde2f3; }
-.sq-btn-neutral { background: var(--color-card-3); }
-.sq-btn-neutral:hover { background: var(--color-card-3-hover); }
-.sq-btn-neutral:active { background: var(--color-card-3-pressed); }
-.sq-btn-sm { min-height: 32px; padding: 6px 16px; border-radius: var(--radius-sm); font-size: 14px; line-height: 20px; }
-
 /* Torn strip of coloured tape */
 .sq-tape {
   position: absolute;
@@ -72,7 +40,7 @@
   gap: 48px;
   margin-top: 72px;
   padding: 40px 44px 52px;
-  border-radius: 24px;
+  border-radius: var(--radius-lg);
   background: var(--color-card-1);
   text-align: left;
   scroll-margin-top: 90px;
@@ -86,10 +54,10 @@
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
   color: var(--color-text-tertiary);
 }
-.sq-paper:nth-child(1) { rotate: 1.2deg; border-radius: 4px 4px 4px 24px; }
-.sq-paper:nth-child(2) { rotate: -1.2deg; border-radius: 4px 6px 4px 12px; }
-.sq-paper:nth-child(3) { rotate: 1deg; border-radius: 4px 4px 24px 4px; }
-.sq-paper:nth-child(4) { rotate: 0.8deg; border-radius: 6px 4px 4px 12px; }
+.sq-paper:nth-child(1) { rotate: 1.2deg; border-radius: 4px 4px 4px 16px; }
+.sq-paper:nth-child(2) { rotate: -1.2deg; border-radius: 4px 6px 4px 8px; }
+.sq-paper:nth-child(3) { rotate: 1deg; border-radius: 4px 4px 16px 4px; }
+.sq-paper:nth-child(4) { rotate: 0.8deg; border-radius: 6px 4px 4px 8px; }
 .sq-paper .sq-tape { left: -20px; top: 2px; }
 .sq-paper h2 { color: var(--color-text-primary); font-family: var(--font-hand); font-size: 24px; font-weight: 400; line-height: 29px; }
 .sq-paper p { margin-top: 14px; }
@@ -109,7 +77,7 @@
 .sq-sechead.big { align-items: center; margin-bottom: 56px; }
 .sq-sechead.big h2 { max-width: 660px; font-size: clamp(30px, 3.9vw, 48px); font-weight: 700; line-height: 1.2; }
 .sq-sechead.big p { font-size: 16px; line-height: 24px; }
-.sq-panel { border-radius: 24px; background: var(--color-card-1); }
+.sq-panel { border-radius: var(--radius-lg); background: var(--color-card-1); }
 
 /* ---------------- Feature tour: pinned while the page scrolls through it ---------------- */
 .sq-tour { margin-top: 60px; }
@@ -155,10 +123,10 @@
 .sq-task li { padding: 3px 0; }
 .sq-task li span { margin-left: 6px; font-size: 12px; color: var(--color-text-quaternary); }
 .sq-task ol { padding-left: 18px; list-style: decimal; }
-.sq-code { min-width: 0; height: 384px; overflow: hidden; padding: 12px; border-radius: 16px; background: var(--color-card-2); }
+.sq-code { min-width: 0; height: 384px; overflow: hidden; padding: 12px; border-radius: var(--radius-md); background: var(--color-card-2); }
 .sq-code-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--color-stroke-default); }
 .sq-code-bar > span { padding: 4px 12px; border-radius: var(--radius-sm); background: var(--color-card-3); font-size: 12px; line-height: 20px; color: var(--color-text-secondary); }
-.sq-code-bar .sq-btn { min-height: 28px; padding: 4px 14px; font-size: 13px; }
+.sq-code-bar .nb-btn { min-height: 28px; padding: 4px 14px; font-size: 13px; }
 .sq-sql { overflow-x: auto; padding: 14px 6px; font-family: var(--font-code); font-size: 13px; line-height: 22px; white-space: pre; color: var(--color-text-secondary); }
 .sq-sql .kw { color: var(--color-brand-primary); }
 .sq-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 1px; vertical-align: text-bottom; background: #ffffff; animation: sqBlink 1s steps(2) infinite; }
@@ -188,7 +156,7 @@
 .sq-pill { padding: 6px 20px; border: 1px solid var(--color-stroke-light); border-radius: var(--radius-md); color: var(--color-text-tertiary); transition: background-color 0.15s var(--ease), color 0.15s var(--ease); }
 .sq-pill:hover { background: var(--color-card-2); color: var(--color-text-primary); }
 .sq-pill[aria-pressed='true'] { background: var(--color-card-3); border-color: var(--color-stroke-strong); color: var(--color-text-primary); }
-.sq-sheet { position: relative; margin: 48px 28px 20px; padding: 28px; border: 1px solid var(--color-stroke-default); border-radius: 4px 6px 24px 4px; background: var(--color-card-2); rotate: -0.4deg; }
+.sq-sheet { position: relative; margin: 48px 28px 20px; padding: 28px; border: 1px solid var(--color-stroke-default); border-radius: 4px 6px 16px 4px; background: var(--color-card-2); rotate: -0.4deg; }
 .sq-sheet .sq-tape { left: -20px; top: -8px; width: 72px; height: 18px; }
 .sq-sheet header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 .sq-sheet h3 { font-family: var(--font-hand); font-size: 28px; font-weight: 400; line-height: 32px; }
@@ -199,9 +167,9 @@
 
 /* ---------------- Tracks and no-setup cards ---------------- */
 .sq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; padding: 20px; }
-.sq-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 100%; padding: 20px; border: 1px solid var(--color-stroke-light); border-radius: 16px; background: var(--color-card-2); text-align: left; transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease); }
-button.sq-card:hover { background: #222222; border-color: var(--color-stroke-strong); }
-button.sq-card:active { background: var(--color-card-3); }
+.sq-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 100%; padding: 20px; border: 1px solid var(--color-stroke-light); border-radius: var(--radius-md); background: var(--color-card-2); text-align: left; transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease); }
+button.sq-card:hover { background: var(--color-card-3); border-color: var(--color-stroke-strong); }
+button.sq-card:active { background: var(--color-card-3-hover); }
 .sq-card b { display: block; font-size: 16px; font-weight: 500; line-height: 24px; }
 .sq-card small { display: block; margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--color-text-tertiary); }
 .sq-card .open { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 6px 12px; border-radius: var(--radius-sm); background: var(--color-card-3); color: var(--color-text-secondary); }
@@ -212,7 +180,7 @@ button.sq-card:active { background: var(--color-card-3); }
 .sq-faq details { border-radius: var(--radius-md); background: var(--color-card-2); }
 .sq-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border-radius: var(--radius-md); cursor: pointer; list-style: none; transition: background-color 0.15s var(--ease); }
 .sq-faq summary::-webkit-details-marker { display: none; }
-.sq-faq summary:hover { background: #222222; }
+.sq-faq summary:hover { background: var(--color-card-3); }
 .sq-faq summary svg { flex: none; color: var(--color-text-tertiary); transition: transform 0.2s var(--ease); }
 .sq-faq details[open] summary svg { transform: rotate(90deg); }
 .sq-faq p { max-width: 760px; padding: 4px 16px 16px; color: var(--color-text-tertiary); }

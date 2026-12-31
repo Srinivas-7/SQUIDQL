@@ -1,16 +1,16 @@
 /* Core subject notes and quiz. */
 
 /* Note text */
-.nt-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; color: var(--color-text-secondary); font-size: 15px; line-height: 1.65; }
-.nt-body h3 { margin-top: 14px; color: var(--color-text-primary); font-size: 17px; line-height: 1.4; }
-.nt-body :is(ul, ol) { display: grid; gap: 6px; padding-left: 20px; }
+.nt-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); color: var(--color-text-secondary); font-size: 15px; line-height: 1.65; }
+.nt-body h3 { margin-top: var(--space-3); color: var(--color-text-primary); font-size: 17px; line-height: 1.4; }
+.nt-body :is(ul, ol) { display: grid; gap: var(--space-1-5); padding-left: var(--space-5); }
 .nt-body ul { list-style: disc; }
 .nt-body ol { list-style: decimal; }
 .nt-body li::marker { color: var(--color-text-quaternary); }
 .nt-body strong { color: var(--color-text-primary); font-weight: 600; }
-:is(.nt-body, .nt-qa) code { padding: 1px 5px; border-radius: 4px; background: var(--color-card-3); color: var(--color-text-primary); font-family: var(--font-code); font-size: 0.86em; overflow-wrap: anywhere; }
+:is(.nt-body, .nt-qa) code { padding: 1px var(--space-1); border-radius: var(--radius-xs); background: var(--color-card-3); color: var(--color-text-primary); font-family: var(--font-code); font-size: 0.86em; overflow-wrap: anywhere; }
 .nt-body pre {
-  padding: 16px;
+  padding: var(--space-4);
   overflow-x: auto;
   border: 1px solid var(--color-stroke-default);
   border-radius: var(--radius-md);
@@ -24,35 +24,35 @@
 
 .nt-table { overflow-x: auto; border: 1px solid var(--color-stroke-default); border-radius: var(--radius-md); }
 .nt-table table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; text-align: left; }
-.nt-table :is(th, td) { min-width: 88px; padding: 9px 14px; vertical-align: top; }
+.nt-table :is(th, td) { min-width: 88px; padding: var(--space-2) var(--space-3); vertical-align: top; }
 .nt-table th { background: var(--color-card-3); color: var(--color-text-primary); font-weight: 500; }
 .nt-table td { border-top: 1px solid var(--color-stroke-light); }
 .nt-table td:first-child { color: var(--color-text-primary); }
 
-.nt-tip { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--radius-md); background: var(--color-warn-bg); color: var(--color-yellow-soft); }
-.nt-tip svg { flex: none; margin-top: 4px; color: var(--color-warn-text); }
+.nt-tip { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-warn-bg); color: var(--color-yellow-soft); }
+.nt-tip svg { flex: none; margin-top: var(--space-1); color: var(--color-warn-text); }
 .nt-tip b { display: block; color: var(--color-warn-text); font-size: 13px; font-weight: 500; }
 .nt-tip strong { color: #ffffff; }
 .nt-tip code { background: rgba(0, 0, 0, 0.3); }
 
 /* Questions */
 .nt-qa details + details { border-top: 1px solid var(--color-stroke-light); }
-.nt-qa summary { display: flex; align-items: flex-start; gap: 10px; padding: 14px 18px; cursor: pointer; list-style: none; font-size: 15px; line-height: 1.5; }
+.nt-qa summary { display: flex; align-items: flex-start; gap: var(--space-2-5); padding: var(--space-3) var(--space-4); cursor: pointer; list-style: none; font-size: 15px; line-height: 1.5; }
 .nt-qa summary::-webkit-details-marker { display: none; }
 .nt-qa summary:hover { background: var(--color-card-2); }
-.nt-qa summary svg { flex: none; margin-top: 3px; color: var(--color-text-tertiary); transition: transform 0.15s var(--ease); }
+.nt-qa summary svg { flex: none; margin-top: var(--space-1); color: var(--color-text-tertiary); transition: transform 0.15s var(--ease); }
 .nt-qa details[open] summary svg { transform: rotate(90deg); }
-.nt-qa p { padding: 0 18px 16px 44px; color: var(--color-text-secondary); font-size: 15px; line-height: 1.65; }
+.nt-qa p { padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + 16px + var(--space-2-5)); color: var(--color-text-secondary); font-size: 15px; line-height: 1.65; }
 
 /* Quiz */
 .nt-option {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   width: 100%;
   min-height: 44px;
-  padding: 10px 14px;
+  padding: var(--space-2-5) var(--space-3);
   border: 1px solid var(--color-stroke-default);
   border-radius: var(--radius-md);
   text-align: left;

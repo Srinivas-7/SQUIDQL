@@ -56,8 +56,8 @@ export const Lesson: React.FC<LessonProps> = ({ visual, subject, studied, onTogg
             <dl>{step.stats.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>
             {step.sends.length > 0 && (
               <div className="cs-stage-buttons">
-                <button className="cs-raised" onClick={replay} title="Replay this step (R)"><RotateCcw size={15} /> Replay</button>
-                <button className="cs-raised" onClick={() => setPaused(!paused)} title="Pause or play (Space)">{paused ? <Play size={15} /> : <Pause size={15} />} {paused ? 'Play' : 'Pause'}</button>
+                <button className="nb-btn" onClick={replay} title="Replay this step (R)"><RotateCcw size={15} /> Replay</button>
+                <button className="nb-btn" onClick={() => setPaused(!paused)} title="Pause or play (Space)">{paused ? <Play size={15} /> : <Pause size={15} />} {paused ? 'Play' : 'Pause'}</button>
               </div>
             )}
           </div>
@@ -75,13 +75,13 @@ export const Lesson: React.FC<LessonProps> = ({ visual, subject, studied, onTogg
             {step.text.map((t) => <p key={t}><Inline text={t} /></p>)}
             {step.key && <div className="cs-key"><Sparkles size={18} aria-hidden="true" /><p><b>Key idea</b><Inline text={step.key} /></p></div>}
             {last && (
-              <button className="cs-raised cs-done" aria-pressed={studied} onClick={onToggle}><Check size={15} /> {studied ? 'Revised' : 'Mark as revised'}</button>
+              <button className="nb-btn" aria-pressed={studied} onClick={onToggle}><Check size={15} /> {studied ? 'Revised' : 'Mark as revised'}</button>
             )}
           </div>
           <div className="cs-move">
-            <button className="cs-raised" disabled={index === 0} onClick={() => go(index - 1)}><ArrowLeft size={16} /> Back</button>
-            {!last && <button className="cs-raised cs-go" onClick={() => go(index + 1)}><span>Next: {steps[index + 1].title}</span><ArrowRight size={16} /></button>}
-            {last && next && <button className="cs-raised cs-go" onClick={next.open}><span>{next.title}</span><ArrowRight size={16} /></button>}
+            <button className="nb-btn" disabled={index === 0} onClick={() => go(index - 1)}><ArrowLeft size={16} /> Back</button>
+            {!last && <button className="nb-btn nb-btn-primary cs-go" onClick={() => go(index + 1)}><span>Next: {steps[index + 1].title}</span><ArrowRight size={16} /></button>}
+            {last && next && <button className="nb-btn nb-btn-primary cs-go" onClick={next.open}><span>{next.title}</span><ArrowRight size={16} /></button>}
           </div>
           <p className="cs-hints"><kbd>←</kbd><kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause</p>
         </section>

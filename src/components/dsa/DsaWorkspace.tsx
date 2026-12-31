@@ -240,11 +240,11 @@ export const DsaWorkspace: React.FC<DsaWorkspaceProps> = ({ problem, pattern, po
             className="p-3 flex items-center justify-end gap-3 nb-surface-2"
             style={{ borderTop: '1px solid var(--nb-ink)', borderBottom: '1px solid var(--nb-ink)' }}
           >
-            <button onClick={() => run(false)} disabled={!!running} className="nb-btn">
+            <button onClick={() => run(false)} disabled={!!running} aria-busy={running === 'run'} className="nb-btn">
               <Play className="w-3.5 h-3.5 fill-current" />
               {running === 'run' ? 'Running…' : 'Run'}
             </button>
-            <button onClick={() => run(true)} disabled={!!running} className="nb-btn nb-btn-primary">
+            <button onClick={() => run(true)} disabled={!!running} aria-busy={running === 'submit'} className="nb-btn nb-btn-primary">
               <Zap className="w-3.5 h-3.5 fill-current" />
               {running === 'submit' ? 'Checking…' : 'Submit'}
             </button>

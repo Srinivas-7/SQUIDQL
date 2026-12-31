@@ -349,11 +349,11 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
 
           {/* Run / Submit */}
           <div className="p-3 flex items-center justify-end gap-3 nb-surface-2" style={{ borderTop: '1px solid var(--nb-ink)', borderBottom: '1px solid var(--nb-ink)' }}>
-            <button onClick={handleRunQuery} disabled={isExecuting} className="nb-btn">
+            <button onClick={handleRunQuery} disabled={isExecuting} aria-busy={isExecuting} className="nb-btn">
               <Play className="w-3.5 h-3.5 fill-current" />
               {isExecuting ? 'Running…' : 'Run'}
             </button>
-            <button onClick={handleSubmitQuery} disabled={isSubmitting} className="nb-btn nb-btn-primary">
+            <button onClick={handleSubmitQuery} disabled={isSubmitting} aria-busy={isSubmitting} className="nb-btn nb-btn-primary">
               <Zap className="w-3.5 h-3.5 fill-current" />
               {isSubmitting ? 'Checking…' : 'Submit'}
             </button>

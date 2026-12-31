@@ -77,8 +77,8 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile
           <div className="tn-trailing">
             <a href="/challenge" onClick={(e) => go(e, 'challenge')} className={`tn-ticket ${profile.isGuest ? 'is-guest' : ''}`} aria-current={currentPage === 'challenge' ? 'page' : undefined}><span>Challenge</span></a>
             {profile.isGuest ? (
-              <a href="/login" onClick={(e) => go(e, 'login')} className="tn-cta">
-                Get started <ArrowRight strokeWidth={1.5} aria-hidden="true" />
+              <a href="/login" onClick={(e) => go(e, 'login')} className="nb-btn">
+                Get started <ArrowRight className="go" size={16} strokeWidth={1.5} aria-hidden="true" />
               </a>
             ) : (
               <button onClick={() => toggle('user')} className="flex rounded-full" aria-label={`Account: ${profile.username}`} aria-expanded={open === 'user'}>

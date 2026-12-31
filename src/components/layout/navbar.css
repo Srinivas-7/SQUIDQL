@@ -35,7 +35,7 @@
   height: 54px;
   padding: 8px 16px;
   border: 0.6px solid var(--color-stroke-default);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: rgba(28, 28, 28, 0.8);
   box-shadow: var(--shadow-md);
   backdrop-filter: blur(12px);
@@ -65,32 +65,13 @@
 .tn-link[aria-current='page'] { background: var(--color-card-3); }
 
 .tn-trailing { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
-.tn-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 36px;
-  padding: 8px 16px;
-  border-radius: var(--radius-sm);
-  background: var(--color-card-3);
-  color: var(--color-text-primary);
-  font-size: 14px;
-  line-height: 20px;
-  white-space: nowrap;
-  transition: background-color 0.15s var(--ease);
-}
-.tn-cta:hover { background: var(--color-card-3-hover); }
-.tn-cta:active { background: var(--color-card-3-pressed); }
-.tn-cta svg { width: 16px; height: 16px; transition: transform 0.2s var(--ease); }
-.tn-cta:hover svg { transform: translateX(2px); }
-
 /* Paper ticket: a notch in each short side and a dashed tear line */
 .tn-ticket {
   flex: none;
   margin-right: 6px;
   padding: 4px 14px 4px 8px;
   background: var(--color-yellow-soft);
-  color: #1c1c1c;
+  color: var(--color-paper-ink);
   font-family: var(--font-hand);
   font-size: 18px;
   line-height: 24px;

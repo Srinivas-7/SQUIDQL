@@ -111,8 +111,8 @@ export const CoreView: React.FC<CoreViewProps> = ({ progress, onToggle }) => {
               <article className="space-y-7">
                 <NoteBody lines={topic.lines} />
                 <div className="cs-read-end">
-                  <button className="cs-raised" aria-pressed={studied} onClick={() => onToggle(current)}><Check size={15} /> {studied ? 'Revised' : 'Mark as revised'}</button>
-                  {next && <button className="cs-raised cs-go" onClick={next.open}><span>Next: {next.title}</span><ArrowRight size={16} /></button>}
+                  <button className="nb-btn" aria-pressed={studied} onClick={() => onToggle(current)}><Check size={15} /> {studied ? 'Revised' : 'Mark as revised'}</button>
+                  {next && <button className="nb-btn nb-btn-primary cs-go" onClick={next.open}><span>Next: {next.title}</span><ArrowRight size={16} /></button>}
                 </div>
               </article>
             )}

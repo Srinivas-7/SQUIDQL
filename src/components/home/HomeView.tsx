@@ -37,8 +37,8 @@ const Clauses: React.FC<{ onPractice: (id: number) => void }> = ({ onPractice })
         <p className="sq-said">{clause.question}</p>
         <div className="sq-sql"><Sql text={clause.sql} /></div>
         <div className="sq-acts">
-          <button className="sq-btn sq-btn-white sq-btn-sm" onClick={() => onPractice(clause.questionId)}>Practice {clause.name}</button>
-          <button className="sq-btn sq-btn-neutral sq-btn-sm" onClick={() => setPicked((picked + 1) % CLAUSES.length)}>Next clause</button>
+          <button className="nb-btn nb-btn-white nb-btn-sm" onClick={() => onPractice(clause.questionId)}>Practice {clause.name}</button>
+          <button className="nb-btn nb-btn-sm" onClick={() => setPicked((picked + 1) % CLAUSES.length)}>Next clause</button>
         </div>
       </div>
     </div>
@@ -74,8 +74,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ progress, onNavigate }) => {
           <h1>SQL, DSA and core subjects<br /><span className="sq-script">everything</span> you need, all in one place.</h1>
           <p>Write real queries, solve coding problems and revise for interviews in your browser. Nothing to install, no account needed.</p>
           <div className="sq-cta">
-            <button className="sq-btn sq-btn-brand" onClick={() => problem(1)}>Start solving <ArrowRight className="go" size={20} strokeWidth={1.5} /></button>
-            <button className="sq-btn sq-btn-line" onClick={() => onNavigate('dsa')}>Open the DSA sheet</button>
+            <button className="nb-btn nb-btn-primary nb-btn-lg" onClick={() => problem(1)}>Start solving <ArrowRight className="go" size={20} strokeWidth={1.5} /></button>
+            <button className="nb-btn nb-btn-outline nb-btn-lg" onClick={() => onNavigate('dsa')}>Open the DSA sheet</button>
           </div>
           <div className="sq-stats">
             <span><b>{TOTAL}</b>SQL problems</span>
@@ -137,7 +137,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ progress, onNavigate }) => {
             text={day ? `${solvedOn(progress, day)} of ${PER_DAY} done today.` : `Solve them in order, and finish ${CHALLENGE_DAYS * PER_DAY} problems in ${CHALLENGE_DAYS} days.`}
           >
             <div className="ch-acts">
-              <button className="ch-accept" onClick={() => onNavigate('challenge')}>{day ? "Open today's five" : 'See the challenge'}</button>
+              <button className="nb-btn nb-btn-ink nb-btn-lg" onClick={() => onNavigate('challenge')}>{day ? "Open today's five" : 'See the challenge'}</button>
             </div>
           </Ticket>
         </div>
@@ -224,8 +224,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ progress, onNavigate }) => {
           <h2>Stop only reading. Start solving.</h2>
           <p>Open a SQL or DSA problem and run your first answer in under a minute.</p>
           <div className="sq-acts">
-            <button className="sq-btn sq-btn-white sq-btn-sm" onClick={() => problem(1)}>Start with SQL</button>
-            <button className="sq-btn sq-btn-neutral sq-btn-sm" onClick={() => onNavigate('dsa')}>Open the DSA sheet</button>
+            <button className="nb-btn nb-btn-white nb-btn-sm" onClick={() => problem(1)}>Start with SQL</button>
+            <button className="nb-btn nb-btn-sm" onClick={() => onNavigate('dsa')}>Open the DSA sheet</button>
           </div>
         </div>
       </div>

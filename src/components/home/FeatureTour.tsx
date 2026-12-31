@@ -75,7 +75,7 @@ const EditorPreview: React.FC = () => {
       <div className="sq-code" ref={ref}>
         <div className="sq-code-bar">
           <span>query.sql</span>
-          <button className="sq-btn sq-btn-white sq-btn-sm" disabled={busy} onClick={() => void play()}>{busy ? 'Running' : 'Run'}</button>
+          <button className="nb-btn nb-btn-white nb-btn-sm" disabled={busy} aria-busy={busy} onClick={() => void play()}>{busy ? 'Running' : 'Run'}</button>
         </div>
         <div className="sq-sql"><Sql text={typed} />{busy && <span className="sq-caret" />}</div>
         {result && (result.error ? <p>{result.error}</p> : <div className="sq-res"><ResultTable result={result} /></div>)}
@@ -321,7 +321,7 @@ export const FeatureTour: React.FC<{ onNavigate: (page: NavPage, questionId?: nu
               <div className="sq-live-top" key={f.name}><f.Preview /></div>
               <div className="sq-live-foot">
                 <div><h3>{f.title}</h3><p>{f.body}</p></div>
-                <button className="sq-btn sq-btn-neutral sq-btn-sm" onClick={() => onNavigate(f.page, f.questionId)}>{f.cta}</button>
+                <button className="nb-btn nb-btn-sm" onClick={() => onNavigate(f.page, f.questionId)}>{f.cta}</button>
               </div>
             </div>
           </div>

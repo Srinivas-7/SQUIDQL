@@ -31,9 +31,12 @@
 
   /* Brand and semantic */
   --color-brand-primary: #4a8bf7;
-  --color-brand-hover: #2875f5;
-  --color-brand-pressed: #0b60ef;
   --color-brand-tint: rgba(74, 139, 247, 0.12);
+  --color-brand-bg: #17253d;
+  /* Fills behind white text: at least 4.5:1. brand-primary is for accents only */
+  --color-action: #0b60ef;
+  --color-action-hover: #0a54d1;
+  --color-action-pressed: #0947b0;
   --color-green: #31d25e;
   --color-yellow: #f3be43;
   --color-yellow-soft: #ffe0a6;
@@ -46,6 +49,16 @@
   --color-fail-stroke: #752d2d;
   --color-warn-bg: #3a2b08;
   --color-warn-text: #f7c966;
+  --color-note-bg: #221e33;
+  --color-note-stroke: #4b4370;
+  --color-note-text: #b3a0f3;
+
+  /* Paper: tickets, folders, white buttons */
+  --color-paper: #ffffff;
+  --color-paper-hover: #f0f1f5;
+  --color-paper-pressed: #dde2f3;
+  --color-paper-shade: #c9cacd;
+  --color-paper-ink: #1c1c1c;
 
   /* Tape */
   --tape-green: #dae7cc;
@@ -55,12 +68,28 @@
   --tape-violet: #c4b1fd;
 
   /* Shape, elevation, motion */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-xs: 4px;  /* paper, inline code */
+  --radius-sm: 6px;  /* buttons, tags, tabs */
+  --radius-md: 8px;  /* inputs, and boxes inside a panel */
+  --radius-lg: 16px; /* cards and panels */
   --shadow-md: 0 0 5px 0 rgba(120, 123, 177, 0.2);
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Spacing: 4px grid, with half steps for small controls */
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-24: 96px;
 
   /* Type */
   --font-sans: 'DM Sans', Geist, Inter, -apple-system, system-ui, sans-serif;
@@ -97,7 +126,7 @@
     font-size: 14px;
     line-height: 21px;
   }
-  ::selection { background-color: var(--color-brand-primary); color: #ffffff; }
+  ::selection { background-color: var(--color-action); color: #ffffff; }
   h1, h2, h3, h4, h5, h6 { font-weight: 500; }
 }
 
@@ -143,23 +172,56 @@ html, body { overflow-x: clip; }
 
   .nb-label { @apply text-xs font-medium; color: var(--nb-muted); }
 
-  /* ---- Buttons ---- */
+  /* ---- Buttons ----
+     The only button style. Neutral by default.
+     Variants: -primary, -outline, -white, -ink (on paper), -ghost. Sizes: -sm, -lg, -icon.
+     Loading: aria-busy="true" swaps the icon for a spinner. On/off: aria-pressed. */
   .nb-btn {
-    @apply inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm select-none cursor-pointer whitespace-nowrap;
+    @apply inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-sm font-medium select-none cursor-pointer whitespace-nowrap;
     min-height: 36px;
     background: var(--color-card-3);
     color: var(--color-text-primary);
+    border: 1px solid transparent;
     border-radius: var(--radius-sm);
-    transition: background-color 0.15s var(--ease), opacity 0.15s var(--ease);
+    transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), opacity 0.15s var(--ease);
   }
   .nb-btn:hover:not(:disabled) { background: var(--color-card-3-hover); }
   .nb-btn:active:not(:disabled) { background: var(--color-card-3-pressed); }
   .nb-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .nb-btn-primary { background: var(--color-brand-primary); }
-  .nb-btn-primary:hover:not(:disabled) { background: var(--color-brand-hover); }
-  .nb-btn-primary:active:not(:disabled) { background: var(--color-brand-pressed); }
-  .nb-btn-sm { @apply px-3 py-1.5 text-[13px]; min-height: 32px; }
-  .nb-btn-lg { @apply px-5 py-2.5 text-base; min-height: 44px; border-radius: var(--radius-md); }
+  .nb-btn svg { flex: none; }
+  .nb-btn .go { transition: transform 0.2s var(--ease); }
+  .nb-btn:hover:not(:disabled) .go { transform: translateX(3px); }
+
+  .nb-btn-primary { background: var(--color-action); color: #ffffff; }
+  .nb-btn-primary:hover:not(:disabled) { background: var(--color-action-hover); }
+  .nb-btn-primary:active:not(:disabled) { background: var(--color-action-pressed); }
+  .nb-btn-outline { background: var(--color-card-1); border-color: var(--color-stroke-strong); }
+  .nb-btn-outline:hover:not(:disabled) { background: var(--color-card-3); }
+  .nb-btn-white { background: var(--color-paper); color: var(--color-paper-ink); }
+  .nb-btn-white:hover:not(:disabled) { background: var(--color-paper-hover); }
+  .nb-btn-white:active:not(:disabled) { background: var(--color-paper-pressed); }
+  .nb-btn-ink { background: var(--color-paper-ink); }
+  .nb-btn-ink:hover:not(:disabled) { background: var(--color-card-3-pressed); }
+  .nb-btn-ink:active:not(:disabled) { background: var(--color-card-3); }
+  .nb-btn-ghost { background: transparent; color: inherit; }
+  .nb-btn-ghost:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
+  .nb-btn-ghost:active:not(:disabled) { background: color-mix(in srgb, currentColor 16%, transparent); }
+
+  .nb-btn[aria-pressed='true'], .nb-btn[aria-pressed='true']:hover:not(:disabled) { background: var(--color-pass-bg-2); border-color: var(--color-pass-stroke); }
+  .nb-btn[aria-busy='true']:disabled { opacity: 0.8; cursor: progress; }
+  .nb-btn[aria-busy='true'] > svg { display: none; }
+  .nb-btn[aria-busy='true']::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: nb-spin 0.7s linear infinite;
+  }
+
+  .nb-btn-sm { @apply px-3 py-1 text-[13px]; min-height: 32px; }
+  .nb-btn-lg { @apply px-5 py-2 text-base; min-height: 44px; border-radius: var(--radius-md); }
   .nb-btn-icon { @apply p-0 w-9 h-9; }
 
   /* ---- Tabs ---- */
@@ -207,8 +269,8 @@ html, body { overflow-x: clip; }
   .nb-input:hover { border-color: var(--color-stroke-divider-strong); }
 
   /* ---- Progress ---- */
-  .nb-progress { @apply w-full h-1.5 overflow-hidden; background: var(--color-card-3); border-radius: 4px; }
-  .nb-progress > span { display: block; height: 100%; border-radius: 4px; background: var(--color-brand-primary); transition: width 0.2s var(--ease); }
+  .nb-progress { @apply w-full h-1.5 overflow-hidden; background: var(--color-card-3); border-radius: var(--radius-xs); }
+  .nb-progress > span { display: block; height: 100%; border-radius: var(--radius-xs); background: var(--color-brand-primary); transition: width 0.2s var(--ease); }
 
   /* ---- Lists ---- */
   .nb-row {
@@ -254,6 +316,7 @@ html, body { overflow-x: clip; }
 /* ==========================================================================
    MOTION
    ========================================================================== */
+@keyframes nb-spin { to { transform: rotate(360deg); } }
 .nb-reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.5s var(--ease), transform 0.5s var(--ease); }
 .nb-reveal.is-in { opacity: 1; transform: none; }
 
