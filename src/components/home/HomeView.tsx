@@ -9,6 +9,7 @@ import { Reveal } from '../common/Reveal';
 import { DSA_SLUGS } from '../../data/dsa';
 import { AREAS, CLAUSES, FAQS, TRACKS } from './homeContent';
 import { FeatureTour } from './FeatureTour';
+import { NightSky } from './NightSky';
 import { Sql } from './Sql';
 import './home.css';
 
@@ -70,17 +71,18 @@ export const HomeView: React.FC<HomeViewProps> = ({ progress, onNavigate }) => {
     <div>
       {/* Hero */}
       <section className="sq-hero">
+        <NightSky />
         <div className="sq-wrap">
-          <h1>SQL, DSA and core subjects<br /><span className="sq-script">everything</span> you need, all in one place.</h1>
+          <h1>SQL, DSA and core subjects, <br /><span className="sq-taped">everything</span> in one place.</h1>
           <p>Write real queries, solve coding problems and revise for interviews in your browser. Nothing to install, no account needed.</p>
           <div className="sq-cta">
             <button className="nb-btn nb-btn-primary nb-btn-lg" onClick={() => problem(1)}>Start solving <ArrowRight className="go" size={20} strokeWidth={1.5} /></button>
             <button className="nb-btn nb-btn-outline nb-btn-lg" onClick={() => onNavigate('dsa')}>Open the DSA sheet</button>
           </div>
           <div className="sq-stats">
-            <span><b>{TOTAL}</b>SQL problems</span>
-            <span><b>{DSA_SLUGS.length}</b>DSA problems</span>
-            <span><b>4</b>core subjects</span>
+            <button onClick={() => onNavigate('questions')}><b>{TOTAL}</b>SQL problems</button>
+            <button onClick={() => onNavigate('dsa')}><b>{DSA_SLUGS.length}</b>DSA problems</button>
+            <button onClick={() => onNavigate('core')}><b>4</b>core subjects</button>
           </div>
 
           <div className="sq-papers" id="how">

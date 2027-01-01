@@ -14,24 +14,30 @@
 }
 
 /* ---------------- Hero ---------------- */
-.sq-hero { padding-top: 172px; text-align: center; }
-.sq-hero h1 { font-size: clamp(34px, 5vw, 58px); font-weight: 600; line-height: 1.2; }
-.sq-script {
+.sq-hero { position: relative; isolation: isolate; padding-top: 176px; text-align: center; }
+
+/* Night sky: a few small stars */
+.ns { position: absolute; inset: 0 0 auto; z-index: -1; height: 640px; overflow: hidden; pointer-events: none; }
+.ns-stars circle { fill: #ffffff; opacity: 0.45; }
+.ns-stars .twinkle { animation: nsTwinkle 5s ease-in-out infinite; }
+.sq-hero h1 { font-family: var(--font-display); font-size: clamp(30px, 3.4vw, 46px); font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
+/* One word on a torn strip of tape, like the cards below */
+.sq-taped {
   display: inline-block;
-  /* Borel sits high in its line box: pull it back onto the DM Sans baseline */
-  height: 1.3em;
-  padding-inline: 0.06em;
-  font-family: var(--font-script);
-  font-size: 0.92em;
-  font-weight: 400;
-  line-height: 2.1;
-  vertical-align: baseline;
-  color: var(--color-yellow-soft);
+  padding: 0.06em 0.22em 0.16em;
+  background: var(--color-yellow-soft);
+  color: var(--color-bg-1);
+  line-height: 1;
+  rotate: -1.5deg;
+  clip-path: polygon(0 6%, 1.5% 28%, 0 50%, 1.5% 74%, 0 96%, 30% 100%, 62% 95%, 100% 100%, 98.5% 72%, 100% 48%, 98.5% 24%, 100% 0, 66% 5%, 34% 0);
 }
-.sq-hero > .sq-wrap > p { max-width: 768px; margin: 24px auto 0; font-size: clamp(17px, 2.3vw, 24px); line-height: 1.33; color: var(--color-text-secondary); }
+.sq-hero > .sq-wrap > p { max-width: 600px; margin: 24px auto 0; font-size: clamp(15px, 1.25vw, 17px); line-height: 1.55; text-wrap: balance; color: var(--color-text-secondary); }
 .sq-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 36px; }
-.sq-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px clamp(28px, 8vw, 115px); margin-top: 36px; font-size: 16px; line-height: 30px; color: var(--color-text-secondary); }
-.sq-stats b { margin-right: 6px; font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+.sq-stats { display: flex; justify-content: center; margin-top: 52px; }
+.sq-stats button { padding: 2px clamp(14px, 3vw, 40px); font-size: 14px; line-height: 20px; color: var(--color-text-tertiary); transition: color 0.15s var(--ease); }
+.sq-stats button + button { border-left: 1px solid var(--color-stroke-strong); }
+.sq-stats button:hover { color: var(--color-text-primary); }
+.sq-stats b { display: block; font-size: 30px; font-weight: 500; line-height: 38px; letter-spacing: -0.02em; color: var(--color-text-primary); }
 
 /* Four taped paper cards */
 .sq-papers {
@@ -202,6 +208,7 @@ button.sq-card:active { background: var(--color-card-3-hover); }
 
 @keyframes sqSlide { from { transform: translateY(8px); } }
 @keyframes sqBlink { 50% { opacity: 0; } }
+@keyframes nsTwinkle { 50% { opacity: 0.1; } }
 
 /* ---------------- Responsive ---------------- */
 @media (max-width: 1023px) {
@@ -216,6 +223,10 @@ button.sq-card:active { background: var(--color-card-3-hover); }
 }
 @media (max-width: 767px) {
   .sq-hero { padding-top: 136px; }
+  .sq-hero h1 { font-size: clamp(20px, 7vw, 34px); }
+  .ns-stars circle { opacity: 0.3; }
+  .sq-stats { margin-top: 40px; }
+  .sq-stats b { font-size: 24px; line-height: 32px; }
   .sq-papers { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 32px 28px 36px; margin-top: 48px; }
   .sq-paper { min-height: 0; }
   .sq-sec, .sq-end { --gap: 88px; }

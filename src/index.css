@@ -4,7 +4,7 @@
 
 /* ==========================================================================
    NYTDEV DESIGN TOKENS
-   Dark only. DM Sans for everything, JetBrains Mono for code, Borel and
+   Dark only. DM Sans for everything, JetBrains Mono for code, Bricolage Grotesque and
    Oregano for the handwritten accents. Home page layout lives in
    components/home/home.css, the navigation bar in components/layout/navbar.css.
    ========================================================================== */
@@ -97,7 +97,7 @@
   /* Type */
   --font-sans: 'DM Sans', Geist, Inter, -apple-system, system-ui, sans-serif;
   --font-code: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
-  --font-script: 'Borel', cursive;
+  --font-display: 'Bricolage Grotesque', 'DM Sans', sans-serif;
   --font-hand: 'Oregano', cursive;
 
   /* Space the floating navigation bar takes at the top of a page */
