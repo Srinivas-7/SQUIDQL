@@ -1,8 +1,8 @@
 /* Core subject notes and quiz. */
 
 /* Note text */
-.nt-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); color: var(--color-text-secondary); font-size: 15px; line-height: 1.65; }
-.nt-body h3 { margin-top: var(--space-3); color: var(--color-text-primary); font-size: 17px; line-height: 1.4; }
+.nt-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); color: var(--color-text-secondary); font-size: 14px; line-height: 22.75px; }
+.nt-body h3 { margin-top: var(--space-3); color: var(--color-text-primary); font-size: 15px; font-weight: 600; line-height: 1.4; }
 .nt-body :is(ul, ol) { display: grid; gap: var(--space-1-5); padding-left: var(--space-5); }
 .nt-body ul { list-style: disc; }
 .nt-body ol { list-style: decimal; }
@@ -23,7 +23,7 @@
 }
 
 .nt-table { overflow-x: auto; border: 1px solid var(--color-stroke-default); border-radius: var(--radius-md); }
-.nt-table table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; text-align: left; }
+.nt-table table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.5; text-align: left; }
 .nt-table :is(th, td) { min-width: 88px; padding: var(--space-2) var(--space-3); vertical-align: top; }
 .nt-table th { background: var(--color-card-3); color: var(--color-text-primary); font-weight: 500; }
 .nt-table td { border-top: 1px solid var(--color-stroke-light); }
@@ -37,12 +37,12 @@
 
 /* Questions */
 .nt-qa details + details { border-top: 1px solid var(--color-stroke-light); }
-.nt-qa summary { display: flex; align-items: flex-start; gap: var(--space-2-5); padding: var(--space-3) var(--space-4); cursor: pointer; list-style: none; font-size: 15px; line-height: 1.5; }
+.nt-qa summary { display: flex; align-items: flex-start; gap: var(--space-2-5); padding: var(--space-3) var(--space-4); cursor: pointer; list-style: none; font-size: 14px; line-height: 1.5; }
 .nt-qa summary::-webkit-details-marker { display: none; }
 .nt-qa summary:hover { background: var(--color-card-2); }
 .nt-qa summary svg { flex: none; margin-top: var(--space-1); color: var(--color-text-tertiary); transition: transform 0.15s var(--ease); }
 .nt-qa details[open] summary svg { transform: rotate(90deg); }
-.nt-qa p { padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + 16px + var(--space-2-5)); color: var(--color-text-secondary); font-size: 15px; line-height: 1.65; }
+.nt-qa p { padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + 16px + var(--space-2-5)); color: var(--color-text-secondary); font-size: 14px; line-height: 22.75px; }
 
 /* Quiz */
 .nt-option {
@@ -56,7 +56,7 @@
   border: 1px solid var(--color-stroke-default);
   border-radius: var(--radius-md);
   text-align: left;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
   transition: background-color 0.15s var(--ease);
 }

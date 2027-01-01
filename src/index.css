@@ -12,6 +12,7 @@
   /* Surfaces */
   --color-bg-1: #121212;
   --color-card-1: #181818;
+  --color-chip: #1f1f1f;
   --color-card-2: #1c1c1c;
   --color-card-3: #262626;
   --color-card-3-hover: #2f2f2f;
@@ -25,7 +26,7 @@
 
   /* Text */
   --color-text-primary: #ffffff;
-  --color-text-secondary: #c1c4cc;
+  --color-text-secondary: #c9c9c9;
   --color-text-tertiary: #9b9b9b;
   --color-text-quaternary: #898989;
 
@@ -38,6 +39,8 @@
   --color-action-hover: #0a54d1;
   --color-action-pressed: #0947b0;
   --color-green: #31d25e;
+  --color-submit: #2eb867;
+  --color-purple-soft: #bfaefb;
   --color-yellow: #f3be43;
   --color-yellow-soft: #ffe0a6;
   --color-red: #eb3b3e;
@@ -70,7 +73,8 @@
   --radius-xs: 4px;  /* paper, inline code */
   --radius-sm: 6px;  /* buttons, tags, tabs */
   --radius-md: 8px;  /* inputs, and boxes inside a panel */
-  --radius-lg: 16px; /* cards and panels */
+  --radius-lg: 14px; /* cards and panels */
+  --radius-frame: 12px; /* the app frame and its logo pill */
   --shadow-md: 0 0 5px 0 rgba(120, 123, 177, 0.2);
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -110,6 +114,7 @@
   --nb-radius-sm: var(--radius-md);
   --nb-pass-edge: var(--color-pass-stroke);
   --nb-fail-edge: var(--color-fail-stroke);
+  --nb-fail-text: #ffccc6;
 
   color-scheme: dark;
 }
@@ -152,16 +157,16 @@ html, body { overflow-x: clip; }
 
   /* ---- Cards ---- */
   .nb-card {
-    background: var(--color-card-1);
+    background: var(--color-card-2);
     color: var(--nb-text);
-    border: 1px solid var(--color-stroke-light);
+    border: 1px solid var(--color-stroke-default);
     border-radius: var(--radius-lg);
   }
   .nb-card-hover { cursor: pointer; transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease); }
   .nb-card-hover:hover { background: var(--color-card-2); border-color: var(--color-stroke-strong); }
 
   .nb-head {
-    @apply flex items-center justify-between gap-3 px-5 py-3 text-sm font-medium;
+    @apply flex items-center justify-between gap-3 px-4 py-2.5 text-sm font-medium;
     background: var(--color-card-2);
     color: var(--nb-text);
     border-bottom: 1px solid var(--color-stroke-light);
@@ -176,8 +181,8 @@ html, body { overflow-x: clip; }
      Variants: -primary, -outline, -white, -ink (on paper), -ghost. Sizes: -sm, -lg, -icon.
      Loading: aria-busy="true" swaps the icon for a spinner. On/off: aria-pressed. */
   .nb-btn {
-    @apply inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-sm font-medium select-none cursor-pointer whitespace-nowrap;
-    min-height: 36px;
+    @apply inline-flex items-center justify-center gap-1.5 px-3 py-1 text-xs font-medium select-none cursor-pointer whitespace-nowrap;
+    min-height: 32px;
     background: var(--color-card-3);
     color: var(--color-text-primary);
     border: 1px solid transparent;
@@ -219,13 +224,13 @@ html, body { overflow-x: clip; }
     animation: nb-spin 0.7s linear infinite;
   }
 
-  .nb-btn-sm { @apply px-3 py-1 text-[13px]; min-height: 32px; }
-  .nb-btn-lg { @apply px-5 py-2 text-base; min-height: 44px; border-radius: var(--radius-md); }
-  .nb-btn-icon { @apply p-0 w-9 h-9; }
+  .nb-btn-sm { @apply px-2.5 py-1; min-height: 28px; }
+  .nb-btn-lg { @apply px-5 py-2 text-sm; min-height: 40px; border-radius: var(--radius-md); }
+  .nb-btn-icon { @apply p-0 w-8 h-8; }
 
   /* ---- Tabs ---- */
   .nb-tab {
-    @apply px-3 py-1.5 text-[13px] cursor-pointer;
+    @apply px-2.5 py-1 text-xs font-medium cursor-pointer;
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
     color: var(--color-text-tertiary);
@@ -238,27 +243,34 @@ html, body { overflow-x: clip; }
   .nb-tab-pass[aria-selected='true'] { border-color: var(--color-pass-stroke); }
   .nb-tab-fail[aria-selected='true'] { border-color: var(--color-fail-stroke); }
 
+  /* A bordered group where one choice is on */
+  .nb-segment { @apply inline-flex gap-1; padding: 3px; border: 1px solid var(--color-stroke-default); border-radius: 10px; }
+  .nb-segment > button { @apply px-2.5 text-xs font-medium; flex: 1; min-height: 28px; border-radius: 7px; color: var(--color-text-tertiary); transition: background-color 0.15s var(--ease), color 0.15s var(--ease); }
+  .nb-segment > button:hover { color: var(--color-text-primary); }
+  .nb-segment > button[aria-pressed='true'] { background: var(--color-card-3); color: var(--color-text-primary); }
+
   /* ---- Tags and difficulty ---- */
   .nb-badge, .nb-tag, .nb-chip, .nb-diff {
     @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium;
     border-radius: var(--radius-sm);
   }
+  .nb-diff { padding: 1px var(--space-2); border-radius: var(--radius-xs); font-size: 10px; font-weight: 400; line-height: 14px; }
   .nb-badge { background: var(--color-warn-bg); color: var(--color-warn-text); }
-  .nb-tag, .nb-chip, .nb-badge-plain { background: var(--color-card-3); color: var(--color-text-secondary); }
+  .nb-tag, .nb-chip, .nb-badge-plain { background: var(--color-chip); color: var(--color-text-secondary); }
   .nb-chip { @apply py-1; font-family: var(--font-code); }
   .nb-tag-pass { background: var(--color-pass-bg-2); color: #ffffff; }
   .nb-tag-fail { background: var(--color-fail-bg); color: #ffffff; border-color: var(--color-fail-stroke) !important; border-radius: var(--radius-sm); }
-  .nb-diff-easy { background: var(--color-pass-bg-2); color: #ffffff; }
-  .nb-diff-medium { background: var(--color-warn-bg); color: var(--color-warn-text); }
-  .nb-diff-hard { background: var(--color-fail-bg-2); color: #ffffff; }
+  .nb-diff-easy { background: #193822; color: var(--color-green); }
+  .nb-diff-medium { background: #3e341e; color: #feeed4; }
+  .nb-diff-hard { background: var(--color-fail-bg-2); color: #fed1d1; }
 
   .nb-highlight { display: block; color: var(--color-yellow-soft); font-family: var(--font-hand); font-weight: 400; }
 
   /* ---- Inputs ---- */
   .nb-input {
-    @apply w-full px-3 py-2 text-sm;
-    min-height: 40px;
-    background: var(--color-card-1);
+    @apply w-full px-3 py-1.5 text-xs;
+    min-height: 36px;
+    background: transparent;
     color: var(--color-text-primary);
     border: 1px solid var(--color-stroke-default);
     border-radius: var(--radius-md);
@@ -268,7 +280,7 @@ html, body { overflow-x: clip; }
   .nb-input:hover { border-color: var(--color-stroke-divider-strong); }
 
   /* ---- Progress ---- */
-  .nb-progress { @apply w-full h-1.5 overflow-hidden; background: var(--color-card-3); border-radius: var(--radius-xs); }
+  .nb-progress { @apply w-full h-1 overflow-hidden; background: var(--color-stroke-strong); border-radius: var(--radius-xs); }
   .nb-progress > span { display: block; height: 100%; border-radius: var(--radius-xs); background: var(--color-brand-primary); transition: width 0.2s var(--ease); }
 
   /* ---- Lists ---- */
@@ -278,11 +290,9 @@ html, body { overflow-x: clip; }
     transition: background-color 0.15s var(--ease);
   }
   .nb-row:last-child { border-bottom: 0; }
-  .nb-row:hover { background: var(--color-card-2); }
-  .nb-row-done { background: var(--color-pass-bg-2); border-color: var(--color-pass-stroke); }
-  .nb-row-done:hover { background: color-mix(in srgb, var(--color-pass-bg-2), #ffffff 7%); }
+  .nb-row:hover { background: var(--color-card-3); }
+  .nb-row-done { background: var(--color-pass-bg); }
   .nb-row-done .nb-muted { color: var(--color-text-secondary); }
-  .nb-row-done .nb-diff-easy { background: rgba(0, 0, 0, 0.3); }
   .nb-check {
     @apply w-5 h-5 shrink-0 flex items-center justify-center;
     border: 1px solid var(--color-stroke-divider-strong);
@@ -305,11 +315,6 @@ html, body { overflow-x: clip; }
   /* ---- Banners and overlays ---- */
   .nb-banner-warn { background: var(--color-warn-bg); color: var(--color-warn-text); }
   .nb-overlay { background: rgba(0, 0, 0, 0.7); }
-
-  /* ---- Problem workspace: both panels fill what the nav and toolbar leave ---- */
-  @media (min-width: 768px) {
-    .nb-panel { height: calc(100dvh - var(--nav-space) - 58px); }
-  }
 }
 
 /* ==========================================================================

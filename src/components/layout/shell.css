@@ -1,0 +1,70 @@
+/* The app frame: sidebar on the page colour, and a rounded panel that holds the top bar and the page. */
+
+.ap { position: relative; display: flex; height: 100dvh; padding: var(--space-2-5); overflow: hidden; background: var(--color-bg-1); }
+.ap-frame { display: flex; flex: 1; flex-direction: column; min-width: 0; overflow: hidden; border-radius: var(--radius-frame); background: var(--color-card-1); }
+.ap-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; }
+
+/* ---------------- Top bar ---------------- */
+.ap-top { display: flex; flex: none; align-items: center; gap: var(--space-4); height: 48px; padding: 0 var(--space-3); border-bottom: 1px solid var(--color-stroke-light); }
+.ap-chip { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); min-width: 180px; height: 32px; padding: 0 var(--space-1) 0 var(--space-2); border-radius: var(--radius-frame); background: var(--color-chip); }
+.ap-logo { display: inline-flex; align-items: center; gap: var(--space-2); font-family: var(--font-hand); font-size: 22px; line-height: 24px; color: var(--color-text-primary); }
+.ap-logo img { width: auto; height: 18px; }
+.ap-logo b { font-weight: 400; color: var(--color-brand-primary); }
+.ap-icon { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--color-text-secondary); transition: background-color 0.15s var(--ease); }
+.ap-icon:hover { background: var(--color-card-3); color: var(--color-text-primary); }
+.ap-day { display: flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-3) 0 var(--space-1-5); border-radius: var(--radius-md); background: var(--color-card-3); font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; transition: background-color 0.15s var(--ease); }
+.ap-day:hover { background: var(--color-card-3-hover); }
+.ap-day b { padding: 3px 7px; border-radius: var(--radius-xs); background: #0e0e0e; color: var(--color-purple-soft); font-size: 10px; font-weight: 600; line-height: 14px; }
+.ap-day svg { transition: transform 0.2s var(--ease); }
+.ap-day:hover svg { transform: translateX(2px); }
+.ap-account { margin-left: auto; }
+
+/* ---------------- Sidebar ---------------- */
+.ap-side {
+  position: absolute;
+  inset: var(--space-2-5) auto var(--space-2-5) var(--space-2-5);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: 225px;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-frame);
+  background: var(--color-bg-1);
+  visibility: hidden;
+  transform: translateX(-110%);
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0.28s;
+}
+.ap.is-overlay .ap-side { visibility: visible; transform: none; transition-property: transform; box-shadow: 0 0 0 1px var(--color-stroke-default), 24px 0 60px rgba(0, 0, 0, 0.6); }
+.ap-side header { display: flex; align-items: center; justify-content: space-between; margin: 0 var(--space-2-5) var(--space-2-5); padding: var(--space-1) var(--space-1) var(--space-2-5) var(--space-1-5); border-bottom: 1px solid var(--color-stroke-light); }
+.ap-side nav { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--space-3); }
+.ap-link { display: flex; align-items: center; gap: var(--space-2-5); width: 100%; min-height: 33px; margin-bottom: var(--space-1); padding: var(--space-2) var(--space-3); border-radius: 10px; color: var(--color-text-secondary); font-size: 12px; line-height: 17px; text-align: left; transition: background-color 0.15s var(--ease), color 0.15s var(--ease); }
+.ap-link svg { flex: none; }
+.ap-link svg:last-child:not(:first-child) { margin-left: auto; transition: transform 0.2s var(--ease); }
+.ap-link[aria-expanded='false'] svg:last-child { transform: rotate(180deg); }
+.ap-link:hover { background: var(--color-card-1); color: var(--color-text-primary); }
+.ap-link[aria-current] { background: var(--color-chip); color: var(--color-text-primary); font-weight: 500; }
+.ap-group { margin: var(--space-2-5) 0 var(--space-2); padding: var(--space-3) var(--space-1) 0; border-top: 1px solid var(--color-stroke-light); color: var(--color-text-tertiary); font-size: 11px; line-height: 15px; }
+/* Children hang on a curved line */
+.ap-tree { margin-left: 20px; }
+.ap-tree li { position: relative; padding-left: var(--space-3); }
+.ap-tree li::before { content: ''; position: absolute; left: 0; top: -4px; width: 8px; height: 21px; border: solid var(--color-stroke-strong); border-width: 0 0 1px 1px; border-bottom-left-radius: 8px; }
+.ap-tree li:not(:last-child)::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--color-stroke-strong); }
+.ap-tree .ap-link { padding-inline: var(--space-2); }
+.ap-side footer { margin: 0 var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--color-stroke-light); }
+.ap-side footer .nb-btn { width: 100%; }
+
+/* Pinned beside the page, except on pages that need the full width */
+@media (min-width: 1024px) {
+  .ap.is-pinned:not(:has(.ap-full)) .ap-side { position: static; flex: none; visibility: visible; transform: none; box-shadow: none; transition: none; }
+  .ap.is-pinned:not(:has(.ap-full)) .ap-chip { display: none; }
+}
+@media (max-width: 767px) {
+  .ap { padding: 0; }
+  .ap-frame { border-radius: 0; }
+  .ap-side { inset: 0 auto 0 0; border-radius: 0; }
+  .ap-chip { gap: var(--space-2); min-width: 0; }
+  .ap-top { gap: var(--space-2); padding: 0 var(--space-2); }
+}
+@media (max-width: 479px) {
+  .ap-day span { display: none; }
+}

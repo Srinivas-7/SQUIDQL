@@ -10,5 +10,5 @@ interface ResourcesViewProps {
 }
 
 export const ResourcesView: React.FC<ResourcesViewProps> = ({ onNavigate, progress }) => (
-  <SqlSheet progress={progress ?? loadUserProgress()} onOpen={(p) => onNavigate?.('questions', p.id, p.track)} onTrack={(id) => onNavigate?.('resources', undefined, id)} />
+  <SqlSheet progress={progress ?? loadUserProgress()} onOpen={(p) => onNavigate?.('questions', p.id, p.track)} onTrack={(id) => onNavigate?.('resources', undefined, id)} onChallenge={() => onNavigate?.('challenge')} />
 );

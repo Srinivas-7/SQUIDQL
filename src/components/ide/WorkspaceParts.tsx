@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, X, ChevronDown, ChevronRight, Eye, Target, ListChecks, Lightbulb } from 'lucide-react';
+import { Check, X, ChevronDown, ChevronRight } from 'lucide-react';
 import type { Challenge, ResultSet, TableSchema, TestCaseRun } from '../../types';
 
 // ---------------------------------------------------------------------------
@@ -60,56 +60,23 @@ function splitDescription(description: string) {
   return { body, returnLine };
 }
 
-export const ProblemStatement: React.FC<{
-  challenge: Challenge;
-  expectedColumns?: string[];
-  testCount?: number;
-}> = ({ challenge, expectedColumns, testCount }) => {
+export const ProblemStatement: React.FC<{ challenge: Challenge; expectedColumns?: string[] }> = ({ challenge, expectedColumns }) => {
   const { body, returnLine } = splitDescription(challenge.description);
-
   return (
-    <section className="nb-card overflow-hidden">
-      <div className="nb-head">
-        <span className="flex items-center gap-2">
-          <Target className="w-4 h-4 stroke-[2.5]" />
-          Your task
-        </span>
-        {testCount ? <span className="text-xs">{testCount} test cases</span> : null}
-      </div>
-
-      <div className="p-4 sm:p-5 space-y-4">
-        <div className="space-y-3">
-          {body.map((p, i) => (
-            <p key={i} className="text-[15px] leading-relaxed font-medium whitespace-pre-line" style={{ color: 'var(--nb-text)' }}>
-              {p}
-            </p>
-          ))}
-        </div>
-
-        {(expectedColumns?.length || returnLine) && (
-          <div className="pt-3 space-y-2" style={{ borderTop: '1px dashed var(--nb-grid)' }}>
-            <div className="nb-label">Return these columns, in this order</div>
-            {expectedColumns?.length ? (
-              <div className="flex flex-wrap gap-2">
-                {expectedColumns.map((c, i) => (
-                  <span key={`${c}-${i}`} className="nb-chip">
-                    <span className="nb-muted mr-1.5">{i + 1}</span>
-                    {c}
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <p className="text-xs font-medium">{returnLine}</p>
-            )}
-            <p className="text-xs font-medium nb-muted">
-              {challenge.orderDependent
-                ? 'Row order is checked: sort your rows exactly as asked.'
-                : 'Row order is not checked. Column names must match (use AS to rename).'}
-            </p>
-          </div>
-        )}
-      </div>
-    </section>
+    <>
+      <div className="space-y-2">{body.map((p) => <p key={p} className="whitespace-pre-line">{p}</p>)}</div>
+      {(expectedColumns?.length || returnLine) && (
+        <>
+          <h2>Return these columns, in this order:</h2>
+          {expectedColumns?.length ? (
+            <div className="flex flex-wrap gap-2">
+              {expectedColumns.map((col, i) => <span key={`${col}-${i}`} className="nb-chip"><span className="nb-muted">{i + 1}</span> {col}</span>)}
+            </div>
+          ) : <p>{returnLine}</p>}
+          <p className="pb-note">{challenge.orderDependent ? 'Row order is checked: sort your rows exactly as asked.' : 'Row order is not checked. Column names must match (use AS to rename).'}</p>
+        </>
+      )}
+    </>
   );
 };
 
@@ -120,15 +87,8 @@ export const ProblemStatement: React.FC<{
 export const SampleTable: React.FC<{ table: TableSchema }> = ({ table }) => {
   const rows = table.seedData || table.rows || [];
   return (
-    <div className="nb-card overflow-hidden">
-      <div className="nb-head">
-        <span>
-          Table: <span className="underline decoration-2 underline-offset-2">{table.name}</span>
-        </span>
-        <span className="text-xs nb-muted">
-          {table.columns.length} cols · {rows.length} rows
-        </span>
-      </div>
+    <div className="pb-box">
+      <p className="pb-table-name"><strong>{table.name}</strong> {rows.length} {rows.length === 1 ? 'row' : 'rows'}</p>
       <div className="overflow-auto max-h-72">
         <table className="nb-table">
           <thead>
@@ -174,40 +134,13 @@ export const ExpectedOutputCard: React.FC<{
   explanation?: string;
   loading: boolean;
 }> = ({ expected, explanation, loading }) => (
-  <section className="nb-card overflow-hidden">
-    <div className="nb-head">
-      <span className="flex items-center gap-2">
-        <Eye className="w-4 h-4 stroke-[2.5]" />
-        Expected output
-      </span>
-      {expected && (
-        <span className="text-xs">
-          {expected.values.length} row{expected.values.length === 1 ? '' : 's'}
-        </span>
-      )}
+  <>
+    <h2>Expected output:{expected && <small>{expected.values.length} row{expected.values.length === 1 ? '' : 's'}, from the sample data above</small>}</h2>
+    <div className="pb-box">
+      {expected ? <ResultTable result={expected} /> : <p className="p-3 text-xs nb-muted">{loading ? 'Computing expected output…' : 'No reference solution available for this problem.'}</p>}
     </div>
-    <div className="px-4 pt-3 pb-2 text-xs font-medium nb-muted">
-      This is what a correct query returns when it runs on the sample tables above.
-    </div>
-    <div className="mx-4 mb-4 nb-box">
-      {loading ? (
-        <div className="px-3 py-3 text-xs font-medium nb-muted">Computing expected output…</div>
-      ) : expected ? (
-        <ResultTable result={expected} />
-      ) : (
-        <div className="px-3 py-3 text-xs font-medium nb-muted">No reference solution available for this problem.</div>
-      )}
-    </div>
-    {explanation && (
-      <div className="mx-4 mb-4 p-3 flex gap-2.5" style={{ background: 'var(--nb-surface-2)', border: '1px dashed var(--nb-ink)', borderRadius: 'var(--nb-radius-sm)' }}>
-        <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--nb-indigo)' }} />
-        <p className="text-sm font-medium leading-relaxed" style={{ color: 'var(--nb-text)' }}>
-          <span className="nb-label mr-1.5">Why</span>
-          {explanation}
-        </p>
-      </div>
-    )}
-  </section>
+    {explanation && <p className="pb-note !text-sm"><strong>Explanation:</strong> {explanation}</p>}
+  </>
 );
 
 // ---------------------------------------------------------------------------
@@ -235,14 +168,7 @@ export const TestCasesPanel: React.FC<{
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-2">
-          <ListChecks className="w-4 h-4" style={{ color: 'var(--nb-indigo)' }} />
-          <span className="nb-label">
-            {submitted ? `${passed} / ${tests.length} passed` : `${tests.length} test cases · submit to run all`}
-          </span>
-        </div>
-      </div>
+      <p className="nb-label">{submitted ? `${passed} / ${tests.length} passed` : `${tests.length} test cases. Submit runs all of them.`}</p>
 
       {/* Case selector */}
       <div role="tablist" className="flex flex-wrap gap-2">
@@ -264,7 +190,7 @@ export const TestCasesPanel: React.FC<{
       </div>
 
       {/* Selected case */}
-      <div className="nb-card overflow-hidden" style={{ boxShadow: 'none' }}>
+      <div className="nb-box">
         <div className={`nb-head ${submitted ? (tc.passed ? 'nb-head-pass' : 'nb-head-fail') : ''}`}>
           <span className="flex items-center gap-2">
             <span>Case {tc.id}</span>

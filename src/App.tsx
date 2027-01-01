@@ -1,5 +1,7 @@
 import { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { Navbar, type NavPage } from './components/layout/Navbar';
+import { AppShell } from './components/layout/AppShell';
+import { scrollTop } from './components/layout/scrollTop';
 import { HomeView } from './components/home/HomeView';
 import { SqlQuestionsView } from './components/ide/SqlQuestionsView';
 import { ResourcesView } from './components/resources/ResourcesView';
@@ -176,7 +178,7 @@ export function App() {
       window.history.pushState(currentPage === 'challenge' && isProblem ? FROM_CHALLENGE : {}, '', targetPath);
     }
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollTop();
   };
 
   const handleSignOut = async () => {
@@ -198,72 +200,79 @@ export function App() {
     handleNavigate('login');
   };
 
+  const pages = (
+    <>
+      {/* Page 1: Home (/) */}
+      {currentPage === 'home' && (
+        <HomeView
+          progress={userProgress}
+          onNavigate={handleNavigate}
+        />
+      )}
+
+      {/* DSA patterns (/dsa), the 40-day challenge (/challenge) and core subject notes (/core) */}
+      <Suspense fallback={<p className={`p-10 text-center nb-muted ${currentPage === 'core' ? 'ap-full' : ''}`}>Loading…</p>}>
+        {currentPage === 'dsa' && <DsaView key={visit} progress={userProgress} onMark={handleMarkStudy} onChallenge={() => handleNavigate('challenge')} />}
+        {currentPage === 'challenge' && <ChallengeView progress={userProgress} onNavigate={handleNavigate} onAccept={() => handleMarkStudy(CHALLENGE_KEY, true)} />}
+        {currentPage === 'core' && <CoreView key={visit} progress={userProgress} onToggle={handleToggleStudy} />}
+      </Suspense>
+
+      {/* Page 2: SQL Questions (/questions) */}
+      {currentPage === 'questions' && (
+        <SqlQuestionsView
+          key={visit}
+          initialQuestionId={activeQuestionId}
+          progress={userProgress}
+          profile={userProfile}
+          onNavigate={handleNavigate}
+          onProgressUpdated={persistProgress}
+          onOpenGoogleAuth={() => handleOpenAuth()}
+        />
+      )}
+
+      {/* Page 3: SQL Resources (/resources) */}
+      {currentPage === 'resources' && (
+        <ResourcesView
+          key={visit}
+          onNavigate={handleNavigate} 
+          progress={userProgress}
+        />
+      )}
+
+      {/* Page 4: Profile (/profile) */}
+      {currentPage === 'profile' && (
+        <ProfileView
+          profile={userProfile}
+          progress={userProgress}
+          onNavigate={handleNavigate}
+          onOpenGoogleAuth={() => handleOpenAuth()}
+          onSignOut={handleSignOut}
+        />
+      )}
+
+      {/* Page 5: Dedicated Login Page (/login) */}
+      {currentPage === 'login' && (
+        <LoginView onNavigate={handleNavigate} />
+      )}
+    </>
+  );
+  const syncNotice = !userProfile.isGuest && <SyncBanner state={syncState} onRetry={pushToCloud} />;
+
+  // Practice pages sit in the app frame. The public pages scroll under a floating bar.
+  if (currentPage === 'home' || currentPage === 'challenge' || currentPage === 'login') {
+    return (
+      <div className="min-h-screen nb-page antialiased flex flex-col relative">
+        <Navbar currentPage={currentPage} onNavigate={handleNavigate} profile={userProfile} onSignOut={handleSignOut} />
+        {syncNotice}
+        <main className="flex-1 w-full flex flex-col">{pages}</main>
+      </div>
+    );
+  }
   return (
-    <div className="min-h-screen nb-page antialiased flex flex-col relative">
-      <Navbar
-        currentPage={currentPage}
-        onNavigate={handleNavigate}
-        profile={userProfile}
-        onSignOut={handleSignOut}
-      />
-
-      {!userProfile.isGuest && <SyncBanner state={syncState} onRetry={pushToCloud} />}
-
-      {/* Main Pages */}
-      <main className="flex-1 w-full flex flex-col">
-        {/* Page 1: Home (/) */}
-        {currentPage === 'home' && (
-          <HomeView
-            progress={userProgress}
-            onNavigate={handleNavigate}
-          />
-        )}
-
-        {/* DSA patterns (/dsa), the 40-day challenge (/challenge) and core subject notes (/core) */}
-        <Suspense fallback={<p className="p-10 text-center nb-muted">Loading…</p>}>
-          {currentPage === 'dsa' && <DsaView key={visit} progress={userProgress} onMark={handleMarkStudy} onChallenge={() => handleNavigate('challenge')} />}
-          {currentPage === 'challenge' && <ChallengeView progress={userProgress} onNavigate={handleNavigate} onAccept={() => handleMarkStudy(CHALLENGE_KEY, true)} />}
-          {currentPage === 'core' && <CoreView key={visit} progress={userProgress} onToggle={handleToggleStudy} />}
-        </Suspense>
-
-        {/* Page 2: SQL Questions (/questions) */}
-        {currentPage === 'questions' && (
-          <SqlQuestionsView
-            key={visit}
-            initialQuestionId={activeQuestionId}
-            progress={userProgress}
-            profile={userProfile}
-            onNavigate={handleNavigate}
-            onProgressUpdated={persistProgress}
-            onOpenGoogleAuth={() => handleOpenAuth()}
-          />
-        )}
-
-        {/* Page 3: SQL Resources (/resources) */}
-        {currentPage === 'resources' && (
-          <ResourcesView
-            key={visit}
-            onNavigate={handleNavigate} 
-            progress={userProgress}
-          />
-        )}
-
-        {/* Page 4: Profile (/profile) */}
-        {currentPage === 'profile' && (
-          <ProfileView
-            profile={userProfile}
-            progress={userProgress}
-            onNavigate={handleNavigate}
-            onOpenGoogleAuth={() => handleOpenAuth()}
-            onSignOut={handleSignOut}
-          />
-        )}
-
-        {/* Page 5: Dedicated Login Page (/login) */}
-        {currentPage === 'login' && (
-          <LoginView onNavigate={handleNavigate} />
-        )}
-      </main>
+    <div className="nb-page antialiased">
+      <AppShell currentPage={currentPage} onNavigate={handleNavigate} profile={userProfile} progress={userProgress} onSignOut={handleSignOut} notice={syncNotice}>
+        {pages}
+      </AppShell>
     </div>
   );
 }

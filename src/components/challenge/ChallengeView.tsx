@@ -1,10 +1,10 @@
 import React, { useReducer, useState } from 'react';
-import { ArrowRight, Check, Lock } from 'lucide-react';
+import { ArrowRight, CircleCheck } from 'lucide-react';
 import { CHALLENGE_DAYS, PER_DAY, challengeDay, isSolved, problemsOf, solvedOn, totalSolved, type ChallengeProblem } from '../../services/challenge';
 import type { UserProgress } from '../../types';
 import type { NavPage } from '../layout/Navbar';
 import { Countdown } from './Countdown';
-import { Ticket } from './Ticket';
+import './challenge.css';
 
 interface ChallengeViewProps {
   progress: UserProgress;
@@ -14,6 +14,9 @@ interface ChallengeViewProps {
 
 const DAYS = Array.from({ length: CHALLENGE_DAYS }, (_, i) => i + 1);
 const TOTAL = CHALLENGE_DAYS * PER_DAY;
+
+/** The paper ticket in the corner of the hero card. */
+const Stub: React.FC<{ value: number; label: string }> = ({ value, label }) => <p className="ch-paper" aria-hidden="true"><b>{value}</b> {label}</p>;
 
 /** The earlier day a problem was opened from, so coming back from the editor shows it again. */
 let lastDay: number | null = null;
@@ -38,16 +41,33 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({ progress, onNaviga
   if (today === null) {
     return (
       <div className="ch">
-        <Ticket as="h1" stub={[CHALLENGE_DAYS, 'days']} title="Do you accept the challenge?" text={`${PER_DAY} problems a day for ${CHALLENGE_DAYS} days, one after another. ${TOTAL} problems in all.`}>
-          <div className="ch-acts">
-            <button className="nb-btn nb-btn-ink nb-btn-lg" onClick={onAccept}>Accept the challenge</button>
-            <button className="nb-btn nb-btn-ghost nb-btn-lg" onClick={() => onNavigate('home')}>Not now</button>
-          </div>
-        </Ticket>
-        <ol className="ch-rules">
-          <li><b>Day 1 starts when you accept.</b> The next five problems open every day at 5 AM.</li>
-          <li><b>A problem counts when you submit it</b> and all its tests pass. Ones you solved before count too.</li>
-          <li><b>Missed a day?</b> Its problems stay open, so you can catch up.</li>
+        <div className="ch-col">
+          <section className="ch-hero">
+            <span className="ch-live">Starts when you do</span>
+            <h1>{CHALLENGE_DAYS} days. {TOTAL} problems.<br />Do you accept the challenge?</h1>
+            <p>{PER_DAY} problems a day, one after another, until the whole DSA sheet is done.</p>
+            <div className="ch-acts">
+              <button className="nb-btn nb-btn-primary nb-btn-lg" onClick={onAccept}>Accept the challenge <ArrowRight className="go" size={16} aria-hidden="true" /></button>
+              <button className="nb-btn nb-btn-ghost nb-btn-lg" onClick={() => onNavigate('home')}>Not now</button>
+            </div>
+            <Stub value={CHALLENGE_DAYS} label="days" />
+          </section>
+          <section className="ch-panel" aria-label="Problems of day 1">
+            <header><h2>Day 1 problems</h2><span>{PER_DAY} problems</span></header>
+            <ul>
+              {problemsOf(1).map((p, i) => (
+                <li key={p.title} className="nb-row !cursor-default hover:!bg-transparent">
+                  <span className="flex-1 min-w-0 text-xs font-semibold">{i + 1}. {p.title}</span>
+                  <span className={`nb-diff nb-diff-${p.difficulty.toLowerCase()}`}>{p.difficulty}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+        <ol className="ch-col ch-rules">
+          <li><b>Day 1 starts when you accept</b>The next five problems open every day at 5 AM.</li>
+          <li><b>Solved means submitted</b>A problem counts when all its tests pass. Ones you solved before count too.</li>
+          <li><b>Missed a day?</b>Its problems stay open, so you can catch up.</li>
         </ol>
       </div>
     );
@@ -66,61 +86,66 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({ progress, onNaviga
 
   return (
     <div className="ch">
-      <Ticket as="h1" stub={[today, `of ${CHALLENGE_DAYS}`]} title={`Day ${today}`} text={status}
-        aside={today < CHALLENGE_DAYS && <Countdown label="Next five open in" onEnd={() => { showToday(); refresh(); }} />}
-      >
-        {next && (
-          <div className="ch-acts">
-            <button className="nb-btn nb-btn-ink nb-btn-lg" onClick={() => open(next, today)}>{solvedToday ? 'Continue' : 'Start'}: {next.title}</button>
-          </div>
-        )}
-      </Ticket>
+      <div className="ch-col">
+        <section className="ch-hero">
+          <span className="ch-live">{total === TOTAL ? 'Challenge complete' : 'Challenge is live'}</span>
+          <h1>Day {today} of {CHALLENGE_DAYS}</h1>
+          <p>{status}</p>
+          {next && (
+            <div className="ch-acts">
+              <button className="nb-btn nb-btn-primary nb-btn-lg" onClick={() => open(next, today)}>{solvedToday ? 'Continue' : 'Start'}: {next.title} <ArrowRight className="go" size={16} aria-hidden="true" /></button>
+            </div>
+          )}
+          <Stub value={today} label={`of ${CHALLENGE_DAYS}`} />
+        </section>
 
-      <section className="ch-panel" aria-label={`Problems of day ${day}`}>
-        <header>
-          <h2>{day === today ? "Today's five" : `Day ${day}`}</h2>
-          <span>{solvedOn(progress, day)} of {PER_DAY} solved</span>
-        </header>
-        {problems.map((p, i) => {
-          const done = isSolved(progress, p);
-          return (
-            <button key={p.title} className={`nb-row w-full text-left ${done ? 'nb-row-done' : ''}`} onClick={() => open(p, day)}>
-              <span className="w-8 shrink-0 text-xs font-medium nb-muted">{(day - 1) * PER_DAY + i + 1}</span>
-              <span className="flex-1 min-w-0 text-sm font-medium">{p.title}{done && <span className="sr-only"> (solved)</span>}</span>
-              <span className="hidden sm:inline text-xs nb-muted">{p.note}</span>
-              <span className={`nb-diff nb-diff-${p.difficulty.toLowerCase()} min-w-[64px] justify-center shrink-0`}>{p.difficulty}</span>
-              <ArrowRight size={14} className="shrink-0 nb-muted" aria-hidden="true" />
-            </button>
-          );
-        })}
-      </section>
-
-      <section className="ch-panel" aria-label="All days">
-        <header>
-          <h2>All {CHALLENGE_DAYS} days</h2>
-          <span>{total} of {TOTAL} solved</span>
-        </header>
-        <div className="ch-days">
-          {DAYS.map((d) => {
-            const locked = d > today;
-            const count = solvedOn(progress, d);
-            const full = count === PER_DAY;
+        <section className="ch-panel" aria-label={`Problems of day ${day}`}>
+          <header>
+            <h2>{day === today ? "Today's problems" : `Day ${day} problems`}</h2>
+            <span>{solvedOn(progress, day)} of {PER_DAY} solved</span>
+          </header>
+          {problems.map((p, i) => {
+            const done = isSolved(progress, p);
             return (
-              <button
-                key={d}
-                className={`ch-day ${full ? 'is-done' : d === today ? 'is-today' : ''}`}
-                disabled={locked}
-                aria-pressed={d === day}
-                aria-label={`Day ${d}: ${locked ? 'locked' : `${count} of ${PER_DAY} solved`}`}
-                onClick={() => (d === today ? showToday() : setPicked(d))}
-              >
-                <b>{d}</b>
-                {full ? <Check size={14} aria-hidden="true" /> : locked ? <Lock size={12} aria-hidden="true" /> : <small>{count}/{PER_DAY}</small>}
+              <button key={p.title} className={`nb-row w-full text-left ${done ? 'nb-row-done' : ''}`} onClick={() => open(p, day)}>
+                <CircleCheck size={14} className={`shrink-0 ${done ? 'text-[var(--color-green)]' : 'text-[#5a5a5a]'}`} aria-hidden="true" />
+                <span className="flex-1 min-w-0 text-xs font-semibold">{(day - 1) * PER_DAY + i + 1}. {p.title}{done && <span className="sr-only"> (solved)</span>}</span>
+                <span className="hidden sm:inline-flex nb-tag">{p.note}</span>
+                <span className={`nb-diff nb-diff-${p.difficulty.toLowerCase()} min-w-[56px] justify-center shrink-0`}>{p.difficulty}</span>
               </button>
             );
           })}
-        </div>
-      </section>
+        </section>
+      </div>
+
+      <div className="ch-col">
+        {today < CHALLENGE_DAYS && <Countdown label="Next five open in" onEnd={() => { showToday(); refresh(); }} />}
+        <section className="ch-panel" aria-label="All days">
+          <header>
+            <h2>All {CHALLENGE_DAYS} days</h2>
+            <span>{total} of {TOTAL} solved</span>
+          </header>
+          <div className="ch-days">
+            {DAYS.map((d) => {
+              const locked = d > today;
+              const count = solvedOn(progress, d);
+              return (
+                <button
+                  key={d}
+                  className={`ch-day ${count === PER_DAY ? 'is-done' : d === today ? 'is-today' : ''}`}
+                  disabled={locked}
+                  aria-pressed={d === day}
+                  aria-label={`Day ${d}: ${locked ? 'locked' : `${count} of ${PER_DAY} solved`}`}
+                  onClick={() => (d === today ? showToday() : setPicked(d))}
+                >
+                  {d}
+                  <i aria-hidden="true"><i style={{ width: `${(count / PER_DAY) * 100}%` }} /></i>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </div>
     </div>
   );
 };

@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check, ChevronRight, Clock, HelpCircle, ListOrdered } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, CircleHelp, FileText, ListChecks, Shapes } from 'lucide-react';
 import { SUBJECTS, type Subject, type Topic } from '../../data/core';
 import { isStudied } from '../../services/storage';
 import type { UserProgress } from '../../types';
 import { CourseNav } from '../common/CourseNav';
+import { PaneTabs } from '../common/Workspace';
+import { scrollTop } from '../layout/scrollTop';
 import { Lesson } from './Lesson';
 import { Inline, NoteBody } from './NoteBody';
 import { Quiz } from './Quiz';
@@ -15,7 +17,12 @@ interface CoreViewProps {
 }
 
 type Tab = 'visual' | 'notes' | 'questions' | 'quiz';
-const TABS: [Tab, string][] = [['visual', 'Visual'], ['notes', 'Notes'], ['questions', 'Interview questions'], ['quiz', 'Quiz']];
+const TABS = [
+  { id: 'visual', label: 'Visual', icon: Shapes },
+  { id: 'notes', label: 'Notes', icon: FileText },
+  { id: 'questions', label: 'Interview questions', icon: CircleHelp },
+  { id: 'quiz', label: 'Quiz', icon: ListChecks },
+];
 const SHORT: Record<string, string> = { oop: 'OOP', dbms: 'DBMS', os: 'OS', cn: 'Networks' };
 const LAST_KEY = 'squidql:last-lesson';
 
@@ -55,7 +62,7 @@ export const CoreView: React.FC<CoreViewProps> = ({ progress, onToggle }) => {
   const openLesson = (key: string) => {
     setCurrent(key);
     try { localStorage.setItem(LAST_KEY, key); } catch { /* storage is blocked */ }
-    window.scrollTo({ top: 0 });
+    scrollTop();
   };
 
   const following = ALL[at + 1];
@@ -63,7 +70,7 @@ export const CoreView: React.FC<CoreViewProps> = ({ progress, onToggle }) => {
   const steps = topic.visual?.steps.length ?? 0;
 
   return (
-    <div className="cs">
+    <div className="cs ap-full">
       <CourseNav
         title="Core subjects"
         count={`${ALL.length} lessons`}
@@ -76,6 +83,7 @@ export const CoreView: React.FC<CoreViewProps> = ({ progress, onToggle }) => {
       />
 
       <div className="cs-main">
+        <PaneTabs label={topic.title} tabs={tabs} current={shown} onPick={(id) => setTab(id as Tab)} />
         <select className="nb-input cs-select" aria-label="Lesson" value={current} onChange={(e) => openLesson(e.target.value)}>
           {SUBJECTS.map((s) => (
             <optgroup key={s.id} label={s.name}>
@@ -86,20 +94,13 @@ export const CoreView: React.FC<CoreViewProps> = ({ progress, onToggle }) => {
 
         <header className="cs-head">
           <p className="cs-crumbs">{subject.name} <i>/</i> Lesson {subject.topics.indexOf(topic) + 1} of {subject.topics.length}</p>
-          <div className="cs-title">
-            <h1>{topic.title}</h1>
-            <p className="cs-chips">
-              {steps > 0 && <span className="cs-chip vz-yellow"><Clock size={14} aria-hidden="true" /> {Math.max(2, Math.round(steps * 0.6))} min</span>}
-              {steps > 0 && <span className="cs-chip vz-violet"><ListOrdered size={14} aria-hidden="true" /> {steps} steps</span>}
-              {topic.questions.length > 0 && <span className="cs-chip vz-green"><HelpCircle size={14} aria-hidden="true" /> {topic.questions.length} {topic.questions.length === 1 ? 'question' : 'questions'}</span>}
-            </p>
-          </div>
-          <div className="cs-under">
-            {topic.visual && <p>{topic.visual.about}</p>}
-            <div role="tablist" aria-label={topic.title}>
-              {tabs.map(([id, label]) => <button key={id} role="tab" aria-selected={shown === id} onClick={() => setTab(id)} className="nb-tab">{label}</button>)}
-            </div>
-          </div>
+          <h1>{topic.title}</h1>
+          <p className="cs-chips">
+            {steps > 0 && <span className="nb-tag">{Math.max(2, Math.round(steps * 0.6))} min</span>}
+            {steps > 0 && <span className="nb-tag">{steps} steps</span>}
+            {topic.questions.length > 0 && <span className="nb-tag">{topic.questions.length} {topic.questions.length === 1 ? 'question' : 'questions'}</span>}
+            {topic.visual && <span className="cs-about">{topic.visual.about}</span>}
+          </p>
         </header>
 
         {shown === 'visual' && topic.visual && (

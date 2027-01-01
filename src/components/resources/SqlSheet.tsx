@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, BarChart3, ExternalLink, FileText, ListOrdered } from 'lucide-react';
+import { ExternalLink, FileText } from 'lucide-react';
 import { ALL_CHALLENGES, CHALLENGES } from '../../data/challenges';
 import { SQL_RESOURCES } from '../../data/resources';
 import type { Challenge, UserProgress } from '../../types';
-import { ProblemFilter, type DifficultyFilter } from '../common/CourseNav';
-import { TopicCard } from '../common/TopicCard';
+import { ProblemFilter, ProblemTable, SheetHead, SheetPage, TopicRow, type DifficultyFilter } from '../common/Sheet';
 import { SolutionDialog } from './SolutionDialog';
 
 /** What each SQL 50 level practises, by its name in the problem data. */
@@ -49,10 +48,11 @@ interface SqlSheetProps {
   onOpen: (problem: Challenge) => void;
   /** Opens a track, or all tracks when there is no id. */
   onTrack: (id?: string) => void;
+  onChallenge: () => void;
 }
 
-/** SQL Practice: a card for every track, and the problems of one track by section. */
-export const SqlSheet: React.FC<SqlSheetProps> = ({ progress, onOpen, onTrack }) => {
+/** SQL practice: a row for every track, and the problems of one track by section. */
+export const SqlSheet: React.FC<SqlSheetProps> = ({ progress, onOpen, onTrack, onChallenge }) => {
   const solved = (p: Challenge) => !!progress.completedChallenges[p.id];
   const count = (problems: Challenge[]) => problems.filter(solved).length;
 
@@ -73,84 +73,50 @@ export const SqlSheet: React.FC<SqlSheetProps> = ({ progress, onOpen, onTrack })
 
   const q = query.trim().toLowerCase();
   const filtering = q !== '' || difficulty !== 'All';
-  // The number is the place in the track, so it stays the same in a search.
-  const shown = (track ? track.sections : TRACKS)
+  const groups = (track ? track.sections : TRACKS)
     .map((s) => ({
-      s,
-      problems: s.problems
+      name: track?.sections.length === 1 ? undefined : s.name,
+      note: track ? `${count(s.problems)} / ${s.problems.length}${'note' in s && s.note ? ` · ${s.note}` : ''}` : undefined,
+      rows: s.problems
+        // The number is the place in the track, so it stays the same in a search.
         .map((p) => ({ p, number: (track ?? (s as Track)).problems.indexOf(p) + 1 }))
-        .filter(({ p }) => (difficulty === 'All' || p.difficulty === difficulty) && `${p.title} ${p.description} ${p.section ?? ''} ${track ? '' : s.name}`.toLowerCase().includes(q)),
+        .filter(({ p }) => (difficulty === 'All' || p.difficulty === difficulty) && `${p.title} ${p.description} ${p.section ?? ''} ${track ? '' : s.name}`.toLowerCase().includes(q))
+        .map(({ p, number }) => ({
+          key: p.id,
+          number,
+          title: p.title,
+          difficulty: p.difficulty,
+          done: solved(p),
+          topics: p.concepts,
+          open: () => onOpen(p),
+          // SQL 50 is a workout, so its solutions stay hidden.
+          action: !CHALLENGES.includes(p) && <button className="sh-link" onClick={() => setSolution(p)} aria-label={`Solution of ${p.title}`}><FileText size={14} aria-hidden="true" /></button>,
+        })),
     }))
-    .filter((x) => x.problems.length > 0);
+    .filter((g) => g.rows.length > 0);
 
-  const list = (
-    <section className="cs-list" aria-label={track || filtering ? 'Problems' : 'Tracks'}>
-      <ProblemFilter query={query} difficulty={difficulty} placeholder={track ? `Search ${track.name}…` : 'Search all problems or tracks…'} onQuery={setQuery} onDifficulty={setDifficulty} />
-      {track || filtering ? (
-        <div className="cs-rows">
-          {shown.length === 0 && <p className="cs-empty">No problems match your search.</p>}
-          {shown.map(({ s, problems }) => (
-            <React.Fragment key={s.name}>
-              {track?.sections.length !== 1 && <h2><b>{s.name}</b><span>{count(s.problems)}/{s.problems.length}</span>{'note' in s && s.note && <span>{s.note}</span>}</h2>}
-              {problems.map(({ p, number }) => (
-                <div key={p.id} className={`nb-row ${solved(p) ? 'nb-row-done' : ''}`} onClick={() => onOpen(p)}>
-                  <span className="w-6 shrink-0 text-xs font-medium nb-muted">{String(number).padStart(2, '0')}</span>
-                  <button className="flex-1 min-w-0 text-left text-sm font-medium hover:underline underline-offset-4">{p.title}{solved(p) && <span className="sr-only"> (solved)</span>}</button>
-                  {!CHALLENGES.includes(p) && (
-                    <button onClick={(e) => { e.stopPropagation(); setSolution(p); }} aria-label={`Solution of ${p.title}`} className="flex items-center gap-1.5 shrink-0 text-xs font-medium nb-muted hover:underline underline-offset-4">
-                      <FileText className="w-3.5 h-3.5" /><span className="hidden sm:inline">Solution</span>
-                    </button>
-                  )}
-                  <span className={`nb-diff nb-diff-${p.difficulty.toLowerCase()} min-w-[64px] justify-center shrink-0`}>{p.difficulty}</span>
-                </div>
-              ))}
-            </React.Fragment>
-          ))}
-        </div>
-      ) : (
-        <ul className="tp-grid">
-          {TRACKS.map((t, n) => (
-            <TopicCard key={t.id} name={t.name} total={t.problems.length} number={n + 1} done={count(t.problems)} onOpen={() => onTrack(t.id)} />
-          ))}
-        </ul>
-      )}
-    </section>
-  );
+  const problems = track?.problems ?? everything;
+  const next = problems.find((p) => !solved(p));
+  const hasSolutions = groups.some((g) => g.rows.some((r) => r.action));
 
   return (
-    <div className={`cs ${track ? 'is-single' : 'is-topics'}`}>
-      <div className="cs-main">
-        {track ? (
-          <header className="cs-head">
-            <button onClick={() => onTrack()} className="nb-btn nb-btn-sm mb-3"><ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" /> All tracks</button>
-            <div className="cs-title">
-              <h1>{TRACKS.indexOf(track) + 1}. {track.name}</h1>
-              <p className="cs-chips">
-                <span className="cs-chip vz-yellow"><BarChart3 size={14} aria-hidden="true" /> {track.level}</span>
-                <span className="cs-chip vz-green"><ListOrdered size={14} aria-hidden="true" /> {count(track.problems)} of {track.problems.length} solved</span>
-              </p>
-            </div>
-            <div className="cs-under">
-              <p>{track.about}</p>
-              {track.site && <a href={track.site} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm underline underline-offset-4 nb-accent">Official site <ExternalLink size={14} aria-hidden="true" /></a>}
-            </div>
-          </header>
-        ) : (
-          <header className="cs-head">
-            <div className="cs-title">
-              <h1>SQL Practice</h1>
-              <div className="tp-total">
-                <span>{count(everything)} of {everything.length} solved</span>
-                <div className="nb-progress"><span style={{ width: `${(count(everything) / everything.length) * 100}%` }} /></div>
-              </div>
-            </div>
-            <div className="cs-under"><p>{TRACKS.length} tracks. Open one to see its problems.</p></div>
-          </header>
-        )}
-        {list}
-      </div>
-
+    <SheetPage progress={progress} onChallenge={onChallenge} next={next && { title: next.title, note: `${TRACKS.find((t) => t.problems.includes(next))!.name} · ${next.difficulty}`, open: () => onOpen(next) }}>
+      <SheetHead
+        crumbs={track ? [{ label: 'Practice' }, { label: 'SQL practice', open: () => onTrack() }] : [{ label: 'Practice' }]}
+        title={track ? track.name : 'SQL practice'}
+        about={track ? track.about : `${TRACKS.length} tracks. Write real queries against sample tables and check them with test cases.`}
+        problems={problems.map((p) => ({ difficulty: p.difficulty, done: solved(p) }))}
+      >
+        {track && <span className="nb-tag">{track.level}</span>}
+        {track?.site && <a href={track.site} target="_blank" rel="noopener noreferrer" className="sh-link">Official site <ExternalLink size={14} aria-hidden="true" /></a>}
+      </SheetHead>
+      <ProblemFilter query={query} difficulty={difficulty} placeholder={track ? 'Search this track' : 'Search problems or tracks'} count={groups.reduce((n, g) => n + g.rows.length, 0)} onQuery={setQuery} onDifficulty={setDifficulty} />
+      {track || filtering ? <ProblemTable groups={groups} action={hasSolutions ? 'Solution' : undefined} /> : (
+        <ul className="sh-topics">
+          {TRACKS.map((t) => <TopicRow key={t.id} name={t.name} total={t.problems.length} done={count(t.problems)} onOpen={() => onTrack(t.id)} />)}
+        </ul>
+      )}
       {solution && <SolutionDialog problem={solution} onClose={() => setSolution(null)} onOpen={() => onOpen(solution)} />}
-    </div>
+    </SheetPage>
   );
 };

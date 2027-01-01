@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronRight, FileText, Folder, Search } from 'lucide-react';
-import type { Difficulty } from '../../types';
+import { Check, ChevronRight, FileText, Folder } from 'lucide-react';
 import './course.css';
 
 export interface CourseItem { key: string; title: string; done: boolean }
@@ -109,28 +108,4 @@ export const Checklist: React.FC<{ title: string; items: { text: string; done: b
       {items.map((i) => <li key={i.text} className={i.done ? 'is-done' : ''}><i><Check size={12} aria-hidden="true" /></i>{i.text}</li>)}
     </ul>
   </section>
-);
-
-export type DifficultyFilter = 'All' | Difficulty;
-
-interface ProblemFilterProps {
-  query: string;
-  difficulty: DifficultyFilter;
-  placeholder: string;
-  onQuery: (q: string) => void;
-  onDifficulty: (d: DifficultyFilter) => void;
-}
-
-export const ProblemFilter: React.FC<ProblemFilterProps> = ({ query, difficulty, placeholder, onQuery, onDifficulty }) => (
-  <div className="cs-filter">
-    <label>
-      <Search size={16} aria-hidden="true" />
-      <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="nb-input !pl-10" />
-    </label>
-    <div role="group" aria-label="Difficulty">
-      {(['All', 'Easy', 'Medium', 'Hard'] as const).map((d) => (
-        <button key={d} aria-pressed={difficulty === d} onClick={() => onDifficulty(d)} className="nb-tab">{d}</button>
-      ))}
-    </div>
-  </div>
 );

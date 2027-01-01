@@ -9,20 +9,9 @@ import { recordChallengeSolved, saveQueryDraft, getQueryDraft } from '../../serv
 import { EDITOR_OPTIONS, defineEditorTheme, remeasureEditorFont } from './editorSetup';
 import { SqlSheet } from '../resources/SqlSheet';
 import confetti from 'canvas-confetti';
-import {
-  Play,
-  RotateCcw,
-  ChevronLeft,
-  ChevronRight,
-  Check,
-  Zap,
-  ArrowLeft,
-  ChevronDown,
-  ChevronUp,
-  AlertTriangle,
-  Terminal,
-  Database,
-} from 'lucide-react';
+import { AlertTriangle, Check, FileText, ListOrdered, RotateCcw } from 'lucide-react';
+import { Fold, ProblemLinks, ProblemNav, RunButtons, Workspace } from '../common/Workspace';
+import { scrollTop } from '../layout/scrollTop';
 
 interface SqlQuestionsViewProps {
   initialQuestionId?: number | null;
@@ -60,9 +49,8 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   const [submissionResult, setSubmissionResult] = useState<SubmissionResult | null>(null);
   const [isExecuting, setIsExecuting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showHints, setShowHints] = useState(false);
-  const [hintsUnlocked, setHintsUnlocked] = useState(0);
-  const [mobileWorkspaceTab, setMobileWorkspaceTab] = useState<'problem' | 'editor'>('editor');
+  const [tab, setTab] = useState('problem');
+  const [panelOpen, setPanelOpen] = useState(false);
   const [testCases, setTestCases] = useState<TestCaseRun[]>([]);
   const [testsLoading, setTestsLoading] = useState(false);
   const [outputTab, setOutputTab] = useState<'result' | 'tests'>('result');
@@ -75,8 +63,8 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
       setCode(draft || activeQuestion.initialQuery);
       setQueryResult(null);
       setSubmissionResult(null);
-      setShowHints(false);
-      setHintsUnlocked(0);
+      setTab('problem');
+      setPanelOpen(false);
       setOutputTab('result');
       setSelectedTestId(1);
     }
@@ -103,7 +91,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
 
   const handleSelectQuestion = (id: number) => {
     setActiveQuestionId(id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollTop();
   };
 
   const handleBackToList = () => {
@@ -122,6 +110,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   const handleRunQuery = async () => {
     if (!activeQuestion) return;
     setIsExecuting(true);
+    setPanelOpen(true);
     try {
       const res = await executeQuery(code, activeQuestion.tables);
       setQueryResult(res);
@@ -143,6 +132,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   const handleSubmitQuery = async () => {
     if (!activeQuestion) return;
     setIsSubmitting(true);
+    setPanelOpen(true);
     try {
       const subResult = await submitChallengeQuery(code, activeQuestion);
       setSubmissionResult(subResult);
@@ -165,7 +155,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
         const { progress: updated } = recordChallengeSolved(
           activeQuestion.id,
           subResult.executionTimeMs || 0,
-          hintsUnlocked,
+          0,
           progress
         );
 
@@ -191,7 +181,7 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
   };
 
   if (!activeQuestion) {
-    return <SqlSheet progress={progress} onOpen={(p) => handleSelectQuestion(p.id)} onTrack={(id) => onNavigate?.('resources', undefined, id)} />;
+    return <SqlSheet progress={progress} onOpen={(p) => handleSelectQuestion(p.id)} onTrack={(id) => onNavigate?.('resources', undefined, id)} onChallenge={() => onNavigate?.('challenge')} />;
   }
 
   // -------------------------------------------------------------
@@ -224,238 +214,113 @@ export const SqlQuestionsView: React.FC<SqlQuestionsViewProps> = ({
       : 'SQL 50 workout'
   );
 
+  const totals = submissionResult?.totalCount ? ` ${submissionResult.passedCount}/${submissionResult.totalCount}` : testCases.length ? ` ${testCases.length}` : '';
+
   return (
-    <div className="flex-1 flex flex-col nb-page">
-      {/* Workspace navigation bar */}
-      <div className="nb-surface px-4 sm:px-6 py-3 flex items-center justify-between gap-3" style={{ borderBottom: '1px solid var(--nb-ink)' }}>
-        <button onClick={handleBackToList} className="nb-btn nb-btn-sm shrink-0">
-          <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
-          <span className="hidden sm:inline">{cameFromChallenge() ? 'Challenge' : activeQuestion.track && activeQuestion.track !== 'workout-50' ? 'Study plan' : 'Problems'}</span>
-        </button>
-
-        <div className="flex items-center gap-2 min-w-0 max-w-md">
-          <span className="nb-tag shrink-0 hidden sm:inline-flex">{trackBadgeName}</span>
-          <span className="font-display text-xs sm:text-base truncate nb-text">{activeQuestion.title}</span>
-          {isCurrentSolved && (
-            <span className="nb-diff nb-diff-easy shrink-0">
-              <Check className="w-3 h-3 stroke-[3] mr-1" /> Solved
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={() => prevQuestion && handleSelectQuestion(prevQuestion.id)}
-            disabled={!prevQuestion}
-            className="nb-btn nb-btn-sm nb-btn-icon !w-8 !h-8"
-            title="Previous problem"
-            aria-label="Previous problem"
-          >
-            <ChevronLeft className="w-4 h-4 stroke-[3]" />
-          </button>
-          <span className="text-xs font-medium nb-muted">
-            {currentIndex >= 0 ? currentIndex + 1 : 1}/{currentTrackList.length}
-          </span>
-          <button
-            onClick={() => nextQuestion && handleSelectQuestion(nextQuestion.id)}
-            disabled={!nextQuestion}
-            className="nb-btn nb-btn-sm nb-btn-icon !w-8 !h-8"
-            title="Next problem"
-            aria-label="Next problem"
-          >
-            <ChevronRight className="w-4 h-4 stroke-[3]" />
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile panel switcher */}
-      <div role="tablist" className="flex md:hidden gap-2 p-2 nb-surface" style={{ borderBottom: '1px solid var(--nb-ink)' }}>
-        <button role="tab" aria-selected={mobileWorkspaceTab === 'problem'} onClick={() => setMobileWorkspaceTab('problem')} className="nb-tab flex-1">
-          Problem
-        </button>
-        <button role="tab" aria-selected={mobileWorkspaceTab === 'editor'} onClick={() => setMobileWorkspaceTab('editor')} className="nb-tab flex-1">
-          SQL editor
-        </button>
-      </div>
-
-      {/* Two-panel layout */}
-      <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-        {/* LEFT: problem */}
-        <div
-          className={`w-full md:w-1/2 p-5 sm:p-7 overflow-y-auto nb-panel space-y-7 nb-page-solid ${mobileWorkspaceTab === 'editor' ? 'hidden md:block' : 'block'}`}
-          style={{ borderRight: '1px solid var(--nb-ink)' }}
-        >
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`nb-diff nb-diff-${activeQuestion.difficulty.toLowerCase()}`}>{activeQuestion.difficulty}</span>
-              {activeQuestion.levelTitle && <span className="text-xs font-medium nb-muted">{activeQuestion.levelTitle}</span>}
-              <span className="text-xs font-medium nb-muted ml-auto">+{activeQuestion.xp} XP</span>
-            </div>
-            <h2 className="font-display text-2xl sm:text-3xl nb-text">{activeQuestion.title}</h2>
-          </div>
-
-          <ProblemStatement challenge={activeQuestion} expectedColumns={sampleTest?.expected.columns} testCount={testCases.length || undefined} />
-
-          <div className="space-y-4">
-            <div className="nb-label flex items-center gap-2 !text-[var(--nb-text)]">
-              <Database className="w-3.5 h-3.5 nb-accent" /> Sample data
-            </div>
-            {activeQuestion.tables.map((table) => (
-              <SampleTable key={table.name} table={table} />
-            ))}
-          </div>
-
-          <ExpectedOutputCard expected={sampleTest?.expected} explanation={activeQuestion.explanation} loading={testsLoading} />
-
-          {/* Hints */}
-          <div className="space-y-3">
-            <button onClick={() => setShowHints(!showHints)} className="nb-btn nb-btn-sm" aria-expanded={showHints}>
-              {showHints ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-              {showHints ? 'Hide hints' : 'Need a hint?'}
-            </button>
-            {showHints &&
-              activeQuestion.hints.map((hint, idx) => (
-                <div key={idx} className="nb-card p-3.5 text-sm font-medium leading-relaxed" style={{ borderWidth: 1, boxShadow: 'var(--nb-soft)' }}>
-                  <span className="nb-label mr-1.5">Hint {idx + 1}</span>
-                  {hint}
-                </div>
-              ))}
-          </div>
-        </div>
-
-        {/* RIGHT: editor + output */}
-        <div className={`w-full md:w-1/2 flex flex-col justify-between overflow-hidden nb-panel nb-surface ${mobileWorkspaceTab === 'problem' ? 'hidden md:flex' : 'flex'}`}>
-          <div className="nb-head !py-2">
-            <span className="flex items-center gap-2">
-              <Terminal className="w-4 h-4" /> query.sql
-            </span>
-            <button onClick={handleReset} className="flex items-center gap-1 hover:underline underline-offset-4" title="Reset query">
-              <RotateCcw className="w-3.5 h-3.5" /> Reset
-            </button>
-          </div>
-
-          <div className="h-[260px] md:h-auto md:flex-1 md:min-h-[160px]">
-            <Editor
-              height="100%"
-              defaultLanguage="sql"
-              value={code}
-              onChange={handleEditorChange}
-              onMount={remeasureEditorFont}
-              theme="squidql"
-              beforeMount={defineEditorTheme}
-              options={EDITOR_OPTIONS}
-            />
-          </div>
-
-          {/* Run / Submit */}
-          <div className="p-3 flex items-center justify-end gap-3 nb-surface-2" style={{ borderTop: '1px solid var(--nb-ink)', borderBottom: '1px solid var(--nb-ink)' }}>
-            <button onClick={handleRunQuery} disabled={isExecuting} aria-busy={isExecuting} className="nb-btn">
-              <Play className="w-3.5 h-3.5 fill-current" />
-              {isExecuting ? 'Running…' : 'Run'}
-            </button>
-            <button onClick={handleSubmitQuery} disabled={isSubmitting} aria-busy={isSubmitting} className="nb-btn nb-btn-primary">
-              <Zap className="w-3.5 h-3.5 fill-current" />
-              {isSubmitting ? 'Checking…' : 'Submit'}
-            </button>
-          </div>
-
-          {/* Output tabs */}
-          <div role="tablist" className="flex items-center gap-2 px-4 pt-3 pb-1">
-            <button role="tab" aria-selected={outputTab === 'result'} onClick={() => setOutputTab('result')} className="nb-tab">
-              Result
-            </button>
-            <button role="tab" aria-selected={outputTab === 'tests'} onClick={() => setOutputTab('tests')} className="nb-tab flex items-center gap-1.5">
-              Test cases
-              <span className="opacity-80">
-                {submissionResult?.totalCount ? `${submissionResult.passedCount}/${submissionResult.totalCount}` : testCases.length || ''}
-              </span>
-            </button>
-          </div>
-
-          {/* Output */}
-          <div className="h-80 md:h-auto md:flex-1 md:min-h-[160px] overflow-y-auto p-4 text-xs">
-            {outputTab === 'tests' ? (
-              <TestCasesPanel
-                tests={shownTests}
-                loading={testsLoading}
-                submitted={!!submissionResult?.testResults}
-                selectedId={selectedTestId}
-                onSelect={setSelectedTestId}
-              />
-            ) : submissionResult ? (
-              submissionResult.success ? (
-                <div className="nb-card overflow-hidden" style={{ borderColor: 'var(--nb-pass-edge)', boxShadow: 'var(--nb-soft)' }}>
-                  <div className="nb-head nb-head-pass">
-                    <span className="flex items-center gap-2">
-                      <Check className="w-4 h-4 stroke-[3]" /> Accepted
-                    </span>
-                    <span className="text-xs">+{activeQuestion.xp} XP</span>
-                  </div>
-                  <div className="p-4 space-y-3">
-                    <p className="text-sm font-medium nb-text">
-                      All {submissionResult.totalCount} test cases passed in {submissionResult.executionTimeMs?.toFixed(0)}ms.
-                    </p>
-                    {nextQuestion && (
-                      <button onClick={() => handleSelectQuestion(nextQuestion.id)} className="nb-btn nb-btn-primary nb-btn-sm">
-                        Next problem →
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="nb-card overflow-hidden" style={{ borderColor: 'var(--nb-fail-edge)', boxShadow: 'var(--nb-soft)' }}>
-                  <div className="nb-head nb-head-fail">
-                    <span className="flex items-center gap-2">
-                      <AlertTriangle className="w-4 h-4 stroke-[2.5]" /> Wrong answer
-                    </span>
-                    {submissionResult.totalCount ? (
-                      <span className="text-xs">
-                        {submissionResult.passedCount}/{submissionResult.totalCount} passed
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="p-4 space-y-3">
-                    <p className="text-sm font-medium leading-relaxed nb-text">{submissionResult.message}</p>
-                    {submissionResult.testResults && (
-                      <button onClick={() => setOutputTab('tests')} className="nb-btn nb-btn-sm">
-                        Compare with expected →
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )
-            ) : queryResult ? (
-              queryResult.error ? (
-                <div className="nb-card overflow-hidden" style={{ borderColor: 'var(--nb-fail-edge)', boxShadow: 'var(--nb-soft)' }}>
-                  <div className="nb-head nb-head-fail">SQL error</div>
-                  <pre className="p-4 text-xs font-medium whitespace-pre-wrap nb-text">{queryResult.error}</pre>
-                </div>
-              ) : queryResult.rowCount === 0 ? (
-                <div className="nb-card p-4 text-sm font-medium nb-muted">Query returned 0 rows.</div>
-              ) : (
-                <div className="space-y-3">
-                  <div className="nb-label !text-[var(--nb-muted)]">
-                    Result · {queryResult.rowCount} rows · {queryResult.executionTimeMs.toFixed(0)}ms
-                  </div>
-                  <div className="nb-card overflow-hidden" style={{ borderWidth: 1, boxShadow: 'var(--nb-soft)' }}>
-                    <ResultTable result={queryResult} maxHeight="max-h-52" />
-                  </div>
-                  {sampleTest && (
-                    <div className="text-xs font-medium nb-muted">
-                      Run uses the sample data only. Compare with the expected output, then Submit to check all {testCases.length} test cases.
-                    </div>
-                  )}
-                </div>
-              )
-            ) : (
-              <div className="h-full flex flex-col items-center justify-center gap-2 text-center">
-                <Play className="w-6 h-6 nb-muted" />
-                <p className="text-xs font-medium nb-muted">Run to see your result · Submit to check all test cases</p>
+    <Workspace
+      key={activeQuestion.id}
+      tab={tab}
+      onTab={setTab}
+      tabs={[
+        {
+          id: 'problem',
+          label: 'Problem',
+          icon: FileText,
+          content: (
+            <article className="pb">
+              <h1>{currentIndex + 1}. {activeQuestion.title}</h1>
+              <div className="pb-tags">
+                <span className={`nb-diff nb-diff-${activeQuestion.difficulty.toLowerCase()}`}>{activeQuestion.difficulty}</span>
+                <span className="nb-tag">{trackBadgeName}</span>
+                <span className="nb-tag">+{activeQuestion.xp} XP</span>
               </div>
-            )}
+              <ProblemStatement challenge={activeQuestion} expectedColumns={sampleTest?.expected.columns} />
+              <h2>Sample data:</h2>
+              <div className="space-y-3">{activeQuestion.tables.map((table) => <SampleTable key={table.name} table={table} />)}</div>
+              <ExpectedOutputCard expected={sampleTest?.expected} explanation={activeQuestion.explanation} loading={testsLoading} />
+              {activeQuestion.hints.length > 0 && <h2>Stuck?</h2>}
+              {activeQuestion.hints.map((hint, n) => <Fold key={hint} title={`Hint ${n + 1}`}><p>{hint}</p></Fold>)}
+            </article>
+          ),
+        },
+        {
+          id: 'track',
+          label: 'Track',
+          icon: ListOrdered,
+          content: <ProblemLinks items={currentTrackList.map((c) => ({ key: c.id, title: c.title, difficulty: c.difficulty, done: !!progress.completedChallenges[c.id], current: c.id === activeQuestion.id, open: () => handleSelectQuestion(c.id) }))} />,
+        },
+      ]}
+      foot={
+        <ProblemNav
+          back={cameFromChallenge() ? 'Challenge' : 'Problems'}
+          onBack={handleBackToList}
+          position={currentIndex + 1}
+          total={currentTrackList.length}
+          onPrev={prevQuestion ? () => handleSelectQuestion(prevQuestion.id) : undefined}
+          onNext={nextQuestion ? () => handleSelectQuestion(nextQuestion.id) : undefined}
+        />
+      }
+      file="query.sql"
+      fileNote={isCurrentSolved && <span className="nb-diff nb-diff-easy"><Check size={12} aria-hidden="true" /> Solved</span>}
+      tools={
+        <>
+          <span className="ws-lang">SQLite</span>
+          <RunButtons running={isExecuting ? 'run' : isSubmitting ? 'submit' : null} onRun={handleRunQuery} onSubmit={handleSubmitQuery} />
+        </>
+      }
+      editor={
+        <Editor
+          height="100%"
+          defaultLanguage="sql"
+          value={code}
+          onChange={handleEditorChange}
+          onMount={remeasureEditorFont}
+          theme="squidql"
+          beforeMount={defineEditorTheme}
+          options={EDITOR_OPTIONS}
+        />
+      }
+      panel={{
+        tabs: [{ id: 'result', label: 'Result' }, { id: 'tests', label: `Tests${totals}` }],
+        current: outputTab,
+        onPick: (id) => setOutputTab(id as 'result' | 'tests'),
+        open: panelOpen,
+        onOpen: setPanelOpen,
+        content: outputTab === 'tests' ? (
+          <TestCasesPanel tests={shownTests} loading={testsLoading} submitted={!!submissionResult?.testResults} selectedId={selectedTestId} onSelect={setSelectedTestId} />
+        ) : submissionResult ? (
+          <div className={`ws-verdict ${submissionResult.success ? 'is-pass' : 'is-fail'}`}>
+            {submissionResult.success ? <Check size={16} aria-hidden="true" /> : <AlertTriangle size={16} aria-hidden="true" />}
+            <p>
+              <b>{submissionResult.success ? 'Accepted' : 'Wrong answer'}</b>
+              {submissionResult.success
+                ? `All ${submissionResult.totalCount} test cases passed in ${submissionResult.executionTimeMs?.toFixed(0)}ms. +${activeQuestion.xp} XP`
+                : submissionResult.message}
+            </p>
+            {submissionResult.success && nextQuestion && <button onClick={() => handleSelectQuestion(nextQuestion.id)} className="nb-btn nb-btn-primary">Next problem</button>}
+            {!submissionResult.success && submissionResult.testResults && <button onClick={() => setOutputTab('tests')} className="nb-btn">Compare</button>}
           </div>
-        </div>
-      </div>
-    </div>
+        ) : queryResult?.error ? (
+          <div className="ws-verdict is-fail"><AlertTriangle size={16} aria-hidden="true" /><p><b>SQL error</b>{queryResult.error}</p></div>
+        ) : queryResult ? (
+          <div className="space-y-3">
+            <p className="nb-label">{queryResult.rowCount} {queryResult.rowCount === 1 ? 'row' : 'rows'} · {queryResult.executionTimeMs.toFixed(0)}ms</p>
+            {queryResult.rowCount > 0 && <div className="nb-box"><ResultTable result={queryResult} maxHeight="" /></div>}
+            {sampleTest && <p className="nb-muted">Run uses the sample data only. Submit checks all {testCases.length} test cases.</p>}
+          </div>
+        ) : (
+          <div className="ws-empty">
+            <b>You have not run your query yet</b>
+            <p>Run shows its result on the sample data. Submit checks all test cases.</p>
+          </div>
+        ),
+      }}
+      status={
+        <>
+          <span>Draft saved on this device</span>
+          <button className="ap-icon" onClick={handleReset} aria-label="Reset the query" title="Reset the query"><RotateCcw size={14} /></button>
+        </>
+      }
+    />
   );
 };

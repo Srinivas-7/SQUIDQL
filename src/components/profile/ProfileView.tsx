@@ -1,132 +1,84 @@
 import React from 'react';
+import { ArrowRight, CircleCheck, Flame, Target, Trophy, Zap } from 'lucide-react';
+import { ALL_CHALLENGES } from '../../data/challenges';
+import { DSA_PATTERNS, DSA_SLUGS } from '../../data/dsa';
+import { isStudied } from '../../services/storage';
 import type { UserProfile, UserProgress } from '../../types';
-import { CHALLENGES, ALL_CHALLENGES } from '../../data/challenges';
-import { Check, LogOut, ArrowRight, Zap, Flame, Trophy, Target } from 'lucide-react';
 import { DoodleAvatar } from '../common/DoodleAvatar';
+import { ProblemTable, SheetPage, type ProblemRow } from '../common/Sheet';
 import type { NavPage } from '../layout/Navbar';
 
 interface ProfileViewProps {
   profile: UserProfile;
   progress: UserProgress;
-  onNavigate: (page: NavPage, questionId?: number) => void;
+  onNavigate: (page: NavPage, questionId?: number, trackId?: string) => void;
   onOpenGoogleAuth: () => void;
   onSignOut: () => void;
 }
 
+const DSA_TITLES = new Map(DSA_PATTERNS.flatMap((p) => p.problems.map((x) => [x.slug, { ...x, topic: p.name }] as const)));
+
 export const ProfileView: React.FC<ProfileViewProps> = ({ profile, progress, onNavigate, onOpenGoogleAuth, onSignOut }) => {
-  const solved = progress.completedChallenges || {};
-  const solvedChallenges = ALL_CHALLENGES.filter((c) => !!solved[c.id]);
-  // SQL 50 progress counts only SQL 50 problems (other tracks are listed below).
-  const sql50Solved = CHALLENGES.filter((c) => !!solved[c.id]).length;
-  const sql50Percent = Math.round((sql50Solved / CHALLENGES.length) * 100);
+  const dsaSolved = DSA_SLUGS.filter((slug) => isStudied(progress, `dsa:${slug}`));
+  const sqlSolved = ALL_CHALLENGES.filter((c) => !!progress.completedChallenges[c.id]);
+  const lessons = Object.entries(progress.studyMarks ?? {}).filter(([key, mark]) => key.startsWith('core:') && mark.done).length;
 
   const stats = [
-    { icon: Target, label: 'Solved (all tracks)', value: solvedChallenges.length },
-    { icon: Zap, label: 'Total XP', value: progress.totalXp || 0 },
+    { icon: Target, label: 'Problems solved', value: dsaSolved.length + sqlSolved.length },
+    { icon: Zap, label: 'XP from SQL', value: progress.totalXp || 0 },
     { icon: Flame, label: 'Current streak', value: `${progress.currentStreak || 0}d` },
     { icon: Trophy, label: 'Best streak', value: `${progress.bestStreak || 0}d` },
   ];
+  const courses: { name: string; content: string; page: NavPage; done: string; percent?: number }[] = [
+    { name: 'DSA sheet', content: `${DSA_PATTERNS.length} topics, ${DSA_SLUGS.length} problems`, page: 'dsa', done: `${dsaSolved.length} / ${DSA_SLUGS.length}`, percent: (dsaSolved.length / DSA_SLUGS.length) * 100 },
+    { name: 'SQL practice', content: `${ALL_CHALLENGES.length} problems`, page: 'resources', done: `${sqlSolved.length} / ${ALL_CHALLENGES.length}`, percent: (sqlSolved.length / ALL_CHALLENGES.length) * 100 },
+    { name: 'Core subjects', content: 'OOP, DBMS, OS and networks', page: 'core', done: `${lessons} revised` },
+  ];
+  const solved: ProblemRow[] = [
+    ...dsaSolved.map((slug) => ({ key: slug, ...DSA_TITLES.get(slug)!, topics: [DSA_TITLES.get(slug)!.topic], open: () => onNavigate('dsa', undefined, slug) })),
+    ...sqlSolved.map((c) => ({ key: c.id, title: c.title, difficulty: c.difficulty, topics: ['SQL'], open: () => onNavigate('questions', c.id) })),
+  ].map((row, i) => ({ ...row, number: i + 1, done: true }));
+  const nextSlug = DSA_SLUGS.find((slug) => !dsaSolved.includes(slug));
+  const next = nextSlug ? DSA_TITLES.get(nextSlug) : undefined;
 
   return (
-    <div className="flex-1 py-12 sm:py-16 nb-page">
-      <div className="max-w-3xl mx-auto px-5 sm:px-8 space-y-8">
-        <div className="flex items-center justify-between gap-3 pb-4" style={{ borderBottom: '1px solid var(--nb-ink)' }}>
-          <h1 className="font-display text-2xl sm:text-[32px] leading-tight nb-text">Dashboard</h1>
-          <span className="nb-badge">
-            {sql50Solved}/{CHALLENGES.length} SQL 50
-          </span>
+    <SheetPage progress={progress} onChallenge={() => onNavigate('challenge')} next={next && { title: next.title, note: `${next.topic} · ${next.difficulty}`, open: () => onNavigate('dsa', undefined, next.slug) }}>
+      <header className="sh-hello">
+        {!profile.isGuest && <DoodleAvatar name={profile.username} avatarUrl={profile.avatarUrl} size="md" />}
+        <div>
+          <h1>{profile.isGuest ? 'Your dashboard' : `Hi, ${profile.username}`}</h1>
+          <p>{profile.isGuest ? 'Your progress is saved in this browser. Log in to keep it on every device.' : `${profile.email} · Since ${profile.memberSince}`}</p>
         </div>
+        {profile.isGuest ? <button className="nb-btn nb-btn-white" onClick={onOpenGoogleAuth}>Log in with Google</button> : <button className="nb-btn" onClick={onSignOut}>Sign out</button>}
+      </header>
 
-        {/* Identity */}
-        <section className="nb-card overflow-hidden">
-          <div className="nb-head">
-            <span>{profile.isGuest ? 'Guest session' : 'Signed in'}</span>
-            {!profile.isGuest && <span className="text-xs">Since {profile.memberSince}</span>}
-          </div>
-          <div className="p-6 sm:p-8 space-y-6">
-            {profile.isGuest ? (
-              <div className="space-y-5 text-center py-2">
-                <h2 className="font-display text-xl nb-text">Playing as a guest</h2>
-                <p className="text-base font-medium max-w-md mx-auto nb-muted">
-                  Your progress is saved in this browser. Sign in with Google to keep it safe and use it on any device.
-                </p>
-                <button onClick={onOpenGoogleAuth} className="nb-btn nb-btn-primary">
-                  Continue with Google <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-4 min-w-0">
-                  <DoodleAvatar name={profile.username} avatarUrl={profile.avatarUrl} size="lg" />
-                  <div className="min-w-0 space-y-1">
-                    <h2 className="font-display text-xl sm:text-2xl truncate nb-text">{profile.username}</h2>
-                    <div className="text-xs font-medium truncate nb-muted">{profile.email}</div>
-                  </div>
-                </div>
-                <button onClick={onSignOut} className="nb-btn nb-btn-sm self-start sm:self-auto">
-                  <LogOut className="w-3.5 h-3.5" /> Sign out
-                </button>
-              </div>
-            )}
+      <dl className="sh-stats">
+        {stats.map((s) => <div key={s.label} className="sh-card"><dt><s.icon size={14} aria-hidden="true" /> {s.label}</dt><dd>{s.value}</dd></div>)}
+      </dl>
 
-            <div className="space-y-2 pt-4" style={{ borderTop: '1px dashed var(--nb-grid)' }}>
-              <div className="flex items-center justify-between text-xs font-medium nb-text">
-                <span>SQL 50 progress</span>
-                <span>
-                  {sql50Solved} / {CHALLENGES.length} ({sql50Percent}%)
-                </span>
-              </div>
-              <div className="nb-progress">
-                <span style={{ width: `${sql50Percent}%` }} />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {stats.map((s) => (
-            <div key={s.label} className="nb-card p-4 space-y-1">
-              <s.icon className="w-5 h-5 nb-accent" />
-              <div className="font-display text-3xl">{s.value}</div>
-              <div className="text-xs font-medium">{s.label}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Solved list */}
-        <section className="nb-card overflow-hidden">
-          <div className="nb-head">
-            <span>Solved problems</span>
-            <span className="text-xs nb-muted">{solvedChallenges.length}</span>
-          </div>
-          {solvedChallenges.length === 0 ? (
-            <div className="p-8 text-center space-y-4">
-              <p className="text-base font-medium nb-muted">No problems solved yet.</p>
-              <button onClick={() => onNavigate('questions', 1)} className="nb-btn nb-btn-primary nb-btn-sm">
-                Start with problem 1 <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ) : (
-            <div>
-              {solvedChallenges.map((c) => (
-                <div key={c.id} onClick={() => onNavigate('questions', c.id)} className="nb-row group">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="nb-check nb-check-on">
-                      <Check className="w-3.5 h-3.5 stroke-[3]" />
-                    </span>
-                    <span className="text-sm font-medium truncate nb-text">{c.title}</span>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className={`nb-diff nb-diff-${c.difficulty.toLowerCase()}`}>{c.difficulty}</span>
-                    <ArrowRight className="w-4 h-4 nb-muted group-hover:translate-x-0.5 transition-transform" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+      <h2 className="sh-title">Your courses</h2>
+      <div className="sh-table sh-courses">
+        <table>
+          <thead><tr><th scope="col">Course</th><th scope="col" className="sh-wide">Content</th><th scope="col">Progress</th></tr></thead>
+          <tbody>
+            {courses.map((c) => (
+              <tr key={c.page} onClick={() => onNavigate(c.page)}>
+                <td><CircleCheck size={14} aria-hidden="true" /><button>{c.name}</button></td>
+                <td className="sh-wide">{c.content}</td>
+                <td><span className="sh-bar">{c.percent !== undefined && <span className="nb-progress"><span style={{ width: `${c.percent}%` }} /></span>}{c.done}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </div>
+
+      <h2 className="sh-title">Solved problems</h2>
+      {solved.length > 0 ? <ProblemTable groups={[{ rows: solved }]} /> : (
+        <div className="sh-card sh-empty">
+          <p>No problems solved yet.</p>
+          <button className="nb-btn mt-3" onClick={() => onNavigate('dsa')}>Open the DSA sheet <ArrowRight size={14} aria-hidden="true" /></button>
+        </div>
+      )}
+    </SheetPage>
   );
 };

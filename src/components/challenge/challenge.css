@@ -1,6 +1,16 @@
 /* The 40-day challenge: the paper ticket, and the page behind it. */
 
-.ch { display: grid; gap: var(--space-7); width: min(960px, 100% - 32px); margin: var(--space-8) auto var(--space-24); }
+.ch { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-5); align-items: start; width: min(1180px, 100% - 32px); margin: var(--space-4) auto var(--space-24); }
+.ch-col { display: grid; gap: var(--space-5); }
+
+/* ---------------- Hero card ---------------- */
+.ch-hero { position: relative; overflow: hidden; min-height: 300px; padding: var(--space-8); border: 1px solid var(--color-stroke-default); border-radius: var(--radius-lg); background: var(--color-card-2); }
+.ch-live { display: inline-flex; align-items: center; gap: var(--space-1-5); padding: var(--space-1) var(--space-2-5); border-radius: var(--radius-sm); background: #193822; color: var(--color-green); font-size: 12px; font-weight: 500; line-height: 16px; }
+.ch-live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.ch-hero h1 { margin-top: var(--space-5); font-size: clamp(24px, 3vw, 32px); font-weight: 600; line-height: 1.25; text-wrap: balance; }
+.ch-hero > p:not(.ch-paper) { max-width: 46ch; margin-top: var(--space-2-5); color: var(--color-text-tertiary); }
+.ch-paper { position: absolute; right: 36px; bottom: 28px; padding: var(--space-4) var(--space-8); background: var(--color-yellow-soft); color: var(--color-paper-ink); font-family: var(--font-hand); font-size: 24px; line-height: 28px; text-align: center; transform: rotate(-8deg); mask: radial-gradient(circle at 0 50%, transparent 10px, #000 10.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 10px, #000 10.5px) right / 51% 100% no-repeat; }
+.ch-paper b { display: block; font-size: 72px; font-weight: 400; line-height: 64px; }
 
 /* ---------------- Ticket ---------------- */
 .ch-ticket {
@@ -31,51 +41,45 @@
 .ch-acts .nb-btn { text-align: left; white-space: normal; }
 .ch-ticket :focus-visible { outline-color: var(--color-action) !important; }
 
-/* Time to the next five: three dark boxes of a fixed width, so the digits do not move */
-.ch-timer { align-self: center; padding: var(--space-6) var(--space-12) var(--space-6) 0; }
-.ch-timer p { margin-bottom: var(--space-2); font-size: 14px; }
-.ch-timer div { display: flex; gap: var(--space-1-5); }
-.ch-timer span { width: 64px; padding: var(--space-2) 0 var(--space-1-5); border-radius: var(--radius-md); background: var(--color-paper-ink); color: var(--color-yellow-soft); text-align: center; }
-.ch-timer b { display: block; font-family: var(--font-code); font-size: 26px; font-weight: 500; line-height: 32px; }
-.ch-timer small { font-size: 12px; line-height: 16px; }
+/* Time to the next five: boxes of a fixed width, so the digits do not move */
+.ch-timer { padding: var(--space-4); border: 1px solid var(--color-stroke-default); border-radius: var(--radius-lg); background: var(--color-card-2); }
+.ch-timer p { margin-bottom: var(--space-3); color: var(--color-text-tertiary); font-size: 12px; }
+.ch-timer div { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.ch-timer span { padding: var(--space-2) 0; border-radius: 10px; background: var(--color-card-3); text-align: center; }
+.ch-timer b { display: block; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 32px; }
+.ch-timer small { color: var(--color-text-tertiary); font-size: 11px; line-height: 16px; }
 
-.ch-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-7); padding: var(--space-1); color: var(--color-text-tertiary); }
-.ch-rules b { display: block; margin-bottom: var(--space-0-5); font-weight: 500; color: var(--color-text-primary); }
+.ch-rules li { padding: var(--space-4); border: 1px solid var(--color-stroke-default); border-radius: var(--radius-lg); background: var(--color-card-2); color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
+.ch-rules b { display: block; margin-bottom: var(--space-1); color: var(--color-text-primary); font-size: 14px; font-weight: 500; line-height: 21px; }
 
 /* ---------------- Problems and days ---------------- */
-.ch-panel { overflow: hidden; border: 1px solid var(--color-stroke-light); border-radius: var(--radius-lg); background: var(--color-card-1); }
-.ch-panel header { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--color-stroke-light); }
-.ch-panel h2 { font-size: 18px; line-height: 26px; }
-.ch-panel header span { font-size: 13px; color: var(--color-text-tertiary); }
+.ch-panel { overflow: hidden; border: 1px solid var(--color-stroke-default); border-radius: var(--radius-lg); background: var(--color-card-2); }
+.ch-panel header { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-stroke-default); }
+.ch-panel h2 { font-size: 14px; line-height: 21px; }
+.ch-panel header span { color: var(--color-text-tertiary); font-size: 12px; }
 
-.ch-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--space-2); padding: var(--space-5); }
-.ch-day {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 44px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-stroke-default);
-  border-radius: var(--radius-sm);
-  background: var(--color-card-2);
-  color: var(--color-text-secondary);
-  transition: background-color 0.15s var(--ease);
-}
-.ch-day b { font-family: var(--font-hand); font-size: 22px; font-weight: 400; }
-.ch-day small { font-size: 12px; }
-.ch-day:hover:not(:disabled) { border-color: var(--color-text-quaternary); }
+.ch-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1-5); padding: var(--space-4); }
+.ch-day { display: grid; place-content: center; justify-items: center; gap: var(--space-1); aspect-ratio: 1; border-radius: var(--radius-md); background: var(--color-card-3); font-size: 12px; font-weight: 500; line-height: 14px; transition: background-color 0.15s var(--ease); }
+.ch-day > i { width: 16px; height: 2px; overflow: hidden; border-radius: 1px; background: #4a4a4a; }
+.ch-day > i > i { display: block; height: 100%; background: var(--color-green); }
+.ch-day:hover:not(:disabled) { background: var(--color-card-3-pressed); }
 .ch-day:disabled { background: none; color: var(--color-text-quaternary); cursor: not-allowed; }
-.ch-day.is-today { background: var(--color-yellow-soft); border-color: var(--color-yellow-soft); color: var(--color-paper-ink); }
-.ch-day.is-done { background: var(--color-pass-bg-2); border-color: var(--color-pass-stroke); color: #ffffff; }
-.ch-day[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--color-bg-1), 0 0 0 4px var(--color-text-primary); }
+.ch-day:disabled > i { visibility: hidden; }
+.ch-day.is-today { background: var(--color-action); }
+.ch-day.is-today > i { background: rgba(255, 255, 255, 0.4); }
+.ch-day.is-today > i > i { background: #ffffff; }
+.ch-day.is-done { background: #193822; color: var(--color-green); }
+.ch-day[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--color-card-2), 0 0 0 3px var(--color-text-primary); }
 
+@media (max-width: 999px) {
+  .ch { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 767px) {
-  .ch { margin-top: var(--space-5); }
+  .ch-hero { padding: var(--space-5); }
+  .ch-paper { position: static; width: fit-content; margin: var(--space-8) auto 0; }
   /* The stub moves to the top, so the tear line runs across */
   .ch-ticket { --notch: 12px; grid-template-columns: minmax(0, 1fr); }
   .ch-stub { display: flex; align-items: baseline; justify-content: flex-start; gap: var(--space-2); padding: var(--space-5) var(--space-7) var(--space-3); border-right: 0; border-bottom: 2px dashed color-mix(in srgb, var(--color-paper-ink) 45%, transparent); }
   .ch-stub b { font-size: 56px; line-height: 56px; }
   .ch-body { padding: var(--space-6) var(--space-7) var(--space-8); }
-  .ch-timer { padding: 0 var(--space-7) var(--space-8); }
-  .ch-rules { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 }

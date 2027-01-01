@@ -31,31 +31,19 @@ export const LoginView: React.FC<LoginViewProps> = ({ onNavigate }) => {
 
   return (
     <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
-      <div className="w-full max-w-xl nb-card overflow-hidden" style={{ boxShadow: 'var(--nb-soft)' }}>
-        <div className="nb-head">
-          <span>Welcome</span>
-          <span className="text-xs">Sign in</span>
-        </div>
-
-        <div className="p-8 sm:p-10 space-y-7">
-          <div className="space-y-4">
-            <h1 className="font-display text-2xl sm:text-[32px] leading-tight leading-tight nb-text">The database doesn't lie.</h1>
-            <span className="nb-highlight font-display text-2xl sm:text-3xl">Your query might.</span>
-            <p className="text-base font-medium pt-2 nb-muted">Write it. Run it. Prove it.</p>
+      <div className="w-full max-w-[420px] nb-card p-6 sm:p-8 space-y-6">
+          <div>
+            <h1 className="text-xl font-semibold">Log in to SquidQL</h1>
+            <p className="mt-1 nb-muted">Your progress moves with you to every device.</p>
           </div>
 
-          <ul className="space-y-2.5">
-            {[
+          <ul className="space-y-3">
+            {([
               [CheckCircle2, 'Keep every solved problem'],
               [Cloud, 'Sync progress across devices'],
               [Flame, 'Track your streak and XP'],
-            ].map(([Icon, text]: any) => (
-              <li key={text} className="flex items-center gap-2.5 text-sm font-medium nb-text">
-                <span className="nb-check nb-check-on">
-                  <Icon className="w-3.5 h-3.5" />
-                </span>
-                {text}
-              </li>
+            ] as const).map(([Icon, text]) => (
+              <li key={text} className="flex items-center gap-2.5 text-[var(--color-text-secondary)]"><Icon size={16} strokeWidth={1.5} className="nb-accent" aria-hidden="true" /> {text}</li>
             ))}
           </ul>
 
@@ -72,7 +60,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onNavigate }) => {
             </div>
           )}
 
-          <button onClick={handleGoogleSignIn} disabled={loading} aria-busy={loading} className="nb-btn nb-btn-primary nb-btn-lg w-full">
+          <button onClick={handleGoogleSignIn} disabled={loading} aria-busy={loading} className="nb-btn nb-btn-white nb-btn-lg w-full">
             <svg className="w-5 h-5 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
               <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
@@ -81,7 +69,6 @@ export const LoginView: React.FC<LoginViewProps> = ({ onNavigate }) => {
             </svg>
             {loading ? 'Connecting…' : 'Continue with Google'}
           </button>
-        </div>
       </div>
     </div>
   );

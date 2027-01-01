@@ -11,7 +11,7 @@ export const defineEditorTheme = (monaco: Monaco) =>
       { token: 'string', foreground: 'F3BE43' },
       { token: 'number', foreground: '31D25E' },
       { token: 'comment', foreground: '898989', fontStyle: 'italic' },
-      { token: 'operator', foreground: 'C1C4CC' },
+      { token: 'operator', foreground: 'C9C9C9' },
       { token: 'identifier', foreground: 'FFFFFF' },
     ],
     colors: {
@@ -20,7 +20,7 @@ export const defineEditorTheme = (monaco: Monaco) =>
       'editorCursor.foreground': '#FFFFFF',
       'editor.lineHighlightBackground': '#1C1C1C',
       'editorLineNumber.foreground': '#6F6F6F',
-      'editorLineNumber.activeForeground': '#C1C4CC',
+      'editorLineNumber.activeForeground': '#C9C9C9',
       'editor.selectionBackground': '#4A8BF74D',
       'editorGutter.background': '#181818',
     },
