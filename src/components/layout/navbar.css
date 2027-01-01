@@ -45,7 +45,7 @@
 .tn-logo img { height: 22px; width: auto; }
 .tn-logo b { font-weight: 400; color: var(--color-brand-primary); }
 
-.tn-links { display: flex; align-items: center; justify-content: center; gap: 47px; }
+.tn-links { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2vw, 32px); }
 .tn-link {
   display: inline-flex;
   align-items: center;
@@ -114,7 +114,7 @@
   .tn-inner { grid-template-columns: auto minmax(0, 1fr) auto; }
   .tn-links { gap: 4px; }
 }
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   .tn-links { display: none; }
   .tn-burger { display: grid; }
   .tn-inner { grid-template-columns: auto 1fr; padding-inline: 12px 8px; }
@@ -123,7 +123,4 @@
 @media (max-width: 479px) {
   /* No room beside "Get started": the menu has the link */
   .tn-ticket.is-guest { display: none; }
-}
-@media (min-width: 768px) and (max-width: 899px) {
-  .tn-link svg { display: none; }
 }

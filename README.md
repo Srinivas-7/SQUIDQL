@@ -1,4 +1,4 @@
-# SquidQL — Learn SQL by Solving Problems
+# NytDev — Learn SQL by Solving Problems
 
 A minimal, lightning-fast, neo-brutalist interactive SQL problem-solving platform. Practice SQL directly in the browser with zero setup using an in-browser WebAssembly SQLite engine.
 

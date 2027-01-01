@@ -7,7 +7,7 @@ const PROFILE_KEY = 'sqlquest_user_profile_v1';
 const defaultProfile: UserProfile = {
   id: 'cadet_' + Math.random().toString(36).substring(2, 9),
   username: 'SQL Cadet',
-  email: 'cadet@squidql.dev',
+  email: 'cadet@nytdev.dev',
   avatarUrl: '🐙',
   memberSince: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
   isGuest: true

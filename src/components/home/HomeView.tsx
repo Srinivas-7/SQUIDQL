@@ -241,6 +241,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ progress, onNavigate }) => {
               <li><a href="#features">Features</a></li>
               <li><button onClick={() => onNavigate('dsa')}>DSA Sheet</button></li>
               <li><button onClick={() => onNavigate('core')}>Core Subjects</button></li>
+              <li><button onClick={() => onNavigate('complexity')}>Time and space complexity</button></li>
               <li><a href="#faq">FAQs</a></li>
             </ul>
           </div>
@@ -270,12 +271,12 @@ export const HomeView: React.FC<HomeViewProps> = ({ progress, onNavigate }) => {
             </ul>
           </div>
           <div>
-            <span className="tn-logo"><img src="/squidql.png" alt="" /><span>Squid<b>QL</b></span></span>
+            <span className="tn-logo"><img src="/logo.svg" alt="" /><span>Nyt<b>Dev</b></span></span>
             <p>Free SQL, DSA and core subject practice in your browser. Write it. Run it. Prove it.</p>
-            <p>Copyright © {new Date().getFullYear()} SquidQL</p>
+            <p>Copyright © {new Date().getFullYear()} NytDev</p>
           </div>
         </div>
-        <div className="sq-giant" aria-hidden="true">SquidQL</div>
+        <div className="sq-giant" aria-hidden="true">NytDev</div>
       </footer>
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Award, BookOpen, ChevronUp, CodeXml, House, LayoutDashboard, LogIn, LogOut, PanelLeft } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, ChevronUp, CodeXml, Gauge, House, LayoutDashboard, LogIn, LogOut, PanelLeft } from 'lucide-react';
 import { CHALLENGE_DAYS, challengeDay } from '../../services/challenge';
 import type { UserProfile, UserProgress } from '../../types';
 import { DoodleAvatar } from '../common/DoodleAvatar';
@@ -75,7 +75,7 @@ export const AppShell: React.FC<AppShellProps> = ({ currentPage, onNavigate, pro
   });
   const day = challengeDay(progress);
   const logo = (
-    <a {...link('home', 'ap-logo')} aria-label="SquidQL home"><img src="/squidql.png" alt="" /><span>Squid<b>QL</b></span></a>
+    <a {...link('home', 'ap-logo')} aria-label="NytDev home"><img src="/logo.svg" alt="" /><span>Nyt<b>Dev</b></span></a>
   );
 
   return (
@@ -98,6 +98,7 @@ export const AppShell: React.FC<AppShellProps> = ({ currentPage, onNavigate, pro
             </ul>
           )}
           <a {...link('core')}><BookOpen size={16} strokeWidth={1.5} aria-hidden="true" /> Core subjects</a>
+          <a {...link('complexity')}><Gauge size={16} strokeWidth={1.5} aria-hidden="true" /> Time and space</a>
           <p className="ap-group">My space</p>
           <a {...link('challenge')}><Award size={16} strokeWidth={1.5} aria-hidden="true" /> {CHALLENGE_DAYS}-day challenge</a>
         </nav>

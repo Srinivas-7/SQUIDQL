@@ -90,7 +90,7 @@ export const AREAS: { page: NavPage; name: string; note: string }[] = [
 ];
 
 export const FAQS: [string, string][] = [
-  ['Is SquidQL really free?', 'Yes. The DSA sheet, every SQL track, the core subject notes and both editors are free to use.'],
+  ['Is NytDev really free?', 'Yes. The DSA sheet, every SQL track, the core subject notes and both editors are free to use.'],
   ['Do I need an account?', 'No. Open a problem and start typing. Sign in with Google only if you want your solved problems and streak on another device.'],
   ['Which languages can I use for DSA?', 'Python, Java and JavaScript. Your code runs in your browser. Every problem also links to LeetCode, where you can use other languages.'],
   ['Which SQL does it use?', 'SQLite, compiled to WebAssembly and running in your browser. Standard SELECT queries, joins, subqueries, CTEs and window functions all work.'],

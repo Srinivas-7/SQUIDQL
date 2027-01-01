@@ -32,6 +32,7 @@ import type { UserProfile, UserProgress } from './types';
 // Loaded on first visit, so the notes do not slow down the home page.
 const DsaView = lazy(() => import('./components/dsa/DsaView').then((m) => ({ default: m.DsaView })));
 const ChallengeView = lazy(() => import('./components/challenge/ChallengeView').then((m) => ({ default: m.ChallengeView })));
+const ComplexityView = lazy(() => import('./components/complexity/ComplexityView').then((m) => ({ default: m.ComplexityView })));
 const CoreView = lazy(() => import('./components/core/CoreView').then((m) => ({ default: m.CoreView })));
 
 export function App() {
@@ -40,6 +41,7 @@ export function App() {
     const path = window.location.pathname.toLowerCase();
     if (path.startsWith('/dsa')) return 'dsa';
     if (path.startsWith('/core')) return 'core';
+    if (path.startsWith('/complexity')) return 'complexity';
     if (path.startsWith('/challenge')) return 'challenge';
     if (path === '/questions' || path.startsWith('/questions')) return 'questions';
     if (path === '/resources' || path.startsWith('/resources')) return 'resources';
@@ -186,7 +188,7 @@ export function App() {
     const guest: UserProfile = {
       id: 'guest_' + Math.random().toString(36).substring(2, 9),
       username: 'Guest',
-      email: 'guest@squidql.dev',
+      email: 'guest@nytdev.dev',
       avatarUrl: '',
       memberSince: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
       isGuest: true,
@@ -214,6 +216,7 @@ export function App() {
       <Suspense fallback={<p className={`p-10 text-center nb-muted ${currentPage === 'core' ? 'ap-full' : ''}`}>Loading…</p>}>
         {currentPage === 'dsa' && <DsaView key={visit} progress={userProgress} onMark={handleMarkStudy} onChallenge={() => handleNavigate('challenge')} />}
         {currentPage === 'challenge' && <ChallengeView progress={userProgress} onNavigate={handleNavigate} onAccept={() => handleMarkStudy(CHALLENGE_KEY, true)} />}
+        {currentPage === 'complexity' && <ComplexityView key={visit} />}
         {currentPage === 'core' && <CoreView key={visit} progress={userProgress} onToggle={handleToggleStudy} />}
       </Suspense>
 

@@ -33,7 +33,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onNavigate }) => {
     <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
       <div className="w-full max-w-[420px] nb-card p-6 sm:p-8 space-y-6">
           <div>
-            <h1 className="text-xl font-semibold">Log in to SquidQL</h1>
+            <h1 className="text-xl font-semibold">Log in to NytDev</h1>
             <p className="mt-1 nb-muted">Your progress moves with you to every device.</p>
           </div>
 

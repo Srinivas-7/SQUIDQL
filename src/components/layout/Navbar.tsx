@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { UserProfile } from '../../types';
 import { DoodleAvatar } from '../common/DoodleAvatar';
-import { ArrowRight, Binary, BookOpen, Database, LogOut, Menu, Ticket, User as UserIcon, X } from 'lucide-react';
+import { ArrowRight, Binary, BookOpen, Database, Gauge, LogOut, Menu, Ticket, User as UserIcon, X } from 'lucide-react';
 import './navbar.css';
 
-export type NavPage = 'home' | 'dsa' | 'questions' | 'resources' | 'core' | 'challenge' | 'profile' | 'login';
+export type NavPage = 'home' | 'dsa' | 'questions' | 'resources' | 'core' | 'complexity' | 'challenge' | 'profile' | 'login';
 
 interface NavbarProps {
   currentPage: NavPage;
@@ -17,6 +17,7 @@ const LINKS: { page: NavPage; label: string; icon: typeof BookOpen }[] = [
   { page: 'dsa', label: 'DSA Sheet', icon: Binary },
   { page: 'resources', label: 'SQL Practice', icon: Database },
   { page: 'core', label: 'Core Subjects', icon: BookOpen },
+  { page: 'complexity', label: 'Complexity', icon: Gauge },
 ];
 
 /** Floating navigation bar, shown on every page. */
@@ -67,9 +68,9 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile
       <div className="tn-backdrop" aria-hidden="true" />
       <header className="tn-outer" ref={ref}>
         <div className="tn-inner">
-          <a href="/" onClick={(e) => go(e, 'home')} className="tn-logo" aria-label="SquidQL home">
-            <img src="/squidql.png" alt="" />
-            <span>Squid<b>QL</b></span>
+          <a href="/" onClick={(e) => go(e, 'home')} className="tn-logo" aria-label="NytDev home">
+            <img src="/logo.svg" alt="" />
+            <span>Nyt<b>Dev</b></span>
           </a>
 
           <nav className="tn-links" aria-label="Primary">{links}</nav>
@@ -101,7 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, profile
             </div>
           )}
 
-          {open === 'mobile' && <nav className="tn-pop tn-menu md:hidden" aria-label="Menu">
+          {open === 'mobile' && <nav className="tn-pop tn-menu min-[900px]:hidden" aria-label="Menu">
             {LINKS.map((l) => (
               <a key={l.page} href={`/${l.page}`} onClick={(e) => go(e, l.page)} aria-current={activeLink === l.page ? 'page' : undefined}>
                 <l.icon size={16} strokeWidth={1.5} aria-hidden="true" /> {l.label}
